@@ -6,3 +6,6 @@
 - [x] Generate QR code from current public URL with copy/share actions
 - [x] Add event-specific metadata and Gujarati typography
 - [x] Verify desktop and mobile layouts, interactions, and build status
+- [x] Replace the Development & Donation section with trustee-provided Gujarati project proposals
+- [x] Retain five future-vision initiatives as clearly marked secondary cards
+- [x] Verify Gujarati typography, mobile scanning, placeholders, and preview health
