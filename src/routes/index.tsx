@@ -1,24 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import EventHub from "@/components/event-hub";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "જોટાણા અમૃત મહોત્સવ 2026 | Jotana Amrut Mahotsav" },
+      { name: "description", content: "Celebrating 75 years of educational legacy, alumni reunion and community at Shri Jotana Kelavani Mandal, 26 & 27 December 2026." },
+      { property: "og:title", content: "Jotana Amrut Mahotsav 2026" },
+      { property: "og:description", content: "75 years of education, legacy, reunion and celebration — 26 & 27 December 2026." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: EventHub,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
