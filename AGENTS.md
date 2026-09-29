@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep all event copy and repeatable section data in `src/lib/event-content.ts` so trustee-approved updates remain centralized.
+- Keep this demo frontend-only; unfinished destinations use clearly identified placeholders rather than invented URLs or data.
