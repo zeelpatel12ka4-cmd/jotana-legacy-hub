@@ -178,7 +178,7 @@ function EventHub() {
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="mx-auto max-w-4xl text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">{developmentSection.eyebrow}</p>
-            <h2 className="text-3xl font-bold leading-[1.35] text-foreground md:text-5xl">{developmentSection.title}</h2>
+            <h2 aria-label={`🌱 ${developmentSection.title}`} className="text-3xl font-bold leading-[1.35] text-foreground md:text-5xl"><Sprout className="mr-2 inline h-7 w-7 text-success md:h-10 md:w-10" aria-hidden />{developmentSection.title}</h2>
             <div className="mx-auto mt-5 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
               {developmentSection.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
