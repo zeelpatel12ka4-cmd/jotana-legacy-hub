@@ -22,6 +22,7 @@ import {
   Share2,
   ShieldCheck,
   Sparkles,
+  Sprout,
   UserRoundCheck,
   UsersRound,
   X,
@@ -29,7 +30,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { event, highlights, initiatives, journey } from "@/lib/event-content";
+import { developmentProjects, developmentSection, event, highlights, journey, visionInitiatives } from "@/lib/event-content";
 
 const placeholder = (label: string) => toast(`${label} — link will be connected for the final website.`);
 
@@ -173,9 +174,73 @@ function EventHub() {
 
       <section id="alumni" className="bg-maroon py-14 text-maroon-foreground md:py-20"><div className="mx-auto grid max-w-6xl items-center gap-8 px-5 md:grid-cols-[1fr_auto] md:px-8"><div><p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-gold-light">Alumni Connection</p><h2 className="font-display text-3xl font-semibold md:text-5xl">I am Jotana Alumni.</h2><p className="mt-4 max-w-2xl leading-7 text-maroon-muted">Reconnect with classmates and teachers. Be part of this once-in-a-generation celebration of the institution that shaped us.</p></div><Button size="lg" className="h-12 bg-gold text-gold-foreground hover:bg-gold/90" onClick={() => placeholder("Alumni registration")}>Join the Alumni Circle <UsersRound/></Button></div></section>
 
-      <section id="future" className="section-pad bg-surface-warm"><div className="mx-auto max-w-7xl px-5 md:px-8"><SectionHeading eyebrow="The Next Chapter" title="Help shape the future of learning" intro="A shared vision for modern facilities, stronger opportunities and a campus ready for the next generation."/>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{initiatives.map(({ icon: Icon, title, copy }, i) => <article key={title} className={`initiative-card ${i === initiatives.length - 1 ? "lg:col-start-2" : ""}`}><div className="flex items-start gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-gold/30 text-gold-dark"><Icon/></span><div><h3 className="font-display text-xl font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p></div></div><button onClick={() => placeholder(`${title} support`)} className="mt-5 flex items-center gap-1 text-sm font-semibold text-maroon">Express interest <ArrowRight className="h-4 w-4"/></button></article>)}</div>
-        <div className="mx-auto mt-10 max-w-3xl rounded-md border border-gold/35 bg-background p-6 text-center shadow-soft"><HeartHandshake className="mx-auto h-8 w-8 text-maroon"/><h3 className="mt-3 font-display text-2xl font-semibold">Support the 75-year vision</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Donation and project details will be shared after trustee approval.</p><PlaceholderButton label="Request Development Details" className="mt-5"/></div></div>
+      <section id="future" className="section-pad bg-surface-warm font-gujarati">
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
+          <div className="mx-auto max-w-4xl text-center">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-gold-dark">{developmentSection.eyebrow}</p>
+            <h2 className="text-3xl font-bold leading-[1.35] text-foreground md:text-5xl">{developmentSection.title}</h2>
+            <div className="mx-auto mt-5 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
+              {developmentSection.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+          </div>
+
+          <div className="mt-10 flex items-center gap-3 md:mt-14">
+            <span className="h-px flex-1 bg-gold/35" />
+            <span className="shrink-0 rounded-full border border-gold/40 bg-background px-4 py-2 text-xs font-bold text-maroon">{developmentSection.proposalLabel}</span>
+            <span className="h-px flex-1 bg-gold/35" />
+          </div>
+
+          <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
+            {developmentProjects.map(({ icon: Icon, title, summary, contributions }, index) => (
+              <article key={title} className="development-card">
+                <div className="border-b border-border bg-maroon px-5 py-5 text-maroon-foreground md:px-6">
+                  <div className="flex items-start gap-4">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-gold/40 bg-maroon-foreground/5 text-gold"><Icon /></span>
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold text-gold-light">પ્રાથમિક પ્રોજેક્ટ 0{index + 1}</span>
+                      <h3 className="mt-1 text-xl font-bold leading-8 md:text-2xl">{title}</h3>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm leading-7 text-maroon-muted">{summary}</p>
+                </div>
+                <div className="flex flex-1 flex-col p-5 md:p-6">
+                  <p className="mb-2 text-xs font-bold text-gold-dark">પોસ્ટર મુજબ વર્તમાન સહયોગ વિકલ્પો</p>
+                  <div className="flex-1">
+                    {contributions.map(([label, amount]) => <div key={label} className="proposal-row"><span className="min-w-0 text-muted-foreground">{label}</span><strong className="shrink-0 text-maroon">{amount}</strong></div>)}
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <Button variant="outline" onClick={() => toast("લિંક ટૂંક સમયમાં જોડાશે")}>પ્રોજેક્ટ જાણો <ChevronRight /></Button>
+                    <Button onClick={() => toast("લિંક ટૂંક સમયમાં જોડાશે")}>સહયોગ આપો <HeartHandshake /></Button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-14 flex items-center gap-3">
+            <Sprout className="h-6 w-6 text-success" />
+            <h3 className="text-xl font-bold text-foreground md:text-2xl">{developmentSection.visionLabel}</h3>
+          </div>
+          <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {visionInitiatives.map(({ icon: Icon, gujaratiTitle, englishTitle, copy }, index) => (
+              <article key={englishTitle} className={`initiative-card ${index === visionInitiatives.length - 1 ? "lg:col-start-2" : ""}`}>
+                <div>
+                  <span className="grid h-11 w-11 place-items-center rounded-md border border-gold/30 text-gold-dark"><Icon /></span>
+                  <p className="mt-5 text-[11px] font-bold text-gold-dark">વિઝન / આગામી વિકાસ</p>
+                  <h4 className="mt-1 text-lg font-bold leading-7">{gujaratiTitle}</h4>
+                  <p className="mt-1 font-sans text-xs font-semibold text-maroon">{englishTitle}</p>
+                  <p className="mt-3 text-sm leading-6 text-muted-foreground">{copy}</p>
+                </div>
+                <Button variant="ghost" className="mt-4 w-fit px-0 text-maroon hover:bg-transparent hover:text-maroon" onClick={() => toast("લિંક ટૂંક સમયમાં જોડાશે")}>વિગતો જુઓ <ArrowRight /></Button>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-8 flex items-start gap-3 rounded-md border border-gold/35 bg-background p-4 text-sm leading-6 text-muted-foreground shadow-soft md:items-center md:px-5">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold-dark md:mt-0" />
+            <p>{developmentSection.note}</p>
+          </div>
+        </div>
       </section>
 
       <section className="section-pad bg-background"><div className="mx-auto max-w-7xl px-5 md:px-8"><SectionHeading eyebrow="Memories" title="A gallery of people, places and progress"/>

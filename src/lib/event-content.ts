@@ -1,7 +1,6 @@
 import {
   BedDouble,
   BookOpen,
-  Bot,
   Bus,
   Factory,
   FlaskConical,
@@ -75,6 +74,18 @@ export const developmentProjects = [
     contributions: [["પ્રસ્તાવિત સહયોગ", "₹35 લાખ"]],
   },
 ];
+
+export const developmentSection = {
+  eyebrow: "શિક્ષણથી સશક્ત ભવિષ્ય",
+  title: "🌱 આવતીકાલનું જોટાણા — આજે સાથે મળીને બનાવીએ",
+  intro: [
+    "75 વર્ષની શૈક્ષણિક યાત્રા આપણો ગૌરવ છે. હવે આ વારસાને વધુ સશક્ત અને આધુનિક ભવિષ્ય તરફ લઈ જવાનો સમય છે.",
+    "આપનો સહયોગ કોઈ એક ઈમારત પૂરતો નથી—તે અનેક વિદ્યાર્થીઓના ભવિષ્યમાં રોકાણ છે.",
+  ],
+  proposalLabel: "વર્તમાન પ્રસ્તાવ / ડેમો માહિતી",
+  visionLabel: "વિઝન / આગામી વિકાસ",
+  note: "રકમ અને સહયોગની વિગતો અંતિમ મંજૂરી મુજબ અપડેટ કરવામાં આવશે.",
+};
 
 export const visionInitiatives = [
   { icon: Factory, gujaratiTitle: "ઇન્ડસ્ટ્રી 4.0 મેન્યુફેક્ચરિંગ લેબ", englishTitle: "Industry 4.0 Manufacturing Lab", copy: "આવતીકાલના અદ્યતન ઉદ્યોગો માટે પ્રાયોગિક કૌશલ્ય અને તાલીમ." },
