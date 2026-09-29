@@ -9,3 +9,7 @@
 - [x] Replace the Development & Donation section with trustee-provided Gujarati project proposals
 - [x] Retain five future-vision initiatives as clearly marked secondary cards
 - [x] Verify Gujarati typography, mobile scanning, placeholders, and preview health
+- [x] Upgrade hero and story flow with premium education-focused imagery
+- [x] Rework legacy, reunion, future projects, gallery, help desk, and sharing experiences
+- [x] Add restrained scroll reveals, lightbox, and mobile-first interaction polish
+- [x] Verify all preserved links, placeholders, QR behavior, and responsive layouts
