@@ -107,7 +107,7 @@ function QuickActions() {
       <div className="grid grid-cols-5">{items.map(({ label, icon: Icon, action, href }) => {
         const content = <><Icon className="h-5 w-5" /><span>{label}</span></>;
         const classes = "flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium text-action-foreground transition-colors hover:bg-gold/15 hover:text-gold";
-        return href ? <a key={label} className={classes} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{content}</a> : <button key={label} className={classes} onClick={action}>{content}</button>;
+        return href ? <a key={label} className={classes} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">{content}</a> : <Button key={label} variant="ghost" className={classes} onClick={action}>{content}</Button>;
       })}</div>
     </div>
   );
@@ -225,7 +225,7 @@ function Impact() {
 function Gallery() {
   const [selected, setSelected] = useState<(typeof galleryItems)[number] | null>(null);
   return (
-    <section className="section-pad bg-background font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="MEMORIES • CAMPUS • PEOPLE" title="જોટાણાની જીવંત ઝલક" intro="અત્યારે પ્રતીકાત્મક દૃશ્યો દર્શાવવામાં આવ્યા છે. અધિકૃત ફોટોગ્રાફ મળ્યા પછી ગેલેરી અપડેટ થશે." /></Reveal><div className="gallery-masonry mt-10">{galleryItems.map((item, index) => <button key={item.title} onClick={() => setSelected(item)} className={`gallery-photo ${index === 0 ? "gallery-photo-featured" : ""}`}><img src={item.image} loading="lazy" width={1600} height={1104} alt={`${item.title} — ${item.note}`} /><span className="gallery-photo-overlay"><small>{item.note}</small><strong>{item.title}</strong><ImageIcon /></span></button>)}</div></div>
+    <section className="section-pad bg-background font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="MEMORIES • CAMPUS • PEOPLE" title="જોટાણાની જીવંત ઝલક" intro="અત્યારે પ્રતીકાત્મક દૃશ્યો દર્શાવવામાં આવ્યા છે. અધિકૃત ફોટોગ્રાફ મળ્યા પછી ગેલેરી અપડેટ થશે." /></Reveal><div className="gallery-masonry mt-10">{galleryItems.map((item, index) => <Button key={item.title} variant="ghost" onClick={() => setSelected(item)} className={`gallery-photo h-auto p-0 ${index === 0 ? "gallery-photo-featured" : ""}`}><img src={item.image} loading="lazy" width={1600} height={1104} alt={`${item.title} — ${item.note}`} /><span className="gallery-photo-overlay"><small>{item.note}</small><strong>{item.title}</strong><ImageIcon /></span></Button>)}</div></div>
       {selected ? <div className="fixed inset-0 z-[70] grid place-items-center bg-hero/95 p-4" role="dialog" aria-modal="true" aria-label={selected.title} onClick={() => setSelected(null)}><div className="relative max-h-[90vh] max-w-5xl overflow-hidden rounded-md" onClick={(event) => event.stopPropagation()}><img src={selected.image} width={1600} height={1104} alt={selected.title} className="max-h-[85vh] w-auto object-contain" /><Button size="icon" className="absolute right-3 top-3" onClick={() => setSelected(null)} aria-label="બંધ કરો"><X /></Button><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hero/90 to-transparent p-6 pt-20 text-hero-foreground"><h3 className="text-2xl font-bold">{selected.title}</h3><p className="mt-1 text-sm text-hero-muted">{selected.note}</p></div></div></div> : null}
     </section>
   );
