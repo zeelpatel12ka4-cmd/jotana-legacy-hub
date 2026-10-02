@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { event, supportProjects, supportStoryMoments } from "@/lib/event-content";
 import { PAYMENT_LINK } from "@/lib/support-config";
+import reunionImage from "@/assets/alumni-reunion.jpg";
 
 const canonicalUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/support";
 const contributionAmounts = ["₹501", "₹1,001", "₹5,001", "₹11,000", "₹25,000", "₹51,000", "₹1,00,000", "Other Amount"];
@@ -141,7 +142,7 @@ function SupportPage() {
       </section>
 
       <section className="relative isolate min-h-[620px] overflow-hidden bg-maroon text-maroon-foreground">
-        <img src={event.reunionImage} loading="lazy" width={1600} height={1100} alt="જોટાણા શિક્ષણ પરિવારની પ્રતીકાત્મક સમુદાય છબી" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <img src={reunionImage} loading="lazy" width={1600} height={1100} alt="જોટાણા શિક્ષણ પરિવારની પ્રતીકાત્મક સમુદાય છબી" className="absolute inset-0 -z-20 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-maroon via-maroon/90 to-maroon/35" />
         <div className="mx-auto flex min-h-[620px] max-w-7xl items-center px-5 py-16 md:px-8 md:py-24"><Reveal className="max-w-3xl"><p className="text-xs font-bold text-gold">OUR NEXT 75 YEARS</p><h2 className="mt-5 text-4xl font-bold leading-[1.3] md:text-6xl">75 વર્ષનો વારસો આપણો છે.</h2><p className="mt-3 text-2xl font-bold text-gold-light md:text-3xl">આવતા 75 વર્ષની જવાબદારી પણ આપણી છે.</p><p className="mt-6 max-w-2xl text-lg leading-8 text-maroon-muted">ચાલો, સાથે મળીને એવું જોટાણા બનાવીએ જ્યાં આવતી પેઢીના વિદ્યાર્થીઓને વધુ સારી તક, વધુ સારા સાધનો અને વધુ ઉજ્જવળ ભવિષ્ય મળે.</p><Button asChild size="lg" className="mt-8 bg-gold text-gold-foreground hover:bg-gold/90"><a href="#contribution">🌱 હું જોટાણાના ભવિષ્ય સાથે જોડાઉં છું</a></Button><p className="mt-4 text-xs text-maroon-muted">પ્રતીકાત્મક દૃશ્ય</p></Reveal></div>
       </section>
