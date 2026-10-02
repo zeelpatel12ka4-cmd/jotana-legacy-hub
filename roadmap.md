@@ -20,7 +20,8 @@
 - [x] Add and verify the lightweight `/connect` Digital Connect page without changing the homepage
 - [x] Refine `/connect` visual identity, future link, and three-number help desk
 
-- [ ] Build and integrate the `/support` Future Development experience
-- [ ] Route `/connect` and homepage support actions to `/support`
-- [ ] Keep the Smart QR destination on `/connect`
-- [ ] Verify `/support` and affected links on mobile and desktop
+- [x] Build and integrate the `/support` Future Development experience
+- [x] Route `/connect` and homepage support actions to `/support`
+- [x] Keep the Smart QR destination on `/connect`
+- [x] Verify `/support` and affected links on mobile and desktop
+- [x] Complete `/support` implementation, integration, metadata, accessibility, and verification in one pass
