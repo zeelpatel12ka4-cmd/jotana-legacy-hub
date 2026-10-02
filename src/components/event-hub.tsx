@@ -133,14 +133,14 @@ function Hero() {
       <img src={event.heroImage} width={1920} height={1280} alt="જોટાણા શિક્ષણ પરિવારની પ્રતીકાત્મક છબી" className="absolute inset-0 h-full w-full object-cover object-[62%_center]" />
       <div className="hero-photo-overlay absolute inset-0" aria-hidden />
       <div className="hero-lines" aria-hidden />
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-24 pt-32 md:px-8 md:pb-20">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-32 pt-28 md:px-8 md:pb-20 md:pt-32">
         <div className="max-w-3xl animate-fade-in">
           <div className="mb-5 flex items-center gap-3"><span className="text-xs font-bold tracking-[0.2em] text-gold">JOTANA AMRUT MAHOTSAV</span><span className="h-px w-12 bg-gold/70" /></div>
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-4 md:gap-6">
             <span className="font-display text-[7rem] font-semibold leading-[.7] text-gold sm:text-[9rem] md:text-[12rem]">75</span>
             <div className="min-w-0 pb-1 md:pb-3"><span className="block text-xs font-bold tracking-[0.18em] text-hero-muted">YEARS OF EDUCATION</span><span className="mt-2 block font-display text-xl text-hero-foreground md:text-3xl">1952 — 2027</span></div>
           </div>
-          <h1 className="mt-8 font-gujarati text-4xl font-bold leading-[1.22] md:text-6xl">જોટાણા અમૃત મહોત્સવ <span className="text-gold">2026</span></h1>
+          <h1 className="mt-7 font-gujarati text-4xl font-bold leading-[1.22] md:mt-8 md:text-6xl">જોટાણા અમૃત મહોત્સવ <span className="text-gold">2026</span></h1>
           <p className="mt-2 font-display text-xl text-hero-muted md:text-3xl">Jotana Amrut Mahotsav</p>
           <p className="mt-5 max-w-xl font-gujarati text-base leading-7 text-hero-foreground/90 md:text-lg">{event.message}</p>
           <div className="mt-7 grid max-w-xl gap-3 sm:grid-cols-2">
