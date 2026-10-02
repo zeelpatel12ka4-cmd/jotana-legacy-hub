@@ -1,28 +1,20 @@
-# Jotana Amrut Mahotsav 2026 Demo
+# Jotana Legacy Hub — Trustee Premium Upgrade
 
 ## Goal
-Build a polished, mobile-first digital visiting card and mini website for today’s trustee meeting. It will present the 75-year educational legacy, reunion, celebration, and future-development opportunities without relying on the existing external website.
+Elevate the existing digital hub into a richer editorial journey while preserving its current structure, images, working sharing, QR, lightbox, contacts, and placeholder safeguards.
 
-## Experience
-- Create an impressive first screen with Gujarati and English event identity, an elegant 75-year emblem placeholder, dates, organiser, and a subtle Demo indicator.
-- Use a premium heritage-meets-education visual system: deep maroon, navy, warm gold, ivory, refined typography, fine borders, restrained motion, and accessible contrast.
-- Add a compact mobile action bar for Register, WhatsApp, Call, Location, and Share.
-- Keep the page uncluttered, fast to scan, and suitable for trustees, alumni, parents, teachers, and donors.
+## Experience changes
+- Strengthen the opening screen with the full bilingual identity, two requested actions, verified date/location context, and a subtle scroll cue.
+- Refine the 75-year story with neutral, trustee-safe wording and the requested 1952→2027 progression without unverified history claims.
+- Add a visually distinctive SJKM story featuring “EDUCATION FOR ALL,” the Sanskrit motto, and the five verified principles.
+- Add “Jotana Today” and “Jotana Means People” editorial sections, using only broad verified educational themes.
+- Upgrade Alumni and Mahotsav sections with the real alumni form, emotional Gujarati copy, three celebration themes, and a clear programme-coming-soon state.
+- Preserve and clarify all future-development projects, proposal amounts, approval caveats, future initiatives, and support journey.
+- Connect verified Instagram, Facebook, email, WhatsApp, alumni form, and Google Maps destinations; keep registration and YouTube as honest pending states.
+- Replace the mobile action strip with Home, 75 Years, Reunion, Future, and Support navigation while retaining quick access to real contact actions elsewhere.
 
-## Content Sections
-- Event identity, dates, and “75 Years of Education • Legacy • Reunion • Celebration”.
-- About, 75-year journey, programme highlights, alumni connection, gallery, social placeholders, contacts, location, downloads, and a prominent sharing section.
-- Future Development & Donation cards for all seven requested initiatives, presented as future opportunities without payment links.
-- A QR code generated in the browser from the current public page URL, plus Copy Link.
-
-## Interactions
-- Make all three supplied WhatsApp numbers real clickable links.
-- Keep registration, map directions, social channels, downloads, donation support, and other unfinished destinations as tasteful “Link will be connected” actions.
-- Use native sharing where available, with copy-link fallback and clear confirmation.
-- Use reusable content data and section components so details can be updated easily later.
-
-## Technical Details
-- Implement the page at `/` using the existing React and TanStack setup.
-- Add a lightweight QR library and use only front-end state; no authentication, database, or domain setup.
-- Define all colors, typography, spacing treatments, shadows, and motion as semantic design tokens in the global stylesheet.
-- Add event-specific page metadata and verify the page at desktop and phone sizes, including actions, QR rendering, Gujarati text, and absence of overflow.
+## Technical details
+- Keep repeatable copy and URLs centralized in the existing event content module.
+- Continue using semantic design tokens, existing generated education imagery, scroll reveal, masonry lightbox, Web Share, clipboard actions, and dynamic current-URL QR.
+- Maintain anchor-based navigation and frontend-only behavior; no backend, payments, invented registration flow, or fabricated statistics.
+- Verify at 360px, 390px, 412px, and desktop, including Gujarati wrapping, no horizontal overflow, real destinations, gallery dialog, share/copy behavior, and console health.
