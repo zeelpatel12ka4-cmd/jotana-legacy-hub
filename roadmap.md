@@ -24,3 +24,4 @@
 - [ ] Route `/connect` and homepage support actions to `/support`
 - [ ] Keep the Smart QR destination on `/connect`
 - [ ] Verify `/support` and affected links on mobile and desktop
+- [ ] Complete `/support` implementation, integration, metadata, accessibility, and verification in one pass
