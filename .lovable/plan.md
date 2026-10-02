@@ -1,18 +1,17 @@
-# Smart QR / Digital Connect Page
+# Refine Smart QR / Digital Connect
 
-## Goal
-Add a lightweight, mobile-first `/connect` page to the existing Jotana Amrut Mahotsav 2026 project without changing the homepage.
+## Scope
+- Update only `/connect`; leave the homepage and shared content unchanged.
+- Use the existing Jotana hero image behind a maroon overlay, retaining the 75-year identity.
+- Restyle the action stack with stronger icon treatments, spacing, depth, and tap feedback.
+- Add an informational Future Development / Support link to `/#development`.
+- Present all three existing help-desk numbers with Call and WhatsApp actions.
+- Keep all verified destinations, the demo note, and the existing footer details.
 
-## Page
-- Reuse the existing maroon, gold, ivory, typography, and 75-year brand treatment.
-- Show the Gujarati event name, English supporting line, “ONE QR • EVERYTHING JOTANA,” and the confirmed dates and years.
-- Add large thumb-friendly actions in the requested order: homepage, WhatsApp help desk, Instagram, Facebook, Alumni registration, SJKM website, location, and contact/help desk.
-- Give the final help-desk item separate Call and WhatsApp actions for 90813 88831.
-- Open external destinations safely in new tabs; use the internal `/` route for the main hub.
-- Keep the page frontend-only, with no QR image, YouTube, donation, authentication, forms, or new packages.
+## Verification
+- Check `/connect` at mobile and desktop widths for readability, working destinations, and no horizontal overflow.
+- Confirm the preview remains error-free.
 
 ## Technical details
-- Create one new TanStack route at `src/routes/connect.tsx` with unique page metadata.
-- Reuse values from `src/lib/event-content.ts` rather than duplicating existing URLs and event details.
-- Use existing semantic design tokens and icon library; keep all styling local to the new page’s markup.
-- Verify `/connect` at mobile and desktop widths for link targets, readable layout, and no horizontal overflow.
+- Make one focused edit to `src/routes/connect.tsx` using existing assets, content constants, icons, and design tokens.
+- Add no dependencies, backend, payment flow, or QR generation.
