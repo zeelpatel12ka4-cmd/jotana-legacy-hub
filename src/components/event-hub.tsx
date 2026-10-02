@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowDown,
@@ -104,14 +105,14 @@ function QuickActions() {
     { label: "75 Years", icon: Sparkles, href: "#legacy" },
     { label: "Reunion", icon: UsersRound, href: "#alumni" },
     { label: "Future", icon: Sprout, href: "#future" },
-    { label: "Support", icon: HeartHandshake, href: "#support" },
+    { label: "Support", icon: HeartHandshake, href: "/support" },
   ];
   return (
     <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-gold/30 bg-action-bar/95 p-2 shadow-action backdrop-blur-xl md:inset-x-auto md:right-5 md:bottom-5">
       <div className="grid grid-cols-5">{items.map(({ label, icon: Icon, href }) => {
         const content = <><Icon className="h-5 w-5" /><span>{label}</span></>;
         const classes = "flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium text-action-foreground transition-colors hover:bg-gold/15 hover:text-gold";
-        return <a key={label} className={classes} href={href}>{content}</a>;
+        return href === "/support" ? <Link key={label} className={classes} to="/support">{content}</Link> : <a key={label} className={classes} href={href}>{content}</a>;
       })}</div>
     </div>
   );
@@ -223,7 +224,7 @@ function Development() {
       <Reveal><div className="mx-auto max-w-4xl text-center"><Sprout className="mx-auto mb-4 h-9 w-9 text-success" /><h2 className="text-3xl font-bold leading-[1.35] md:text-5xl">{developmentSection.title}</h2><div className="mx-auto mt-5 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">{developmentSection.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div></div></Reveal>
       <div className="mt-12 space-y-8 md:mt-16">{developmentProjects.map((project, index) => <Reveal key={project.title}><article className={`project-feature grid overflow-hidden rounded-md border border-border bg-card shadow-soft lg:grid-cols-2 ${index % 2 ? "lg:[&>div:first-child]:order-2" : ""}`}>
         <div className="relative min-h-[300px] overflow-hidden md:min-h-[420px]"><img src={project.image} loading="lazy" width={1600} height={1008} alt={`${project.title}નું પ્રતીકાત્મક દૃશ્ય`} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]" /><span className="absolute left-4 top-4 rounded-full border border-gold/40 bg-hero/85 px-3 py-1.5 text-xs font-bold text-gold backdrop-blur-md">પ્રાથમિક પ્રોજેક્ટ 0{index + 1}</span><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hero/90 to-transparent p-5 pt-20 text-hero-foreground"><strong className="text-lg text-gold">{project.highlight}</strong></div></div>
-        <div className="flex flex-col justify-center p-6 md:p-9"><span className="grid h-12 w-12 place-items-center rounded-md border border-gold/35 text-gold-dark"><project.icon /></span><p className="mt-5 text-xs font-bold text-gold-dark">{project.subtitle}</p><h3 className="mt-2 text-2xl font-bold leading-9 md:text-3xl">{project.title}</h3><p className="mt-4 leading-7 text-muted-foreground">{project.summary}</p>{project.contributions.length ? <div className="mt-6"><p className="mb-2 text-xs font-bold text-maroon">પ્રસ્તાવિત સહયોગ વિકલ્પો</p>{project.contributions.map(([label, amount]) => <div key={label} className="proposal-row"><span>{label}</span><strong className="shrink-0 text-maroon">{amount}</strong></div>)}</div> : null}<div className="mt-6 flex flex-wrap gap-2">{project.ctas.map((cta, ctaIndex) => <Button key={cta} variant={ctaIndex === 0 && project.ctas.length > 1 ? "outline" : "default"} onClick={placeholder}>{cta}{ctaIndex === 0 ? <ChevronRight /> : <HeartHandshake />}</Button>)}</div></div>
+        <div className="flex flex-col justify-center p-6 md:p-9"><span className="grid h-12 w-12 place-items-center rounded-md border border-gold/35 text-gold-dark"><project.icon /></span><p className="mt-5 text-xs font-bold text-gold-dark">{project.subtitle}</p><h3 className="mt-2 text-2xl font-bold leading-9 md:text-3xl">{project.title}</h3><p className="mt-4 leading-7 text-muted-foreground">{project.summary}</p>{project.contributions.length ? <div className="mt-6"><p className="mb-2 text-xs font-bold text-maroon">પ્રસ્તાવિત સહયોગ વિકલ્પો</p>{project.contributions.map(([label, amount]) => <div key={label} className="proposal-row"><span>{label}</span><strong className="shrink-0 text-maroon">{amount}</strong></div>)}</div> : null}<div className="mt-6 flex flex-wrap gap-2">{project.ctas.map((cta, ctaIndex) => cta.includes("સહયોગ") ? <Button key={cta} asChild><Link to="/support">{cta}<HeartHandshake /></Link></Button> : <Button key={cta} variant={ctaIndex === 0 && project.ctas.length > 1 ? "outline" : "default"} onClick={placeholder}>{cta}<ChevronRight /></Button>)}</div></div>
       </article></Reveal>)}</div>
       <p className="mt-6 flex items-start justify-center gap-2 text-center text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-dark" />{developmentSection.note}</p>
     </div></section>
@@ -238,7 +239,7 @@ function FutureVision() {
 
 function Impact() {
   return (
-    <section id="support" className="impact-pattern overflow-hidden bg-maroon py-16 font-gujarati text-maroon-foreground md:py-24"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><div className="text-center"><p className="section-kicker text-gold">YOUR SUPPORT • THEIR FUTURE</p><h2 className="text-3xl font-bold md:text-5xl">તમારું યોગદાન ક્યાં પહોંચશે?</h2></div><div className="mt-12 grid gap-3 md:grid-cols-5">{impactJourney.map(({ icon: Icon, label }, index) => <div key={label} className="relative grid min-h-32 place-items-center border border-maroon-foreground/15 bg-maroon-foreground/5 p-4 text-center"><Icon className="mb-3 h-7 w-7 text-gold" /><strong className="text-sm leading-6">{label}</strong>{index < impactJourney.length - 1 ? <ArrowRight className="absolute -right-5 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 text-gold md:block" /> : null}{index < impactJourney.length - 1 ? <ArrowDown className="absolute -bottom-5 left-1/2 z-10 h-6 w-6 -translate-x-1/2 text-gold md:hidden" /> : null}</div>)}</div><div className="mt-12 text-center"><p className="text-xl font-bold md:text-2xl">જોટાણાના ભવિષ્યના નિર્માણમાં આપનો સહયોગ આપો.</p><Button size="lg" className="mt-6 bg-gold text-gold-foreground hover:bg-gold/90" onClick={placeholder}>સહયોગની વિગતો <HeartHandshake /></Button><p className="mt-3 text-xs text-maroon-muted">સહયોગની વિગતો ટૂંક સમયમાં ઉપલબ્ધ થશે.</p></div></Reveal></div></section>
+    <section id="support" className="impact-pattern overflow-hidden bg-maroon py-16 font-gujarati text-maroon-foreground md:py-24"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><div className="text-center"><p className="section-kicker text-gold">YOUR SUPPORT • THEIR FUTURE</p><h2 className="text-3xl font-bold md:text-5xl">તમારું યોગદાન ક્યાં પહોંચશે?</h2></div><div className="mt-12 grid gap-3 md:grid-cols-5">{impactJourney.map(({ icon: Icon, label }, index) => <div key={label} className="relative grid min-h-32 place-items-center border border-maroon-foreground/15 bg-maroon-foreground/5 p-4 text-center"><Icon className="mb-3 h-7 w-7 text-gold" /><strong className="text-sm leading-6">{label}</strong>{index < impactJourney.length - 1 ? <ArrowRight className="absolute -right-5 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 text-gold md:block" /> : null}{index < impactJourney.length - 1 ? <ArrowDown className="absolute -bottom-5 left-1/2 z-10 h-6 w-6 -translate-x-1/2 text-gold md:hidden" /> : null}</div>)}</div><div className="mt-12 text-center"><p className="text-xl font-bold md:text-2xl">જોટાણાના ભવિષ્યના નિર્માણમાં આપનો સહયોગ આપો.</p><Button asChild size="lg" className="mt-6 bg-gold text-gold-foreground hover:bg-gold/90"><Link to="/support">સહયોગની વિગતો <HeartHandshake /></Link></Button><p className="mt-3 text-xs text-maroon-muted">સહયોગની વિગતો ટૂંક સમયમાં ઉપલબ્ધ થશે.</p></div></Reveal></div></section>
   );
 }
 
@@ -277,8 +278,7 @@ function ShareHub({ pageUrl }: { pageUrl: string }) {
 }
 
 function EventHub() {
-  const [pageUrl, setPageUrl] = useState("https://lovable.dev");
-  useEffect(() => setPageUrl(window.location.href), []);
+  const connectUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
   return (
     <main id="top" className="overflow-x-hidden pb-24 md:pb-0">
       <Header />
@@ -293,7 +293,7 @@ function EventHub() {
       <Impact />
       <Gallery />
       <SocialAndContact />
-      <ShareHub pageUrl={pageUrl} />
+      <ShareHub pageUrl={connectUrl} />
       <footer className="bg-footer px-5 py-12 text-footer-foreground"><div className="mx-auto max-w-7xl"><div className="grid gap-8 border-b border-footer-foreground/10 pb-9 md:grid-cols-[1fr_auto]"><div><p className="font-gujarati text-2xl font-bold text-gold">{event.gujaratiTitle}</p><p className="mt-2 font-gujarati text-sm text-footer-muted">આયોજક: {event.organiserGujarati}</p></div><div className="text-left md:text-right"><p className="font-display text-xl">{event.dates}</p><p className="mt-1 text-sm text-footer-muted">Jotana, Gujarat</p></div></div><div className="flex flex-col gap-3 pt-6 text-xs text-footer-muted md:flex-row md:items-center md:justify-between"><p>© 2026 Shri Jotana Kelavani Mandal. Demo for trustee review.</p><p>PAST • PRESENT • FUTURE</p></div></div></footer>
       <QuickActions />
     </main>

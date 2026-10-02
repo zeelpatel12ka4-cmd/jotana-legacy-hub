@@ -106,8 +106,7 @@ function ConnectPage() {
           ))}
 
           <Link
-            to="/"
-            hash="future"
+            to="/support"
             className="group grid min-h-19 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-lg border border-gold bg-maroon px-4 py-3.5 text-maroon-foreground shadow-action transition duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99]"
           >
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold text-gold-foreground shadow-sm"><Sprout className="h-5 w-5" /></span>
