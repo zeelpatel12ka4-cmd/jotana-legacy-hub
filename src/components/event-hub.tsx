@@ -109,10 +109,10 @@ function QuickActions() {
   ];
   return (
     <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-gold/30 bg-action-bar/95 p-2 shadow-action backdrop-blur-xl md:inset-x-auto md:right-5 md:bottom-5">
-      <div className="grid grid-cols-5">{items.map(({ label, icon: Icon, action, href }) => {
+      <div className="grid grid-cols-5">{items.map(({ label, icon: Icon, href }) => {
         const content = <><Icon className="h-5 w-5" /><span>{label}</span></>;
         const classes = "flex h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium text-action-foreground transition-colors hover:bg-gold/15 hover:text-gold";
-        return href ? <a key={label} className={classes} href={href}>{content}</a> : <Button key={label} variant="ghost" className={classes} onClick={action}>{content}</Button>;
+        return <a key={label} className={classes} href={href}>{content}</a>;
       })}</div>
     </div>
   );
@@ -166,7 +166,7 @@ function Legacy() {
   return (
     <section id="legacy" className="section-pad overflow-hidden bg-surface-warm font-gujarati">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <Reveal><SectionTitle eyebrow="OUR LEGACY" title="75 વર્ષોની શૈક્ષણિક સફર" intro={legacyIntro[0]} /><div className="mt-4 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground">{legacyIntro.slice(1).map((line) => <p key={line}>{line}</p>)}</div></Reveal>
+        <Reveal><SectionTitle eyebrow="OUR LEGACY" title="75 વર્ષોની શૈક્ષણિક સફર" intro={legacyIntro[0] ?? ""} /><div className="mt-4 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground">{legacyIntro.slice(1).map((line) => <p key={line}>{line}</p>)}</div></Reveal>
         <div className="mt-12 grid gap-8 lg:grid-cols-[.65fr_1.35fr] lg:items-start">
           <Reveal className="relative min-h-[430px] overflow-hidden rounded-md lg:sticky lg:top-8">
             <img src={event.heroImage} loading="lazy" width={1920} height={1280} alt="શૈક્ષણિક વારસાનું પ્રતીકાત્મક દૃશ્ય" className="absolute inset-0 h-full w-full object-cover object-center grayscale" />
