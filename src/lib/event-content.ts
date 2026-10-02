@@ -28,17 +28,60 @@ export const event = {
   years: "1952–2027",
   dates: "26 & 27 December 2026",
   whatsapp: ["919081388830", "919081388831", "919081388832"],
+  primaryWhatsapp: "919081388831",
+  email: "amrutpurv26@gmail.com",
+  instagram: "https://www.instagram.com/amrutparv26/",
+  facebook: "https://www.facebook.com/profile.php?id=61594921593981",
+  alumniForm: "https://tinyurl.com/Jotanaschool",
+  mapsUrl: "https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A",
   heroImage,
   organiserGujarati: "શ્રી જોટાણા કેળવણી મંડળ",
   message: "75 વર્ષનો વારસો માત્ર ઉજવવાનો નથી, આગામી પેઢીઓ માટે આગળ વધારવાનો છે.",
 };
 
+export const legacyIntro = [
+  "જોટાણાની આ યાત્રા માત્ર વર્ષોની ગણતરી નથી.",
+  "આ યાત્રા છે શિક્ષણની, સંસ્કારની, સેવા અને સમાજના સહયોગની.",
+  "અનેક પેઢીઓના વિદ્યાર્થીઓ, શિક્ષકો, વાલીઓ અને શુભેચ્છકો સાથે મળીને ઘડાયેલી આ યાત્રા આજે અમૃત મહોત્સવના મુકામે પહોંચી છે.",
+];
+
 export const journey = [
-  { year: "1952", label: "શરૂઆત", copy: "શિક્ષણના સંકલ્પ સાથે એક ઉજ્જવળ યાત્રાનો આરંભ." },
-  { year: "વર્ષો", label: "શિક્ષણનો વિસ્તાર", copy: "નવી પેઢીઓ, નવા અભ્યાસક્રમો અને સતત વિકસતી સંસ્થા." },
-  { year: "આજ", label: "સંસ્થાનો વિકાસ", copy: "શિક્ષણ, કૌશલ્ય અને મૂલ્યો સાથે ધબકતું કેમ્પસ." },
-  { year: "2026", label: "અમૃત મહોત્સવ", copy: "શિક્ષકો, Alumni અને સમગ્ર જોટાણા પરિવારનું પુનર્મિલન." },
-  { year: "2027+", label: "નવા ભવિષ્યની દિશા", copy: "ટેકનોલોજી, સુવિધા અને તકો સાથે આગામી 75 વર્ષ તરફ." },
+  { year: "1952", label: "શિક્ષણની શરૂઆત", copy: "અમૃત મહોત્સવની 1952–2027 યાત્રાનું પ્રારંભબિંદુ." },
+  { year: "સફર", label: "વિકાસની સફર", copy: "સમય સાથે વિસ્તરતી શિક્ષણ, કૌશલ્ય અને માનવ વિકાસની દિશા." },
+  { year: "આજ", label: "આજનું જોટાણા", copy: "શાળા, કન્યા શિક્ષણ, ટેક્નિકલ અને વ્યવસાયલક્ષી શિક્ષણનું જીવંત પરિસર." },
+  { year: "2026", label: "અમૃત મહોત્સવ", copy: "શિક્ષકો, Alumni અને સમગ્ર જોટાણા પરિવારનું ગૌરવપૂર્ણ પુનર્મિલન." },
+  { year: "2027+", label: "2027 અને આગળ", copy: "આધુનિક સુવિધાઓ, નવી તકો અને આગામી પેઢીઓ માટે આગળની દિશા." },
+];
+
+export const sjkmStory = {
+  title: "શિક્ષણથી માનવ વિકાસ સુધી",
+  intro: "શ્રી જોટાણા કેળવણી મંડળની દૃષ્ટિ શિક્ષણ સાથે વ્યવહારુ કૌશલ્ય, સામાજિક જવાબદારી અને સર્વાંગી વિકાસને જોડે છે.",
+  promise: "EDUCATION FOR ALL",
+  motto: "विद्याधनं सर्वधनप्रधानम्",
+  pillars: [
+    { key: "Shiksha", gujarati: "શિક્ષણ", copy: "દરેક પેઢીને જ્ઞાન અને કૌશલ્યની તક." },
+    { key: "Swasthya", gujarati: "આરોગ્ય", copy: "સ્વસ્થ જીવન અને સુખાકારી પ્રત્યે જાગૃતિ." },
+    { key: "Sanskar", gujarati: "સંસ્કાર", copy: "મૂલ્યો, જવાબદારી અને માનવતાનું ઘડતર." },
+    { key: "Sanshodhan", gujarati: "સંશોધન", copy: "જિજ્ઞાસા, નવીનતા અને વિચારશીલ અભ્યાસ." },
+    { key: "Seva", gujarati: "સેવા", copy: "સમાજ સાથે જોડાઈને આગળ વધવાની ભાવના." },
+  ],
+};
+
+export const educationEcosystem = [
+  { icon: BookOpen, title: "શાળા શિક્ષણ", english: "School Education", copy: "મજબૂત પાયાથી આત્મવિશ્વાસપૂર્ણ ભવિષ્ય તરફ." },
+  { icon: GraduationCap, title: "કન્યા શિક્ષણ", english: "Girls’ Education", copy: "દીકરીઓ માટે શિક્ષણ, સુરક્ષા અને વધુ તકો." },
+  { icon: FlaskConical, title: "ટેક્નિકલ શિક્ષણ", english: "Technical Education", copy: "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક સાથે પ્રાયોગિક અને ઉદ્યોગલક્ષી અભ્યાસ." },
+  { icon: Factory, title: "વ્યવસાયલક્ષી તાલીમ", english: "Vocational Learning", copy: "કૌશલ્ય, રોજગારક્ષમતા અને કામની દુનિયા સાથે જોડાણ." },
+  { icon: Users, title: "વિદ્યાર્થી વિકાસ", english: "Student Development", copy: "શૈક્ષણિક પ્રગતિ સાથે વ્યક્તિત્વ અને મૂલ્યોનું ઘડતર." },
+  { icon: Leaf, title: "કેમ્પસ વિકાસ", english: "Campus Development", copy: "વધુ સુરક્ષિત, સક્ષમ અને ભવિષ્યલક્ષી શૈક્ષણિક પરિસર." },
+];
+
+export const people = ["શિક્ષકો", "Alumni", "વિદ્યાર્થીઓ", "વાલીઓ", "સમાજ"];
+
+export const mahotsavThemes = [
+  { icon: Sparkles, title: "ઉજવણી", english: "Celebration", copy: "75 વર્ષની શૈક્ષણિક યાત્રાનું ગૌરવપૂર્ણ સ્મરણ." },
+  { icon: Users, title: "પુનર્મિલન", english: "Reunion", copy: "શિક્ષકો, મિત્રો અને પેઢીઓને ફરી એકવાર જોડતો અવસર." },
+  { icon: Lightbulb, title: "ભવિષ્યની દૃષ્ટિ", english: "Future Vision", copy: "આગામી પેઢીઓ માટે શિક્ષણ અને વિકાસની નવી દિશા." },
 ];
 
 export const highlights = [

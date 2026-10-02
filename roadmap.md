@@ -13,7 +13,7 @@
 - [x] Rework legacy, reunion, future projects, gallery, help desk, and sharing experiences
 - [x] Add restrained scroll reveals, lightbox, and mobile-first interaction polish
 - [x] Verify all preserved links, placeholders, QR behavior, and responsive layouts
-- [ ] Strengthen the opening screen, legacy journey, and mobile navigation
-- [ ] Add SJKM principles, Jotana Today, people, and Mahotsav editorial sections
-- [ ] Connect verified alumni, social, email, WhatsApp, and Google Maps destinations
-- [ ] Verify visual quality and interactions at 360px, 390px, 412px, and desktop
+- [x] Strengthen the opening screen, legacy journey, and mobile navigation
+- [x] Add SJKM principles, Jotana Today, people, and Mahotsav editorial sections
+- [x] Connect verified alumni, social, email, WhatsApp, and Google Maps destinations
+- [x] Verify visual quality and interactions at 360px, 390px, 412px, and desktop
