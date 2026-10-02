@@ -17,3 +17,4 @@
 - [x] Add SJKM principles, Jotana Today, people, and Mahotsav editorial sections
 - [x] Connect verified alumni, social, email, WhatsApp, and Google Maps destinations
 - [x] Verify visual quality and interactions at 360px, 390px, 412px, and desktop
+- [x] Add and verify the lightweight `/connect` Digital Connect page without changing the homepage
