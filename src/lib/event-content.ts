@@ -76,8 +76,6 @@ export const educationEcosystem = [
   { icon: Leaf, title: "કેમ્પસ વિકાસ", english: "Campus Development", copy: "વધુ સુરક્ષિત, સક્ષમ અને ભવિષ્યલક્ષી શૈક્ષણિક પરિસર." },
 ];
 
-export const people = ["શિક્ષકો", "Alumni", "વિદ્યાર્થીઓ", "વાલીઓ", "સમાજ"];
-
 export const mahotsavThemes = [
   { icon: Sparkles, title: "ઉજવણી", english: "Celebration", copy: "75 વર્ષની શૈક્ષણિક યાત્રાનું ગૌરવપૂર્ણ સ્મરણ." },
   { icon: Users, title: "પુનર્મિલન", english: "Reunion", copy: "શિક્ષકો, મિત્રો અને પેઢીઓને ફરી એકવાર જોડતો અવસર." },

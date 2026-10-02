@@ -39,7 +39,6 @@ import {
   journey,
   legacyIntro,
   mahotsavThemes,
-  people,
   reunion,
   sjkmStory,
   visionInitiatives,
@@ -198,12 +197,6 @@ function JotanaToday() {
   );
 }
 
-function People() {
-  return (
-    <section className="relative min-h-[600px] overflow-hidden bg-maroon font-gujarati text-maroon-foreground"><img src={reunion.image} loading="lazy" width={1600} height={1104} alt="જોટાણાના શિક્ષકો, Alumni અને વિદ્યાર્થીઓનું પ્રતીકાત્મક દૃશ્ય" className="absolute inset-0 h-full w-full object-cover" /><div className="people-overlay absolute inset-0" /><div className="relative z-10 mx-auto flex min-h-[600px] max-w-7xl items-center px-5 py-20 md:px-8"><Reveal className="max-w-2xl"><p className="section-kicker text-gold">OUR PEOPLE</p><h2 className="text-4xl font-bold md:text-6xl">જોટાણા એટલે લોકો</h2><div className="mt-6 space-y-1 text-lg leading-8 text-maroon-muted"><p>જે વર્ગખંડોએ આપણને ઘડ્યા,</p><p>જે શિક્ષકોએ આપણને દિશા આપી,</p><p>જે મિત્રો સાથે બાળપણ અને યુવાની વહેંચી —</p><p className="pt-2 font-bold text-maroon-foreground">એ યાદો જ તો જોટાણાની સાચી ઓળખ છે.</p></div><div className="mt-9 flex flex-wrap gap-2">{people.map((item) => <span key={item} className="border border-maroon-foreground/20 bg-maroon/45 px-4 py-2 text-sm backdrop-blur-sm">{item}</span>)}</div></Reveal></div></section>
-  );
-}
-
 function Programme() {
   return (
     <section id="programme" className="section-pad bg-background"><div className="mx-auto max-w-7xl px-5 md:px-8">
@@ -293,7 +286,6 @@ function EventHub() {
       <Legacy />
       <SjkmStory />
       <JotanaToday />
-      <People />
       <Reunion />
       <Programme />
       <Development />
