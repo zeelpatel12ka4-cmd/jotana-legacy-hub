@@ -18,4 +18,9 @@
 - [x] Connect verified alumni, social, email, WhatsApp, and Google Maps destinations
 - [x] Verify visual quality and interactions at 360px, 390px, 412px, and desktop
 - [x] Add and verify the lightweight `/connect` Digital Connect page without changing the homepage
-- [ ] Refine `/connect` visual identity, future link, and three-number help desk
+- [x] Refine `/connect` visual identity, future link, and three-number help desk
+
+- [ ] Build and integrate the `/support` Future Development experience
+- [ ] Route `/connect` and homepage support actions to `/support`
+- [ ] Keep the Smart QR destination on `/connect`
+- [ ] Verify `/support` and affected links on mobile and desktop
