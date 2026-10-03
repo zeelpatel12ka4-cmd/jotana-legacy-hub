@@ -1,18 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  Circle,
-  Clock3,
-  HeartHandshake,
-  MessageCircle,
-  ShieldCheck,
-  Sprout,
-} from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, GraduationCap, Heart, HeartHandshake, Lightbulb, MessageCircle, School, Sparkles, Sprout, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { event, supportProjects, supportStoryMoments } from "@/lib/event-content";
@@ -21,6 +9,7 @@ import reunionImage from "@/assets/alumni-reunion.jpg";
 
 const canonicalUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/support";
 const contributionAmounts = ["₹501", "₹1,001", "₹5,001", "₹11,000", "₹25,000", "₹51,000", "₹1,00,000", "Other Amount"];
+const memoryIcons = [BookOpen, GraduationCap, Users, Sprout];
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -70,86 +59,28 @@ function SupportPage() {
   };
 
   return (
-    <main className="overflow-x-hidden bg-background pb-24 font-gujarati md:pb-0">
-      <section className="relative isolate flex min-h-[760px] items-end overflow-hidden bg-maroon text-maroon-foreground md:min-h-[820px] md:items-center">
-        <img src={event.heroImage} width={1920} height={1280} alt="જોટાણાના શૈક્ષણિક સમુદાયનું પ્રતીકાત્મક દૃશ્ય" className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-maroon via-maroon/90 to-hero/35 md:bg-gradient-to-r md:from-maroon md:via-maroon/90 md:to-maroon/20" />
-        <div className="absolute inset-x-0 top-0 z-10 border-b border-maroon-foreground/15 bg-maroon/25 backdrop-blur-md">
-          <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 md:px-8">
-            <Link to="/" className="flex items-center gap-2 text-sm font-bold text-maroon-foreground transition-colors hover:text-gold"><ArrowLeft className="h-4 w-4" /> મુખ્ય હબ</Link>
-            <span className="rounded-full border border-gold/40 bg-maroon-foreground/10 px-3 py-1 text-[9px] font-bold tracking-[0.14em] text-gold">PROPOSED / DEMO</span>
-          </div>
-        </div>
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-28 md:px-8 md:py-32">
-          <div className="max-w-3xl">
-            <p className="text-xs font-extrabold tracking-[0.18em] text-gold">JOTANA AMRUT MAHOTSAV 2026</p>
-            <h1 className="mt-5 text-4xl font-bold leading-[1.28] md:text-6xl">આવતીકાલનું જોટાણા — આજે સાથે મળીને બનાવીએ</h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-maroon-foreground/90 md:text-lg">75 વર્ષની શૈક્ષણિક યાત્રા આપણું ગૌરવ છે. અને હવે આ વારસાને વધુ સશક્ત, આધુનિક અને ઉજ્જવળ ભવિષ્ય તરફ લઈ જવાનો સમય છે.</p>
-            <p className="mt-3 max-w-2xl text-base leading-8 text-maroon-muted md:text-lg">આપનો સહયોગ કોઈ એક પ્રોજેક્ટ પૂરતો નથી — તે આવતી પેઢીના વિદ્યાર્થીઓ માટે નવી તક ઊભી કરવામાં એક નાનો પરંતુ મહત્વપૂર્ણ હિસ્સો બની શકે છે.</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="min-h-13 bg-gold text-gold-foreground hover:bg-gold/90"><a href="#contribution">❤️ હું જોટાણાના ભવિષ્ય સાથે જોડાવા માંગુ છું</a></Button>
-              <Button asChild size="lg" variant="outline" className="min-h-13 border-maroon-foreground/30 bg-maroon/20 text-maroon-foreground hover:bg-maroon-foreground/10 hover:text-maroon-foreground"><a href="#projects">વિકાસ પ્રોજેક્ટ્સ જુઓ <ArrowDown /></a></Button>
-            </div>
-          </div>
-        </div>
+    <main className="overflow-x-hidden bg-background font-gujarati">
+      <section className="relative isolate flex min-h-[720px] items-end overflow-hidden bg-maroon text-maroon-foreground md:min-h-[820px] md:items-center">
+        <img src={event.heroImage} width={1920} height={1280} fetchPriority="high" alt="જોટાણાના શૈક્ષણિક સમુદાયનું પ્રતીકાત્મક દૃશ્ય" className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_center]" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-maroon via-maroon/80 to-maroon/20 md:bg-gradient-to-r md:from-maroon md:via-maroon/75 md:to-maroon/5" />
+        <div className="absolute inset-x-0 top-0 z-10 border-b border-maroon-foreground/15 bg-maroon/15 backdrop-blur-sm"><div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 md:px-8"><Link to="/" className="flex items-center gap-2 text-sm font-bold text-maroon-foreground transition-colors hover:text-gold"><ArrowLeft className="h-4 w-4" /> મુખ્ય હબ</Link><span className="font-sans text-[10px] font-bold tracking-[0.16em] text-gold">1952 — 2027</span></div></div>
+        <div aria-hidden="true" className="absolute -right-4 top-20 font-display text-[12rem] leading-none text-gold/15 md:right-[8vw] md:top-24 md:text-[22rem]">75</div>
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-28 md:px-8 md:py-32"><div className="max-w-3xl"><p className="font-sans text-xs font-extrabold tracking-[0.18em] text-gold">JOTANA AMRUT MAHOTSAV 2026</p><h1 className="mt-5 text-4xl font-bold leading-[1.28] md:text-6xl">આવતીકાલનું જોટાણા — આજે સાથે મળીને બનાવીએ</h1><div className="mt-7 h-px w-20 bg-gold" /><p className="mt-7 max-w-2xl text-base leading-8 text-maroon-foreground/90 md:text-lg">75 વર્ષની શૈક્ષણિક યાત્રા આપણું ગૌરવ છે. અને હવે આ વારસાને વધુ સશક્ત, આધુનિક અને ઉજ્જવળ ભવિષ્ય તરફ લઈ જવાનો સમય છે.</p><Button asChild size="lg" variant="outline" className="mt-8 min-h-13 border-maroon-foreground/40 bg-maroon/20 text-maroon-foreground hover:bg-maroon-foreground/10 hover:text-maroon-foreground"><a href="#story">આપણી કહાની <ArrowDown /></a></Button></div></div>
       </section>
 
-      <section className="section-pad bg-surface-warm">
-        <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <Reveal><p className="section-kicker">MEMORIES THAT SHAPE TOMORROW</p><h2 className="max-w-3xl text-3xl font-bold leading-[1.35] md:text-5xl">જોટાણા સાથે આપણી પણ એક કહાની છે…</h2></Reveal>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {supportStoryMoments.map((moment) => <Reveal key={moment.title}><article className="group relative min-h-[330px] overflow-hidden rounded-md bg-maroon text-maroon-foreground shadow-soft"><img src={moment.image} loading="lazy" width={1600} height={1100} alt={`${moment.title}નું પ્રતીકાત્મક દૃશ્ય`} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /><div className="absolute inset-0 bg-gradient-to-t from-maroon via-maroon/35 to-transparent" /><div className="absolute inset-x-0 bottom-0 p-5"><small className="text-[10px] font-bold text-gold">પ્રતીકાત્મક દૃશ્ય</small><h3 className="mt-2 text-xl font-bold">{moment.title}</h3><p className="mt-2 text-sm leading-6 text-maroon-muted">{moment.copy}</p></div></article></Reveal>)}
-          </div>
-          <Reveal className="mt-10 border-l-2 border-gold pl-5 md:pl-8"><p className="text-xl font-bold md:text-2xl">આ યાદો માત્ર ભૂતકાળ નથી.</p><p className="mt-2 text-lg leading-8 text-muted-foreground">આ જ યાદોથી આપણે આવતીકાલનું જોટાણા બનાવી શકીએ છીએ.</p><Button asChild variant="outline" className="mt-5"><a href="#support-paths">મારી પણ જોટાણા સાથેની કહાની છે <ArrowDown /></a></Button></Reveal>
-        </div>
-      </section>
+      <section id="story" className="section-pad scroll-mt-4 bg-surface-warm"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><p className="section-kicker">MEMORIES THAT SHAPE TOMORROW</p><h2 className="max-w-4xl text-3xl font-bold leading-[1.35] md:text-5xl">જોટાણા સાથે આપણી પણ એક કહાની છે…</h2><p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">વર્ગખંડથી શરૂ થયેલી કેટલીક યાદો જીવનભર આપણાં સાથે ચાલે છે.</p></Reveal><div className="mt-12 grid gap-y-12 md:grid-cols-2 md:gap-x-8 lg:gap-x-16">{supportStoryMoments.map((moment, index) => { const Icon = memoryIcons[index] ?? Sparkles; return <Reveal key={moment.title} className={index % 2 ? "md:mt-20" : ""}><figure><div className="relative aspect-[4/5] overflow-hidden bg-maroon md:aspect-[4/3]"><img src={moment.image} loading="lazy" width={1600} height={1100} alt={`${moment.title}નું પ્રતીકાત્મક દૃશ્ય`} className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02]" /><div className="absolute inset-0 bg-gradient-to-t from-maroon/75 via-transparent to-transparent" /><span className="absolute bottom-4 left-4 grid h-11 w-11 place-items-center rounded-full border border-gold/45 bg-maroon/75 text-gold backdrop-blur-sm"><Icon className="h-5 w-5" /></span></div><figcaption className="border-l border-gold pl-5 pt-5"><small className="font-sans text-[10px] font-bold tracking-[0.14em] text-gold-dark">MEMORY 0{index + 1}</small><h3 className="mt-2 text-2xl font-bold">{moment.title}</h3><p className="mt-2 text-base leading-7 text-muted-foreground">{moment.copy}</p></figcaption></figure></Reveal>; })}</div><Reveal className="mt-16 max-w-3xl border-t border-gold/50 pt-8 md:mt-24"><p className="text-2xl font-bold md:text-3xl">આ યાદો માત્ર ભૂતકાળ નથી.</p><p className="mt-3 text-lg leading-8 text-muted-foreground">આ જ યાદોથી આપણે આવતીકાલનું જોટાણા બનાવી શકીએ છીએ.</p></Reveal></div></section>
 
-      <section className="bg-navy py-16 text-navy-foreground md:py-24">
-        <Reveal className="mx-auto max-w-5xl px-5 text-center md:px-8"><Sprout className="mx-auto h-9 w-9 text-gold" /><h2 className="mt-5 text-3xl font-bold md:text-5xl">હવે આગળનું પાનું લખવાનું છે.</h2><p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-navy-muted md:text-lg">જોટાણાની 75 વર્ષની યાત્રા પછી હવે આવતી પેઢી માટે નવી તકો, નવી સુવિધાઓ અને નવી દિશાઓ ઊભી કરવાનો સમય છે.</p><p className="mt-3 text-lg font-bold text-gold-light">આ ભવિષ્યના કેટલાક વિકાસ સંકલ્પો સાથે તમે પણ જોડાઈ શકો છો.</p></Reveal>
-      </section>
+      <section className="relative isolate overflow-hidden bg-navy py-24 text-navy-foreground md:py-36"><div aria-hidden="true" className="absolute inset-y-0 right-0 flex items-center font-display text-[16rem] leading-none text-gold/5 md:text-[28rem]">75</div><Reveal className="relative mx-auto max-w-5xl px-5 md:px-8"><div className="h-px w-20 bg-gold" /><h2 className="mt-8 max-w-4xl text-4xl font-bold leading-[1.3] md:text-6xl">આ વારસો અહીં અટકવો જોઈએ નહીં.</h2><p className="mt-7 max-w-3xl text-lg leading-8 text-navy-muted">જોટાણાની 75 વર્ષની યાત્રા પછી હવે આવતી પેઢી માટે નવી તકો, નવી સુવિધાઓ અને નવી દિશાઓ ઊભી કરવાનો સમય છે.</p><p className="mt-4 text-lg font-bold text-gold-light">હવે આગળનું પાનું લખવાનું છે.</p></Reveal></section>
 
-      <section id="projects" className="section-pad scroll-mt-4 bg-background">
-        <div className="mx-auto max-w-7xl px-5 md:px-8">
-          <Reveal><p className="section-kicker">FUTURE DEVELOPMENT</p><h2 className="max-w-4xl text-3xl font-bold leading-[1.35] md:text-5xl">આવતીકાલના જોટાણા માટેના વિકાસ સંકલ્પો</h2><p className="mt-5 max-w-3xl text-base leading-7 text-muted-foreground md:text-lg">આ પ્રોજેક્ટ્સમાં કેટલીક પહેલ પ્રસ્તાવિત છે. સત્તાવાર મંજૂરી અને વિગતો ઉપલબ્ધ થયા પછી માહિતી અપડેટ કરવામાં આવશે.</p></Reveal>
-          <div className="mt-12 space-y-7 md:mt-16">
-            {supportProjects.map((project, index) => <Reveal key={project.title}><article className={`grid overflow-hidden rounded-md border border-border bg-card shadow-soft lg:grid-cols-2 ${index % 2 ? "lg:[&>div:first-child]:order-2" : ""}`}>
-              <div className="relative min-h-[290px] overflow-hidden md:min-h-[420px]"><img src={project.image} loading="lazy" width={1600} height={1000} alt={`${project.title} — પ્રતીકાત્મક દૃશ્ય`} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]" /><div className="absolute inset-0 bg-gradient-to-t from-hero/90 via-transparent to-transparent" /><div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5"><span className="font-display text-5xl text-gold">0{index + 1}</span><span className="rounded-full border border-gold/35 bg-hero/80 px-3 py-1 text-[10px] font-bold text-gold backdrop-blur-md">પ્રતીકાત્મક દૃશ્ય</span></div></div>
-              <div className="flex flex-col justify-center p-6 md:p-10"><p className="text-xs font-bold text-success">🌱 પ્રસ્તાવિત વિકાસ સંકલ્પ</p><h3 className="mt-3 text-2xl font-bold leading-9 md:text-3xl">{project.title}</h3><p className="mt-3 text-sm font-bold leading-6 text-gold-dark">{project.subtitle}</p><p className="mt-5 text-base leading-7 text-muted-foreground">{project.description}</p>{project.highlight ? <strong className="mt-5 border-l-2 border-gold pl-4 text-lg text-maroon">{project.highlight}</strong> : null}<p className="mt-7 flex items-center gap-2 text-sm font-bold text-maroon"><ArrowRight className="h-4 w-4" /> વિગતો જુઓ</p></div>
-            </article></Reveal>)}
-          </div>
-        </div>
-      </section>
+      <section id="projects" className="section-pad scroll-mt-4 bg-background"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><p className="section-kicker">THE NEXT CHAPTERS</p><h2 className="max-w-4xl text-3xl font-bold leading-[1.35] md:text-5xl">આવતીકાલના જોટાણા માટેના વિકાસ સંકલ્પો</h2><p className="mt-5 max-w-3xl text-base leading-8 text-muted-foreground">આ પ્રસ્તાવિત પહેલોની સત્તાવાર મંજૂરી અને વિગતો ઉપલબ્ધ થયા પછી માહિતી અપડેટ કરવામાં આવશે.</p></Reveal><div className="mt-14 divide-y divide-gold/30 md:mt-20">{supportProjects.map((project, index) => <Reveal key={project.title}><article className="grid gap-7 py-12 first:pt-0 md:grid-cols-2 md:items-center md:gap-14 md:py-20"><div className={`relative aspect-[4/3] overflow-hidden bg-maroon ${index % 2 ? "md:order-2" : ""}`}><img src={project.image} loading="lazy" width={1600} height={1000} alt={`${project.title} — પ્રતીકાત્મક દૃશ્ય`} className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.025]" /><div className="absolute inset-0 bg-gradient-to-t from-maroon/65 via-transparent to-transparent" /><span className="absolute bottom-4 left-5 font-display text-6xl text-gold">0{index + 1}</span><small className="absolute bottom-5 right-5 font-sans text-[9px] font-bold text-maroon-foreground">પ્રતીકાત્મક દૃશ્ય</small></div><div className={index % 2 ? "md:order-1" : ""}><p className="flex items-center gap-2 font-sans text-[10px] font-bold tracking-[0.14em] text-gold-dark"><Sprout className="h-4 w-4" /> ભવિષ્ય માટેનો વિકાસ સંકલ્પ</p><h3 className="mt-4 text-3xl font-bold leading-[1.35] md:text-4xl">{project.title}</h3><p className="mt-3 text-sm font-bold leading-6 text-maroon">{project.subtitle}</p><blockquote className="mt-7 border-l border-gold pl-5 text-xl font-bold leading-8 text-foreground">{project.humanLine}</blockquote><p className="mt-6 text-base leading-8 text-muted-foreground">{project.description}</p>{project.highlight ? <p className="mt-6 inline-flex items-center gap-2 border-y border-gold/40 py-3 text-sm font-bold text-maroon"><School className="h-4 w-4" /> {project.highlight}</p> : null}</div></article></Reveal>)}</div></div></section>
 
-      <section id="support-paths" className="section-pad scroll-mt-4 bg-surface-warm">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <Reveal><div className="text-center"><p className="section-kicker">CHOOSE YOUR PATH</p><h2 className="text-3xl font-bold md:text-5xl">તમે કેવી રીતે જોડાવા માંગો છો?</h2></div></Reveal>
-          <div className="mt-10 grid gap-5 md:grid-cols-2">
-            <Reveal><article className="flex min-h-[300px] flex-col border border-border bg-card p-6 shadow-soft md:p-8"><Building2 className="h-9 w-9 text-maroon" /><h3 className="mt-8 text-2xl font-bold">🏛️ મોટા વિકાસ પ્રોજેક્ટમાં સહયોગ</h3><p className="mt-3 leading-7 text-muted-foreground">કોઈ ચોક્કસ વિકાસ સંકલ્પ સાથે મોટા પાયે જોડાવા માંગો છો?</p><Button asChild className="mt-auto self-start"><a href={`https://wa.me/${event.primaryWhatsapp}`} target="_blank" rel="noreferrer"><MessageCircle /> વિગતો માટે સંપર્ક કરો</a></Button></article></Reveal>
-            <Reveal><article className="flex min-h-[300px] flex-col border border-gold bg-maroon p-6 text-maroon-foreground shadow-action md:p-8"><Sprout className="h-9 w-9 text-gold" /><h3 className="mt-8 text-2xl font-bold">🌱 મારી ક્ષમતા મુજબ સહયોગ</h3><p className="mt-3 leading-7 text-maroon-muted">મોટી રકમ જરૂરી નથી. તમારી ભાવના અને ક્ષમતા મુજબનો સહયોગ પણ મહત્વનો છે.</p><Button asChild className="mt-auto self-start bg-gold text-gold-foreground hover:bg-gold/90"><a href="#contribution">હું મારી ક્ષમતા મુજબ સહયોગ આપીશ</a></Button></article></Reveal>
-          </div>
-        </div>
-      </section>
+      <section className="bg-surface-warm py-20 text-center md:py-28"><Reveal className="mx-auto max-w-4xl px-5 md:px-8"><Sprout className="mx-auto h-8 w-8 text-gold-dark" /><h2 className="mt-6 text-3xl font-bold md:text-5xl">આમાંથી કઈ સફરમાં તમે જોડાશો?</h2><p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">આપનો સહયોગ કોઈ એક પ્રોજેક્ટ પૂરતો નથી — તે આવતી પેઢી માટે નવી તક ઊભી કરવાનો હિસ્સો બની શકે છે.</p><a href={`https://wa.me/${event.primaryWhatsapp}`} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-maroon underline decoration-gold underline-offset-8"><MessageCircle className="h-4 w-4" /> ચોક્કસ વિકાસ સંકલ્પ વિશે વાત કરો</a></Reveal></section>
 
-      <section id="contribution" className="section-pad scroll-mt-4 bg-background">
-        <div className="mx-auto max-w-4xl px-5 md:px-8">
-          <Reveal><div className="text-center"><HeartHandshake className="mx-auto h-10 w-10 text-maroon" /><h2 className="mt-5 text-4xl font-bold md:text-5xl">મારો સહયોગ</h2><p className="mt-4 text-xl font-bold text-gold-dark">સહયોગની કિંમત માત્ર રકમમાં નથી. ભાવનામાં છે.</p></div></Reveal>
-          <Reveal className="mt-10 rounded-md border border-gold/60 bg-surface-warm p-5 shadow-soft md:p-8"><p className="text-sm font-bold text-foreground">સૂચિત સહયોગ રકમ</p><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">{contributionAmounts.map((amount) => <Button key={amount} type="button" variant={selectedAmount === amount ? "default" : "outline"} className="min-h-13" onClick={() => setSelectedAmount(amount)} aria-pressed={selectedAmount === amount}>{amount}</Button>)}</div><Button size="lg" className="mt-6 w-full bg-maroon text-maroon-foreground hover:bg-maroon/90" onClick={openContribution}><HeartHandshake /> પસંદ કરેલ સહયોગ આગળ વધારો</Button><p className="mt-4 text-sm leading-6 text-muted-foreground">આ સૂચિત સહયોગ રકમો છે. કોઈ ચોક્કસ પ્રોજેક્ટ માટેના અધિકૃત સહયોગ વિકલ્પો સત્તાવાર મંજૂરી અને જાહેરાત મુજબ જ દર્શાવવામાં આવશે.</p><p className="mt-3 flex items-center gap-2 text-xs font-bold text-gold-dark"><Clock3 className="h-4 w-4 shrink-0" /> અધિકૃત સહયોગ લિંક ટૂંક સમયમાં ઉપલબ્ધ થશે.</p></Reveal>
-        </div>
-      </section>
+      <section id="contribution" className="section-pad scroll-mt-4 bg-maroon text-maroon-foreground"><div className="mx-auto max-w-4xl px-5 md:px-8"><Reveal><div className="text-center"><HeartHandshake className="mx-auto h-9 w-9 text-gold" /><p className="mt-5 font-sans text-xs font-bold tracking-[0.16em] text-gold">CARRY THE LEGACY FORWARD</p><h2 className="mt-4 text-4xl font-bold md:text-5xl">વારસો આગળ વધારવામાં મારો સહયોગ</h2><p className="mt-5 text-lg leading-8 text-maroon-muted">સહયોગની કિંમત માત્ર રકમમાં નથી. ભાવનામાં છે.</p></div></Reveal><Reveal className="mt-12 border-y border-gold/35 py-8"><p className="text-center text-sm font-bold text-maroon-foreground">સૂચિત સહયોગ રકમ</p><div className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-3">{contributionAmounts.map((amount) => <Button key={amount} type="button" variant="outline" className={`min-h-12 border-gold/35 px-5 ${selectedAmount === amount ? "bg-gold text-gold-foreground hover:bg-gold/90 hover:text-gold-foreground" : "bg-maroon/20 text-maroon-foreground hover:bg-maroon-foreground/10 hover:text-maroon-foreground"}`} onClick={() => setSelectedAmount(amount)} aria-pressed={selectedAmount === amount}>{amount}</Button>)}</div><Button size="lg" className="mx-auto mt-8 flex min-h-13 bg-gold text-gold-foreground hover:bg-gold/90" onClick={openContribution}><Heart className="h-5 w-5" /> વારસો આગળ વધારો</Button><p className="mx-auto mt-6 max-w-2xl text-center text-sm leading-7 text-maroon-muted">આ સૂચિત સહયોગ રકમો છે; તે કોઈ ચોક્કસ પ્રોજેક્ટની અધિકૃત કિંમત નથી. અધિકૃત સહયોગ લિંક અને વિગતો સત્તાવાર જાહેરાત પછી ઉપલબ્ધ થશે.</p></Reveal></div></section>
 
-      <section className="bg-navy py-16 text-navy-foreground md:py-24">
-        <div className="mx-auto max-w-6xl px-5 md:px-8"><Reveal><div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]"><div><ShieldCheck className="h-10 w-10 text-gold" /><h2 className="mt-5 text-3xl font-bold md:text-5xl">વિશ્વાસ સાથે સહયોગ</h2><p className="mt-5 leading-7 text-navy-muted">અમે દરેક પ્રોજેક્ટ અને સહયોગ સંબંધિત માહિતી સત્તાવાર પુષ્ટિ બાદ જ અપડેટ કરીશું.</p></div><div className="grid gap-3"><div className="flex items-center gap-3 border border-navy-foreground/10 bg-navy-foreground/5 p-4"><CheckCircle2 className="text-success" /><strong>સત્તાવાર રીતે પુષ્ટિ થયેલ</strong></div><div className="flex items-center gap-3 border border-gold/30 bg-navy-foreground/5 p-4"><Clock3 className="text-gold" /><strong>પ્રસ્તાવિત</strong></div><div className="flex items-center gap-3 border border-navy-foreground/10 bg-navy-foreground/5 p-4"><Circle className="text-navy-muted" /><strong>મંજૂરી / વિગતોની રાહમાં</strong></div><p className="mt-2 text-sm text-navy-muted">વિગતો સત્તાવાર પુષ્ટિ બાદ અપડેટ કરવામાં આવશે.</p></div></div></Reveal></div>
-      </section>
-
-      <section className="relative isolate min-h-[620px] overflow-hidden bg-maroon text-maroon-foreground">
-        <img src={reunionImage} loading="lazy" width={1600} height={1100} alt="જોટાણા શિક્ષણ પરિવારની પ્રતીકાત્મક સમુદાય છબી" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-maroon via-maroon/90 to-maroon/35" />
-        <div className="mx-auto flex min-h-[620px] max-w-7xl items-center px-5 py-16 md:px-8 md:py-24"><Reveal className="max-w-3xl"><p className="text-xs font-bold text-gold">OUR NEXT 75 YEARS</p><h2 className="mt-5 text-4xl font-bold leading-[1.3] md:text-6xl">75 વર્ષનો વારસો આપણો છે.</h2><p className="mt-3 text-2xl font-bold text-gold-light md:text-3xl">આવતા 75 વર્ષની જવાબદારી પણ આપણી છે.</p><p className="mt-6 max-w-2xl text-lg leading-8 text-maroon-muted">ચાલો, સાથે મળીને એવું જોટાણા બનાવીએ જ્યાં આવતી પેઢીના વિદ્યાર્થીઓને વધુ સારી તક, વધુ સારા સાધનો અને વધુ ઉજ્જવળ ભવિષ્ય મળે.</p><Button asChild size="lg" className="mt-8 bg-gold text-gold-foreground hover:bg-gold/90"><a href="#contribution">🌱 હું જોટાણાના ભવિષ્ય સાથે જોડાઉં છું</a></Button><p className="mt-4 text-xs text-maroon-muted">પ્રતીકાત્મક દૃશ્ય</p></Reveal></div>
-      </section>
+      <section className="relative isolate min-h-[680px] overflow-hidden bg-maroon text-maroon-foreground"><img src={reunionImage} loading="lazy" width={1600} height={1100} alt="જોટાણા શિક્ષણ પરિવારનું પ્રતીકાત્મક સમુદાય દૃશ્ય" className="absolute inset-0 -z-20 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-gradient-to-t from-maroon via-maroon/80 to-maroon/20 md:bg-gradient-to-r md:from-maroon md:via-maroon/75 md:to-maroon/10" /><div className="mx-auto flex min-h-[680px] max-w-7xl items-center px-5 py-20 md:px-8"><Reveal className="max-w-3xl"><Lightbulb className="h-9 w-9 text-gold" /><p className="mt-7 text-xl leading-9 text-maroon-muted md:text-2xl md:leading-10">75 વર્ષ પહેલાં શરૂ થયેલી એક શૈક્ષણિક યાત્રા આજે હજારો યાદો અને અનેક સપનાઓ સાથે અહીં સુધી પહોંચી છે.</p><p className="mt-5 text-xl leading-9 text-maroon-foreground md:text-2xl md:leading-10">હવે આવતી પેઢી માટે આ વારસાને આગળ લઈ જવાની જવાબદારી આપણી છે.</p><h2 className="mt-10 text-4xl font-bold md:text-6xl">વારસો આગળ વધારીએ.</h2><Button asChild size="lg" className="mt-8 bg-gold text-gold-foreground hover:bg-gold/90"><a href="#contribution"><Heart className="h-5 w-5" /> મારો સહયોગ</a></Button><p className="mt-5 text-xs text-maroon-muted">પ્રતીકાત્મક દૃશ્ય</p></Reveal></div></section>
 
       <footer className="bg-footer px-5 py-10 text-center text-footer-foreground"><p className="text-xl font-bold text-gold">{event.gujaratiTitle}</p><p className="mt-2 text-sm text-footer-muted">{event.years.replace("–", " — ")} • {event.dates}</p><Link to="/connect" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-footer-foreground hover:text-gold">ONE QR • EVERYTHING JOTANA <ArrowRight className="h-4 w-4" /></Link></footer>
-
-      <div className="fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md md:hidden"><Button asChild size="lg" className="min-h-14 w-full bg-gold text-gold-foreground shadow-action hover:bg-gold/90"><a href="#contribution">🌱 જોટાણાના ભવિષ્યમાં સહયોગ</a></Button></div>
     </main>
   );
 }
