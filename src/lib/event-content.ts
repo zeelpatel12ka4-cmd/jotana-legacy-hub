@@ -29,6 +29,7 @@ export const event = {
   dates: "26 & 27 December 2026",
   whatsapp: ["919081388830", "919081388831", "919081388832"],
   primaryWhatsapp: "919081388831",
+  storyWhatsapp: "919081388830",
   email: "amrutpurv26@gmail.com",
   instagram: "https://www.instagram.com/amrutparv26/",
   facebook: "https://www.facebook.com/profile.php?id=61594921593981",
@@ -49,10 +50,11 @@ export const connectContent = {
     button: "WhatsApp Communityમાં જોડાઓ",
     href: "https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p",
   },
-  storyCta: "તમારી જોટાણાની કહાની શેર કરો",
-  shareCta: "તમારા Jotana મિત્રો સુધી પહોંચાડો",
+  storyHeading: "તમારી જોટાણાની કહાની આજે પણ જીવંત છે",
+  storyCta: "મારી કહાની શેર કરું",
+  shareCta: "મારા Jotana મિત્રો સુધી પહોંચાડું",
   hashtag: "#હુંજોટાણા",
-  hashtagPrompt: "જોટાણા સાથે જોડાયેલી તમારી એક યાદ શેર કરો.",
+  hashtagPrompt: "તમારી જૂની યાદો, શિક્ષકો, મિત્રો અને જોટાણા સાથે જોડાયેલી ખાસ ક્ષણો અમારી સાથે શેર કરો.",
 };
 
 export const supportInquiry = {
