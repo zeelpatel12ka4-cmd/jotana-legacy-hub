@@ -26,3 +26,4 @@
 - [x] Verify `/support` and affected links on mobile and desktop
 - [x] Complete `/support` implementation, integration, metadata, accessibility, and verification in one pass
 - [x] Redesign `/support` as an editorial legacy-to-future campaign and verify it without changing `/connect` or its QR destination
+- [x] Make `/connect` the community-first launch hub, soften homepage support entries, and verify all launch paths
