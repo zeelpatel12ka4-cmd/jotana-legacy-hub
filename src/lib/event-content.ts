@@ -34,7 +34,6 @@ export const event = {
   facebook: "https://www.facebook.com/profile.php?id=61594921593981",
   alumniForm: "https://tinyurl.com/Jotanaschool",
   mapsUrl: "https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A",
-  whatsappCommunity: "https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p",
   heroImage,
   organiserGujarati: "શ્રી જોટાણા કેળવણી મંડળ",
   message: "75 વર્ષનો વારસો માત્ર ઉજવવાનો નથી, આગામી પેઢીઓ માટે આગળ વધારવાનો છે.",
@@ -48,53 +47,7 @@ export const connectContent = {
   shareCta: "તમારા Jotana મિત્રો સુધી પહોંચાડો",
   hashtag: "#હુંજોટાણા",
   hashtagPrompt: "જોટાણા સાથે જોડાયેલી તમારી એક યાદ શેર કરો.",
-  communityTitle: "અમારી WhatsApp Community સાથે જોડાઓ",
-  communityCopy: "જોટાણાની યાદો, Amrut Mahotsav 2026 ના updates અને community સાથે સીધા જોડાયેલા રહો.",
-  communityCta: "WhatsApp Communityમાં જોડાઓ",
 };
-
-export const connectJourney = [
-  {
-    number: "01",
-    eyebrow: "75 YEARS",
-    title: "75 વર્ષની સફર",
-    copy: "શિક્ષણ, સંસ્કાર અને અનેક પેઢીઓના સંબંધોથી ઘડાયેલી જોટાણાની ગૌરવપૂર્ણ યાત્રા.",
-    image: heroImage,
-    imagePosition: "object-[58%_center]",
-  },
-  {
-    number: "02",
-    eyebrow: "MEMORIES",
-    title: "યાદો",
-    copy: "વર્ગખંડ, મિત્રો અને શિક્ષકો સાથે જોડાયેલી યાદો ફરી એકવાર આપણને નજીક લાવે છે.",
-    image: reunionImage,
-    imagePosition: "object-center",
-  },
-  {
-    number: "03",
-    eyebrow: "PEOPLE",
-    title: "લોકો",
-    copy: "વિદ્યાર્થીઓ, Alumni, શિક્ષકો, વાલીઓ અને શુભેચ્છકો — જોટાણાની સફર સૌની છે.",
-    image: campusImage,
-    imagePosition: "object-center",
-  },
-  {
-    number: "04",
-    eyebrow: "COMMUNITY",
-    title: "સમુદાય",
-    copy: "અંતર ગમે તેટલું હોય, એક ઓળખ અને એક લાગણી આપણને જોટાણા સાથે જોડે છે.",
-    image: girlsHostelImage,
-    imagePosition: "object-center",
-  },
-  {
-    number: "05",
-    eyebrow: "AMRUT MAHOTSAV 2026",
-    title: "ફરી મળવાનો અવસર",
-    copy: "26 & 27 December 2026 — સ્મૃતિઓ, પુનર્મિલન અને આવતીકાલની દિશા સાથે ઉજવાતો અમૃત મહોત્સવ.",
-    image: boysHostelImage,
-    imagePosition: "object-center",
-  },
-];
 
 export const legacyIntro = [
   "જોટાણાની આ યાત્રા માત્ર વર્ષોની ગણતરી નથી.",
