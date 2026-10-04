@@ -22,7 +22,7 @@ const canonicalUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
 const socialLinks = [
   { label: "Instagram", detail: "@amrutparv26", href: event.instagram, icon: Instagram },
   { label: "Facebook", detail: "Official Page", href: event.facebook, icon: Facebook },
-  { label: "WhatsApp", detail: "અમૃત મહોત્સવ હેલ્પ ડેસ્ક", href: `https://wa.me/${event.primaryWhatsapp}`, icon: MessageCircle },
+  { label: "WhatsApp", detail: "અમૃત મહોત્સવ હેલ્પ ડેસ્ક", href: `https://wa.me/${event.storyWhatsapp}`, icon: MessageCircle },
 ];
 
 const helpDeskNumbers = event.whatsapp.map((number, index) => ({
