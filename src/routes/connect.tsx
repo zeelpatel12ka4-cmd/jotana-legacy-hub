@@ -114,10 +114,11 @@ function ConnectPage() {
 
         <section className="mt-14 border-y border-gold/45 py-9 text-center">
           <Sparkles className="mx-auto h-7 w-7 text-gold-dark" />
-          <p className="mt-4 text-4xl font-bold text-maroon">{connectContent.hashtag}</p>
+          <p className="mt-4 font-sans text-[10px] font-extrabold tracking-[0.14em] text-gold-dark">{connectContent.hashtag}</p>
+          <h2 className="mt-3 text-3xl font-bold leading-[1.35] text-maroon">{connectContent.storyHeading}</h2>
           <p className="mx-auto mt-3 max-w-sm text-base leading-7 text-muted-foreground">{connectContent.hashtagPrompt}</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Button asChild variant="outline" className="min-h-13"><a href={`https://wa.me/${event.primaryWhatsapp}?text=${encodeURIComponent("મારી જોટાણા સાથેની એક યાદ શેર કરવા માંગુ છું.")}`} target="_blank" rel="noopener noreferrer"><MessageCircle />{connectContent.storyCta}</a></Button>
+            <Button asChild variant="outline" className="min-h-13"><a href={`https://wa.me/${event.storyWhatsapp}?text=${encodeURIComponent("મારી જોટાણા સાથેની એક યાદ શેર કરવા માંગુ છું.")}`} target="_blank" rel="noopener noreferrer"><MessageCircle />{connectContent.storyCta}</a></Button>
             <Button className="min-h-13 bg-maroon text-maroon-foreground hover:bg-maroon/90" onClick={() => void shareConnect()}><Share2 />{connectContent.shareCta}</Button>
           </div>
         </section>

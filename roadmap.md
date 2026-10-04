@@ -29,3 +29,4 @@
 - [x] Make `/connect` the community-first launch hub, soften homepage support entries, and verify all launch paths
 - [x] Add and verify the official WhatsApp Community action on `/connect`
 - [x] Route current payment-intent actions to the primary WhatsApp enquiry flow
+- [x] Refine `/connect` story wording and route memory sharing to the dedicated WhatsApp number
