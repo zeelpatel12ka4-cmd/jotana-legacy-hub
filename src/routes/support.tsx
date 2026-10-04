@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, GraduationCap, Heart, HeartHandshake, Lightbulb, MessageCircle, School, Sparkles, Sprout, Users } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, BookOpen, GraduationCap, HeartHandshake, Lightbulb, MessageCircle, School, Sparkles, Sprout, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { event, supportInquiry, supportProjects, supportStoryMoments } from "@/lib/event-content";
 import reunionImage from "@/assets/alumni-reunion.jpg";
