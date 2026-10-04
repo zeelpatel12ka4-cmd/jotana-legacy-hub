@@ -28,3 +28,4 @@
 - [x] Redesign `/support` as an editorial legacy-to-future campaign and verify it without changing `/connect` or its QR destination
 - [x] Make `/connect` the community-first launch hub, soften homepage support entries, and verify all launch paths
 - [x] Add and verify the official WhatsApp Community action on `/connect`
+- [ ] Route current payment-intent actions to the primary WhatsApp enquiry flow

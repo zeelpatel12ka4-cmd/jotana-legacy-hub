@@ -55,6 +55,11 @@ export const connectContent = {
   hashtagPrompt: "જોટાણા સાથે જોડાયેલી તમારી એક યાદ શેર કરો.",
 };
 
+export const supportInquiry = {
+  href: `https://wa.me/${event.primaryWhatsapp}?text=${encodeURIComponent("નમસ્તે, હું જોટાણા અમૃત મહોત્સવ 2026ના વિકાસ સંકલ્પોમાં સહયોગ આપવા ઇચ્છું છું. કૃપા કરીને મને વધુ માહિતી આપશો.")}`,
+  cta: "સહયોગ વિશે વાત કરો",
+};
+
 export const legacyIntro = [
   "જોટાણાની આ યાત્રા માત્ર વર્ષોની ગણતરી નથી.",
   "આ યાત્રા છે શિક્ષણની, સંસ્કારની, સેવા અને સમાજના સહયોગની.",
