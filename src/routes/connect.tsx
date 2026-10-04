@@ -102,7 +102,14 @@ function ConnectPage() {
             </a>
           ))}
           </div>
-          <p className="mt-3 text-center text-xs leading-5 text-muted-foreground">WhatsApp Community invite ઉપલબ્ધ નથી; હેલ્પ ડેસ્ક દ્વારા જોડાઓ.</p>
+          <div className="mt-7 border border-gold/45 bg-card px-5 py-6 text-center shadow-soft sm:px-7">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-maroon text-gold"><MessageCircle className="h-5 w-5" /></span>
+            <h3 className="mt-4 text-xl font-bold leading-8 text-foreground">{connectContent.whatsappCommunity.title}</h3>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-muted-foreground">{connectContent.whatsappCommunity.copy}</p>
+            <Button asChild className="mt-5 min-h-13 w-full bg-maroon text-maroon-foreground hover:bg-maroon/90">
+              <a href={connectContent.whatsappCommunity.href} target="_blank" rel="noopener noreferrer"><MessageCircle />{connectContent.whatsappCommunity.button}</a>
+            </Button>
+          </div>
         </section>
 
         <section className="mt-14 border-y border-gold/45 py-9 text-center">
