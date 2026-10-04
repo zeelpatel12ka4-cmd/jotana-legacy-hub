@@ -43,6 +43,12 @@ export const connectContent = {
   heading: "જોટાણા સાથે જોડાઓ",
   supportingLine: "75 વર્ષની સફરનો ભાગ બનો. તમારી યાદો, તમારી કહાની અને આવતીકાલના જોટાણા સાથે જોડાયેલા રહો.",
   primaryCta: "હું જોટાણા સાથે જોડાવા માંગુ છું",
+  whatsappCommunity: {
+    title: "અમારી WhatsApp Community સાથે જોડાઓ",
+    copy: "જોટાણાની યાદો, Amrut Mahotsav 2026 ના updates અને community સાથે સીધા જોડાયેલા રહો.",
+    button: "WhatsApp Communityમાં જોડાઓ",
+    href: "https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p",
+  },
   storyCta: "તમારી જોટાણાની કહાની શેર કરો",
   shareCta: "તમારા Jotana મિત્રો સુધી પહોંચાડો",
   hashtag: "#હુંજોટાણા",
