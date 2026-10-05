@@ -15,7 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { event, connectContent } from "@/lib/event-content";
+import { event, connectContent, institutionFamily } from "@/lib/event-content";
 
 const canonicalUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
 
@@ -85,7 +85,20 @@ function ConnectPage() {
       </header>
 
       <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col px-5 pb-10 pt-14 sm:px-8 sm:pb-14">
-        <section aria-labelledby="community-title">
+        <section className="border-y border-gold/45 py-8" aria-labelledby="institution-family-title">
+          <p className="section-kicker">75 YEARS • ONE EDUCATIONAL FAMILY</p>
+          <h2 id="institution-family-title" className="text-2xl font-bold leading-[1.4] text-foreground">એક ટ્રસ્ટ — અનેક શૈક્ષણિક સંસ્થાઓ — એક 75 વર્ષનો વારસો</h2>
+          <div className="mt-5 divide-y divide-border">
+            {institutionFamily.map((institution) => (
+              <div key={institution.name} className="py-3">
+                <strong className="block text-sm text-foreground">{institution.name}</strong>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{institution.note}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-14" aria-labelledby="community-title">
           <p className="section-kicker">PEOPLE • MEMORIES • COMMUNITY</p>
           <h2 id="community-title" className="text-3xl font-bold leading-[1.35] text-foreground">અમૃત મહોત્સવ સાથે જોડાયેલા રહો</h2>
           <div className="mt-8 grid grid-cols-3 gap-3" aria-label="જોટાણા સામાજિક માધ્યમો">
