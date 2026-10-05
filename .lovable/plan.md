@@ -1,23 +1,19 @@
-# Future Development & Support Experience
+# SJKM Institutional Positioning Correction
 
 ## Scope
-- Add a new mobile-first `/support` page using the existing maroon, gold, ivory, typography, buttons, and Jotana image assets.
-- Preserve `/` and `/connect` except for the requested navigation updates.
-- Keep this demo frontend-only with one placeholder payment-link constant and no fabricated payment, receipt, approval, or success state.
+- Preserve the current layouts, imagery, styling, animations, routes, links, QR destination, and WhatsApp behavior.
+- Correct only copy and existing content mappings across `/`, `/connect`, and `/support`.
+- Keep all reusable event and institutional copy centralized in the existing event content file.
 
-## Page experience
-- Build the exact hero and emotional-memory story, followed by the short future bridge.
-- Present exactly seven proposed projects as large editorial image-and-text sections, with every visual identified as illustrative where appropriate.
-- Add the two support paths, selectable suggested amounts, explicit approval disclaimer, and a safe placeholder action until the official payment URL is supplied.
-- Add the trust-status explanation, final full-width emotional image section, official WhatsApp contact path, and mobile safe-area sticky contribution action.
-- Use restrained intersection-based reveals with reduced-motion support and lazy-loaded below-the-fold images.
-
-## Integration
-- Change the `/connect` Future Development / Support entry to `/support` without changing the rest of that page.
-- Point homepage support actions to `/support` where they currently represent support intent; retain informational project actions as placeholders.
-- Keep the Smart QR destination fixed on `/connect`.
-- Add route-specific title, description, Open Graph metadata, and canonical URL for `/support`.
+## Content changes
+- Establish Shri Jotana Kelavani Mandal as the parent trust and owner of the 75-year educational journey.
+- Present its institutions as one educational family, with Shri Ram Sarva Vidyalaya clearly identified and emphasized as the oldest educational institution.
+- Include Shri Janki Kanya Vidyalaya, Dr. N. P. Patel ITI, Dr. Natubhai P. Patel Polytechnic, and Mahavir Chhatralaya in accurate roles; describe Mahavir Chhatralaya as a historic student hostel, not a school.
+- Keep “Jotana Amrut Mahotsav 2026” as the event name and `#હુંજોટાણા` as a community campaign identity, not an institution.
+- Reword development and support copy around the trust’s educational institutions while preserving all existing project concepts and avoiding new claims.
+- Group the existing hostel, Shri Ram school bus, AI lab, and scholarship concepts under a clearly prominent Shri Ram Sarva Vidyalaya focus; retain the other existing concepts in a compact institutional-family context without inventing projects.
 
 ## Verification
-- Check `/support` at mobile and desktop widths for content order, exact seven projects, amount selection, placeholder payment behavior, accessibility, and no horizontal overflow.
-- Verify `/connect` and homepage support destinations, the `/connect` QR destination, and current preview build health.
+- Check all three pages at mobile width for hierarchy, text fit, and horizontal overflow.
+- Confirm existing social, registration, WhatsApp, Community, support-enquiry, official-site, Maps, and QR destinations remain unchanged.
+- Confirm the preview builds without errors and report the available edit/credit information without claiming an unavailable commit identifier.
