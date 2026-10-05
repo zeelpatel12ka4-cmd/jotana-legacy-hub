@@ -33,10 +33,10 @@ const helpDeskNumbers = event.whatsapp.map((number, index) => ({
 export const Route = createFileRoute("/connect")({
   head: () => ({
     meta: [
-      { title: "Digital Connect | જોટાણા અમૃત મહોત્સવ 2026" },
-      { name: "description", content: "Official links and help desk for Jotana Amrut Mahotsav 2026." },
-      { property: "og:title", content: "Jotana Amrut Mahotsav 2026 — Digital Connect" },
-      { property: "og:description", content: "One place for Amrut Mahotsav information, social links, alumni registration, location and help desk." },
+      { title: "Digital Connect | શ્રી જોટાણા કેળવણી મંડળ" },
+      { name: "description", content: "શ્રી જોટાણા કેળવણી મંડળની 75 વર્ષની શૈક્ષણિક યાત્રા સાથે જોડાવા માટેનું અધિકૃત Digital Connect hub." },
+      { property: "og:title", content: "શ્રી જોટાણા કેળવણી મંડળ — Digital Connect" },
+      { property: "og:description", content: "Alumni, વિદ્યાર્થીઓ, શિક્ષકો, પરિવારો અને શુભેચ્છકોને ટ્રસ્ટ અને તેની સંસ્થાઓ સાથે જોડતું hub." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl },
       { name: "twitter:card", content: "summary_large_image" },
