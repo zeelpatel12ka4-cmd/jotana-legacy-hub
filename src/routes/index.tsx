@@ -4,10 +4,10 @@ import EventHub from "@/components/event-hub";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "જોટાણા અમૃત મહોત્સવ 2026 | Jotana Amrut Mahotsav" },
-      { name: "description", content: "Celebrating 75 years of educational legacy, alumni reunion and community at Shri Jotana Kelavani Mandal, 26 & 27 December 2026." },
-      { property: "og:title", content: "Jotana Amrut Mahotsav 2026" },
-      { property: "og:description", content: "75 years of education, legacy, reunion and celebration — 26 & 27 December 2026." },
+      { title: "શ્રી જોટાણા કેળવણી મંડળ | 75 વર્ષની શૈક્ષણિક સફર" },
+      { name: "description", content: "શ્રી જોટાણા કેળવણી મંડળના શૈક્ષણિક પરિવાર અને અનેક પેઢીઓની 75 વર્ષની સફર — જોટાણા અમૃત મહોત્સવ 2026." },
+      { property: "og:title", content: "શ્રી જોટાણા કેળવણી મંડળ — 75 વર્ષની શૈક્ષણિક સફર" },
+      { property: "og:description", content: "એક ટ્રસ્ટ, અનેક શૈક્ષણિક સંસ્થાઓ અને અનેક પેઢીઓનો વારસો — જોટાણા અમૃત મહોત્સવ 2026." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -37,12 +37,20 @@ export const event = {
   mapsUrl: "https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A",
   heroImage,
   organiserGujarati: "શ્રી જોટાણા કેળવણી મંડળ",
-  message: "75 વર્ષનો વારસો માત્ર ઉજવવાનો નથી, આગામી પેઢીઓ માટે આગળ વધારવાનો છે.",
+  message: "એક ટ્રસ્ટ • અનેક શૈક્ષણિક સંસ્થાઓ • અનેક પેઢીઓ • 75 વર્ષનો શૈક્ષણિક વારસો",
 };
 
+export const institutionFamily = [
+  { name: "શ્રી રામ સર્વ વિદ્યાલય", note: "સૌથી જૂની શૈક્ષણિક સંસ્થા" },
+  { name: "શ્રી જાનકી કન્યા વિદ્યાલય", note: "કન્યા શિક્ષણ" },
+  { name: "Dr. N. P. Patel ITI", note: "કૌશલ્ય અને વ્યવસાયલક્ષી શિક્ષણ" },
+  { name: "Dr. Natubhai P. Patel Polytechnic", note: "ટેક્નિકલ શિક્ષણ" },
+  { name: "મહાવીર છાત્રાલય", note: "ઐતિહાસિક વિદ્યાર્થી નિવાસ / છાત્રાલય" },
+];
+
 export const connectContent = {
-  heading: "જોટાણા સાથે જોડાઓ",
-  supportingLine: "75 વર્ષની સફરનો ભાગ બનો. તમારી યાદો, તમારી કહાની અને આવતીકાલના જોટાણા સાથે જોડાયેલા રહો.",
+  heading: "શ્રી જોટાણા કેળવણી મંડળ સાથે જોડાઓ",
+  supportingLine: "75 વર્ષની શૈક્ષણિક યાત્રા સાથે જોડાયેલા રહો. આ હબ Alumni, વિદ્યાર્થીઓ, શિક્ષકો, પરિવારો અને શુભેચ્છકોને ટ્રસ્ટ અને તેની સંસ્થાઓ સાથે જોડે છે.",
   primaryCta: "હું જોટાણા સાથે જોડાવા માંગુ છું",
   whatsappCommunity: {
     title: "અમારી WhatsApp Community સાથે જોડાઓ",
@@ -50,11 +58,11 @@ export const connectContent = {
     button: "WhatsApp Communityમાં જોડાઓ",
     href: "https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p",
   },
-  storyHeading: "તમારી જોટાણાની કહાની આજે પણ જીવંત છે",
+  storyHeading: "તમારી શૈક્ષણિક સફરની કહાની આજે પણ જીવંત છે",
   storyCta: "મારી કહાની શેર કરું",
   shareCta: "મારા Jotana મિત્રો સુધી પહોંચાડું",
   hashtag: "#હુંજોટાણા",
-  hashtagPrompt: "તમારી જૂની યાદો, શિક્ષકો, મિત્રો અને જોટાણા સાથે જોડાયેલી ખાસ ક્ષણો અમારી સાથે શેર કરો.",
+  hashtagPrompt: "શ્રી રામ સર્વ વિદ્યાલય, શ્રી જાનકી કન્યા વિદ્યાલય, ITI, Polytechnic, મહાવીર છાત્રાલય, શિક્ષકો, મિત્રો અને વર્ગખંડો સાથે જોડાયેલી ખાસ ક્ષણો અમારી સાથે શેર કરો.",
 };
 
 export const supportInquiry = {
@@ -63,15 +71,15 @@ export const supportInquiry = {
 };
 
 export const legacyIntro = [
-  "જોટાણાની આ યાત્રા માત્ર વર્ષોની ગણતરી નથી.",
+  "શ્રી જોટાણા કેળવણી મંડળની 75 વર્ષની શૈક્ષણિક સફર માત્ર વર્ષોની ગણતરી નથી.",
   "આ યાત્રા છે શિક્ષણની, સંસ્કારની, સેવા અને સમાજના સહયોગની.",
-  "અનેક પેઢીઓના વિદ્યાર્થીઓ, શિક્ષકો, વાલીઓ અને શુભેચ્છકો સાથે મળીને ઘડાયેલી આ યાત્રા આજે અમૃત મહોત્સવના મુકામે પહોંચી છે.",
+  "શ્રી રામ સર્વ વિદ્યાલયથી શરૂ થતી શૈક્ષણિક પરિવારની યાદોમાં મહાવીર છાત્રાલયનું ઐતિહાસિક વિદ્યાર્થી નિવાસ પણ મહત્વપૂર્ણ કડી છે; અનેક પેઢીઓ સાથે મળીને ઘડાયેલી આ યાત્રા આજે અમૃત મહોત્સવના મુકામે પહોંચી છે.",
 ];
 
 export const journey = [
   { year: "1952", label: "શિક્ષણની શરૂઆત", copy: "અમૃત મહોત્સવની 1952–2027 યાત્રાનું પ્રારંભબિંદુ." },
   { year: "સફર", label: "વિકાસની સફર", copy: "સમય સાથે વિસ્તરતી શિક્ષણ, કૌશલ્ય અને માનવ વિકાસની દિશા." },
-  { year: "આજ", label: "આજનું જોટાણા", copy: "શાળા, કન્યા શિક્ષણ, ટેક્નિકલ અને વ્યવસાયલક્ષી શિક્ષણનું જીવંત પરિસર." },
+  { year: "આજ", label: "SJKM શૈક્ષણિક પરિવાર", copy: "શાળા, કન્યા શિક્ષણ, ટેક્નિકલ અને વ્યવસાયલક્ષી શિક્ષણની અનેક સંસ્થાઓનું જીવંત પરિસર." },
   { year: "2026", label: "અમૃત મહોત્સવ", copy: "શિક્ષકો, Alumni અને સમગ્ર જોટાણા પરિવારનું ગૌરવપૂર્ણ પુનર્મિલન." },
   { year: "2027+", label: "2027 અને આગળ", copy: "આધુનિક સુવિધાઓ, નવી તકો અને આગામી પેઢીઓ માટે આગળની દિશા." },
 ];
@@ -91,12 +99,12 @@ export const sjkmStory = {
 };
 
 export const educationEcosystem = [
-  { icon: BookOpen, title: "શાળા શિક્ષણ", english: "School Education", copy: "મજબૂત પાયાથી આત્મવિશ્વાસપૂર્ણ ભવિષ્ય તરફ." },
-  { icon: GraduationCap, title: "કન્યા શિક્ષણ", english: "Girls’ Education", copy: "દીકરીઓ માટે શિક્ષણ, સુરક્ષા અને વધુ તકો." },
-  { icon: FlaskConical, title: "ટેક્નિકલ શિક્ષણ", english: "Technical Education", copy: "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક સાથે પ્રાયોગિક અને ઉદ્યોગલક્ષી અભ્યાસ." },
-  { icon: Factory, title: "વ્યવસાયલક્ષી તાલીમ", english: "Vocational Learning", copy: "કૌશલ્ય, રોજગારક્ષમતા અને કામની દુનિયા સાથે જોડાણ." },
-  { icon: Users, title: "વિદ્યાર્થી વિકાસ", english: "Student Development", copy: "શૈક્ષણિક પ્રગતિ સાથે વ્યક્તિત્વ અને મૂલ્યોનું ઘડતર." },
-  { icon: Leaf, title: "કેમ્પસ વિકાસ", english: "Campus Development", copy: "વધુ સુરક્ષિત, સક્ષમ અને ભવિષ્યલક્ષી શૈક્ષણિક પરિસર." },
+  { icon: BookOpen, title: "શ્રી રામ સર્વ વિદ્યાલય", english: "Oldest Educational Institution", copy: "શ્રી જોટાણા કેળવણી મંડળની સૌથી જૂની શૈક્ષણિક સંસ્થા અને 75 વર્ષની સફરની મહત્વપૂર્ણ કડી." },
+  { icon: GraduationCap, title: "શ્રી જાનકી કન્યા વિદ્યાલય", english: "Girls’ Education", copy: "દીકરીઓ માટે શિક્ષણ, સુરક્ષા અને વધુ તકો." },
+  { icon: Factory, title: "Dr. N. P. Patel ITI", english: "Skill Education", copy: "કૌશલ્ય અને વ્યવસાયલક્ષી શિક્ષણ સાથે કામની દુનિયા તરફનું જોડાણ." },
+  { icon: FlaskConical, title: "Dr. Natubhai P. Patel Polytechnic", english: "Technical Education", copy: "પ્રાયોગિક અને ઉદ્યોગલક્ષી ટેક્નિકલ શિક્ષણ." },
+  { icon: Users, title: "મહાવીર છાત્રાલય", english: "Historic Student Hostel", copy: "વિદ્યાર્થીઓ જ્યાં રહીને ભણ્યા તે શૈક્ષણિક યાત્રા સાથે જોડાયેલું ઐતિહાસિક છાત્રાલય." },
+  { icon: Leaf, title: "શૈક્ષણિક પરિવારનો વિકાસ", english: "Institutional Development", copy: "ટ્રસ્ટની સંસ્થાઓ માટે વધુ સુરક્ષિત, સક્ષમ અને ભવિષ્યલક્ષી શૈક્ષણિક પરિસર." },
 ];
 
 export const mahotsavThemes = [
@@ -116,9 +124,10 @@ export const developmentProjects = [
   {
     icon: BedDouble,
     image: boysHostelImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ",
     subtitle: "સુરક્ષિત નિવાસ • સગવડભર્યું વાતાવરણ • સફળ ભવિષ્ય",
-    summary: "ડિપ્લોમા, ITI અને Vocational Trainingના વિદ્યાર્થીઓ માટે આધુનિક અને સુરક્ષિત હોસ્ટેલનું નિર્માણ.",
+    summary: "વિદ્યાર્થીઓ માટે આધુનિક અને સુરક્ષિત હોસ્ટેલ વિકસાવવાનો સંકલ્પ.",
     highlight: "30 રૂમ — પ્રથમ તબક્કો",
     contributions: [
       ["હોસ્ટેલ નામકરણ", "₹2 કરોડ"],
@@ -133,6 +142,7 @@ export const developmentProjects = [
   {
     icon: GraduationCap,
     image: girlsHostelImage,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "કન્યા શિક્ષણ માટે સુરક્ષિત આવાસ",
     subtitle: "સુરક્ષિત નિવાસ • આત્મવિશ્વાસ • શિક્ષણ",
     summary: "હાલના મહાવીર છાત્રાલયને વધુ સુવિધાયુક્ત અને સુરક્ષિત Girls Hostel તરીકે વિકસાવવાનું આયોજન.",
@@ -147,6 +157,7 @@ export const developmentProjects = [
   {
     icon: Bus,
     image: busImage,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "સલામત સફર • નિયમિત શિક્ષણ • નિશ્ચિંત પરિવાર",
     summary: "સુરક્ષિત મુસાફરીથી શિક્ષણ સુધી — દરેક દીકરી માટે વધુ સરળ અને સુરક્ષિત માર્ગ.",
@@ -157,8 +168,9 @@ export const developmentProjects = [
   {
     icon: FlaskConical,
     image: aiLabImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "ભવિષ્યની ટેકનોલોજી — આજના વિદ્યાર્થીઓ માટે",
-    subtitle: "AI Laboratory at Dr. N. P. Patel Polytechnic",
+    subtitle: "AI & Emerging Technology Lab",
     summary: "વિદ્યાર્થીઓને Artificial Intelligence અને નવી Technologyની પ્રાયોગિક સમજ મળે તે માટે આધુનિક AI Laboratory વિકસાવવાનો સંકલ્પ.",
     highlight: "લક્ષ્ય સહયોગ — ₹35 લાખ",
     contributions: [],
@@ -168,10 +180,11 @@ export const developmentProjects = [
 
 export const developmentSection = {
   eyebrow: "શિક્ષણથી સશક્ત ભવિષ્ય",
-  title: "આવતીકાલનું જોટાણા — આજે સાથે મળીને બનાવીએ",
+  title: "શ્રી જોટાણા કેળવણી મંડળના વિકાસ સંકલ્પો",
   intro: [
-    "75 વર્ષની શૈક્ષણિક યાત્રા આપણો ગૌરવ છે. હવે આ વારસાને વધુ સશક્ત, આધુનિક અને ઉજ્જવળ ભવિષ્ય તરફ લઈ જવાનો સમય છે.",
-    "આપનો સહયોગ કોઈ એક ઈમારત પૂરતો નથી — તે અનેક વિદ્યાર્થીઓના ભવિષ્યમાં રોકાણ છે.",
+    "75 વર્ષની શૈક્ષણિક યાત્રા આપણું ગૌરવ છે. હવે ટ્રસ્ટની સંસ્થાઓને વધુ સશક્ત બનાવીને આવતી પેઢી માટે શિક્ષણનું ભવિષ્ય બનાવવાનો સમય છે.",
+    "શ્રી રામ સર્વ વિદ્યાલય સૌથી જૂની શૈક્ષણિક સંસ્થા તરીકે આ વારસાની મહત્વપૂર્ણ કડી અને વર્તમાન વિકાસ સંકલ્પોમાં મુખ્ય કેન્દ્ર છે.",
+    "વારસો ઉજવીએ. સંસ્થાઓને મજબૂત બનાવીએ. આવતી પેઢી માટે શિક્ષણનું ભવિષ્ય બનાવીએ.",
   ],
   proposalLabel: "વર્તમાન પ્રસ્તાવ / ડેમો માહિતી",
   visionLabel: "વિઝન / આગામી વિકાસ",
@@ -223,6 +236,7 @@ export const supportStoryMoments = [
 export const supportProjects = [
   {
     image: boysHostelImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ",
     subtitle: "સુરક્ષિત નિવાસ • સગવડભર્યું વાતાવરણ • સફળ ભવિષ્ય",
     humanLine: "જ્યારે કોઈ વિદ્યાર્થી પોતાના ગામથી જોટાણા આવે, ત્યારે શિક્ષણની સાથે તેને એક સુરક્ષિત ઘર પણ જોઈએ.",
@@ -231,6 +245,7 @@ export const supportProjects = [
   },
   {
     image: girlsHostelImage,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "કન્યા શિક્ષણ માટે સુરક્ષિત આવાસ",
     subtitle: "સુરક્ષિત નિવાસ • આત્મવિશ્વાસ • શિક્ષણ",
     humanLine: "સુરક્ષિત આવાસ માત્ર છત નથી — તે આત્મવિશ્વાસ સાથે આગળ વધવાની જગ્યા છે.",
@@ -238,6 +253,7 @@ export const supportProjects = [
   },
   {
     image: busImage,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "સુરક્ષિત મુસાફરીથી શિક્ષણ સુધી",
     humanLine: "એક બસ… અને કદાચ કોઈ દીકરી માટે શિક્ષણ સુધી પહોંચવાનો નવો રસ્તો.",
@@ -245,13 +261,15 @@ export const supportProjects = [
   },
   {
     image: busImage,
-    title: "રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ",
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
+    title: "શ્રી રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "શિક્ષણ સુધી પહોંચનો વધુ સરળ માર્ગ",
     humanLine: "શિક્ષણ સુધીનો રસ્તો સરળ બને, તો શીખવાની તક વધુ નજીક આવે.",
     description: "વિદ્યાર્થીઓ માટે સુરક્ષિત અને સુવિધાજનક પરિવહન સુવિધા ઉપલબ્ધ કરાવવાનો સંકલ્પ.",
   },
   {
     image: aiLabImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "AI & Emerging Technology Lab",
     subtitle: "ભવિષ્યની ટેકનોલોજી — આજના વિદ્યાર્થીઓ માટે",
     humanLine: "આજના વિદ્યાર્થીઓને આવતીકાલની ટેકનોલોજી સાથે પરિચિત કરવાની એક શરૂઆત.",
@@ -259,6 +277,7 @@ export const supportProjects = [
   },
   {
     image: campusImage,
+    institution: "શ્રી જોટાણા કેળવણી મંડળ",
     title: "સંસ્કાર કેન્દ્ર",
     subtitle: "સંસ્કાર • સંસ્કૃતિ • મહિલા વિકાસ • સમુદાય",
     humanLine: "જ્યાં સંસ્કાર, સંસ્કૃતિ અને સમુદાય સાથે મળીને નવી પેઢીને ઘડે.",
@@ -266,6 +285,7 @@ export const supportProjects = [
   },
   {
     image: reunionImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "Student Scholarship Fund",
     subtitle: "શિક્ષણ માટે તક — ક્ષમતા માટે પ્રોત્સાહન",
     humanLine: "ક્ષમતા હોય ત્યારે માત્ર આર્થિક કારણો શિક્ષણના માર્ગમાં અવરોધ ન બને.",
