@@ -30,3 +30,5 @@
 - [x] Add and verify the official WhatsApp Community action on `/connect`
 - [x] Route current payment-intent actions to the primary WhatsApp enquiry flow
 - [x] Refine `/connect` story wording and route memory sharing to the dedicated WhatsApp number
+- [ ] Correct SJKM institutional hierarchy and educational-family positioning across `/`, `/connect`, and `/support`
+- [ ] Verify corrected content and preserved links at mobile width
