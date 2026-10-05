@@ -124,9 +124,10 @@ export const developmentProjects = [
   {
     icon: BedDouble,
     image: boysHostelImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ",
     subtitle: "સુરક્ષિત નિવાસ • સગવડભર્યું વાતાવરણ • સફળ ભવિષ્ય",
-    summary: "ડિપ્લોમા, ITI અને Vocational Trainingના વિદ્યાર્થીઓ માટે આધુનિક અને સુરક્ષિત હોસ્ટેલનું નિર્માણ.",
+    summary: "વિદ્યાર્થીઓ માટે આધુનિક અને સુરક્ષિત હોસ્ટેલ વિકસાવવાનો સંકલ્પ.",
     highlight: "30 રૂમ — પ્રથમ તબક્કો",
     contributions: [
       ["હોસ્ટેલ નામકરણ", "₹2 કરોડ"],
@@ -141,6 +142,7 @@ export const developmentProjects = [
   {
     icon: GraduationCap,
     image: girlsHostelImage,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "કન્યા શિક્ષણ માટે સુરક્ષિત આવાસ",
     subtitle: "સુરક્ષિત નિવાસ • આત્મવિશ્વાસ • શિક્ષણ",
     summary: "હાલના મહાવીર છાત્રાલયને વધુ સુવિધાયુક્ત અને સુરક્ષિત Girls Hostel તરીકે વિકસાવવાનું આયોજન.",
@@ -155,6 +157,7 @@ export const developmentProjects = [
   {
     icon: Bus,
     image: busImage,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "સલામત સફર • નિયમિત શિક્ષણ • નિશ્ચિંત પરિવાર",
     summary: "સુરક્ષિત મુસાફરીથી શિક્ષણ સુધી — દરેક દીકરી માટે વધુ સરળ અને સુરક્ષિત માર્ગ.",
@@ -165,8 +168,9 @@ export const developmentProjects = [
   {
     icon: FlaskConical,
     image: aiLabImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "ભવિષ્યની ટેકનોલોજી — આજના વિદ્યાર્થીઓ માટે",
-    subtitle: "AI Laboratory at Dr. N. P. Patel Polytechnic",
+    subtitle: "AI & Emerging Technology Lab",
     summary: "વિદ્યાર્થીઓને Artificial Intelligence અને નવી Technologyની પ્રાયોગિક સમજ મળે તે માટે આધુનિક AI Laboratory વિકસાવવાનો સંકલ્પ.",
     highlight: "લક્ષ્ય સહયોગ — ₹35 લાખ",
     contributions: [],

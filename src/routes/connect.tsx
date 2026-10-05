@@ -151,7 +151,7 @@ function ConnectPage() {
           </a>
 
           <Link to="/support" className="group mt-5 grid min-h-19 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border border-gold/40 bg-card px-4 py-3.5 text-card-foreground transition-colors hover:border-gold">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-maroon-soft text-maroon"><Sprout className="h-5 w-5" /></span><span className="min-w-0"><strong className="block text-sm">આવતીકાલનું જોટાણા</strong><small className="mt-0.5 block text-muted-foreground">ભવિષ્યના વિકાસ સંકલ્પો જાણો</small></span><ArrowUpRight className="h-5 w-5 shrink-0 text-gold-dark" />
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-maroon-soft text-maroon"><Sprout className="h-5 w-5" /></span><span className="min-w-0"><strong className="block text-sm">SJKM વિકાસ સંકલ્પો</strong><small className="mt-0.5 block text-muted-foreground">શૈક્ષણિક સંસ્થાઓના ભવિષ્ય વિશે જાણો</small></span><ArrowUpRight className="h-5 w-5 shrink-0 text-gold-dark" />
           </Link>
         </section>
 
