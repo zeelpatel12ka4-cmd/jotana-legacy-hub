@@ -231,6 +231,7 @@ export const supportStoryMoments = [
 export const supportProjects = [
   {
     image: boysHostelImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ",
     subtitle: "સુરક્ષિત નિવાસ • સગવડભર્યું વાતાવરણ • સફળ ભવિષ્ય",
     humanLine: "જ્યારે કોઈ વિદ્યાર્થી પોતાના ગામથી જોટાણા આવે, ત્યારે શિક્ષણની સાથે તેને એક સુરક્ષિત ઘર પણ જોઈએ.",
@@ -239,6 +240,7 @@ export const supportProjects = [
   },
   {
     image: girlsHostelImage,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "કન્યા શિક્ષણ માટે સુરક્ષિત આવાસ",
     subtitle: "સુરક્ષિત નિવાસ • આત્મવિશ્વાસ • શિક્ષણ",
     humanLine: "સુરક્ષિત આવાસ માત્ર છત નથી — તે આત્મવિશ્વાસ સાથે આગળ વધવાની જગ્યા છે.",
@@ -246,6 +248,7 @@ export const supportProjects = [
   },
   {
     image: busImage,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "સુરક્ષિત મુસાફરીથી શિક્ષણ સુધી",
     humanLine: "એક બસ… અને કદાચ કોઈ દીકરી માટે શિક્ષણ સુધી પહોંચવાનો નવો રસ્તો.",
@@ -253,13 +256,15 @@ export const supportProjects = [
   },
   {
     image: busImage,
-    title: "રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ",
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
+    title: "શ્રી રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "શિક્ષણ સુધી પહોંચનો વધુ સરળ માર્ગ",
     humanLine: "શિક્ષણ સુધીનો રસ્તો સરળ બને, તો શીખવાની તક વધુ નજીક આવે.",
     description: "વિદ્યાર્થીઓ માટે સુરક્ષિત અને સુવિધાજનક પરિવહન સુવિધા ઉપલબ્ધ કરાવવાનો સંકલ્પ.",
   },
   {
     image: aiLabImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "AI & Emerging Technology Lab",
     subtitle: "ભવિષ્યની ટેકનોલોજી — આજના વિદ્યાર્થીઓ માટે",
     humanLine: "આજના વિદ્યાર્થીઓને આવતીકાલની ટેકનોલોજી સાથે પરિચિત કરવાની એક શરૂઆત.",
@@ -267,6 +272,7 @@ export const supportProjects = [
   },
   {
     image: campusImage,
+    institution: "શ્રી જોટાણા કેળવણી મંડળ",
     title: "સંસ્કાર કેન્દ્ર",
     subtitle: "સંસ્કાર • સંસ્કૃતિ • મહિલા વિકાસ • સમુદાય",
     humanLine: "જ્યાં સંસ્કાર, સંસ્કૃતિ અને સમુદાય સાથે મળીને નવી પેઢીને ઘડે.",
@@ -274,6 +280,7 @@ export const supportProjects = [
   },
   {
     image: reunionImage,
+    institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "Student Scholarship Fund",
     subtitle: "શિક્ષણ માટે તક — ક્ષમતા માટે પ્રોત્સાહન",
     humanLine: "ક્ષમતા હોય ત્યારે માત્ર આર્થિક કારણો શિક્ષણના માર્ગમાં અવરોધ ન બને.",
