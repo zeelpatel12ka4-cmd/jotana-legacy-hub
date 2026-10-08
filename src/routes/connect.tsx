@@ -13,9 +13,10 @@ import {
   Sparkles,
   Sprout,
   Users,
+  Youtube,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { event, connectContent, institutionFamily } from "@/lib/event-content";
+import { event, connectContent, institutionFamily, connectYoutube } from "@/lib/event-content";
 
 const canonicalUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
 
@@ -23,6 +24,7 @@ const socialLinks = [
   { label: "Instagram", detail: "@amrutparv26", href: event.instagram, icon: Instagram },
   { label: "Facebook", detail: "Official Page", href: event.facebook, icon: Facebook },
   { label: "WhatsApp", detail: "અમૃત મહોત્સવ હેલ્પ ડેસ્ક", href: `https://wa.me/${event.storyWhatsapp}`, icon: MessageCircle },
+  { ...connectYoutube, icon: Youtube },
 ];
 
 const helpDeskNumbers = event.whatsapp.map((number, index) => ({

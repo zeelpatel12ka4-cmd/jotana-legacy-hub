@@ -21,6 +21,12 @@ import aiLabImage from "@/assets/project-ai-lab.jpg";
 import reunionImage from "@/assets/alumni-reunion.jpg";
 import campusImage from "@/assets/campus-today.jpg";
 
+export const connectYoutube = {
+  label: "YouTube",
+  detail: "જોટાણા અમૃત મહોત્સવ 2026ના વિડિયો, યાદો અને કાર્યક્રમો",
+  href: "https://youtube.com/@jotanaamrutmahotsav?si=FEedgnTi_K1b4K26",
+};
+
 export const event = {
   gujaratiTitle: "જોટાણા અમૃત મહોત્સવ 2026",
   englishTitle: "Jotana Amrut Mahotsav 2026",
