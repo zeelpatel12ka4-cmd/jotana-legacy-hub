@@ -298,3 +298,49 @@ export const supportProjects = [
     description: "આર્થિક પરિસ્થિતિને કારણે શિક્ષણમાં અવરોધ ન આવે તે માટે જરૂરિયાતમંદ અને યોગ્ય વિદ્યાર્થીઓને શૈક્ષણિક સહાય માટેનો સંકલ્પ.",
   },
 ];
+
+export const connectCard = {
+  trust: "શ્રી જોટાણા કેળવણી મંડળ, જોટાણા",
+  journey: "૭૫ વર્ષની શૈક્ષણિક સફર",
+  campaign: "જોટાણા અમૃત મહોત્સવ ૨૦૨૬",
+  dates: "૨૬ અને ૨૭ ડિસેમ્બર, ૨૦૨૬",
+  values: "શિક્ષણ • સંસ્કાર • સમાજસેવા",
+  links: [
+    { title: "અમૃત મહોત્સવ વિશે જાણો", detail: "૭૫ વર્ષનો શૈક્ષણિક વારસો અને મહોત્સવની માહિતી", href: "https://jotana-amrut-mahotsav-2026.lovable.app" },
+    { title: "ભૂતપૂર્વ વિદ્યાર્થી તરીકે નોંધણી કરો", detail: "ભૂતપૂર્વ વિદ્યાર્થીઓ માટે નોંધણી", href: "https://tinyurl.com/Jotanaschool" },
+    { title: "SJKM વિકાસ સંકલ્પો", detail: "શૈક્ષણિક વિકાસ અને ભવિષ્યની પહેલ", href: "https://jotana-amrut-mahotsav-2026.lovable.app/support" },
+    { title: "અમારી સાથે જોડાઓ", detail: "અમૃત મહોત્સવ WhatsApp Community", href: "https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p" },
+    { title: "સ્થળ અને લોકેશન", detail: "Google Maps પર સ્થળ જુઓ", href: "https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A" },
+  ],
+  contacts: [
+    { title: "મહોત્સવની માહિતી અને સામાન્ય સંપર્ક", number: "9081388830", international: "919081388830" },
+    { title: "વિકાસ સંકલ્પો અને સહયોગ અંગે પૂછપરછ", number: "9081388831", international: "919081388831" },
+    { title: "યાદો, જૂના ફોટા અને અનુભવો શેર કરવા", number: "9081388832", international: "919081388832" },
+  ],
+  socials: [
+    { title: "Facebook", href: "https://www.facebook.com/profile.php?id=61594921593981" },
+    { title: "Instagram", href: "https://www.instagram.com/amrutparv26/" },
+    { title: "YouTube", href: "https://youtube.com/@jotanaamrutmahotsav?si=FEedgnTi_K1b4K26" },
+  ],
+  website: "https://sjkm.org",
+  websiteLabel: "મંડળની સત્તાવાર વેબસાઇટ",
+  memories: {
+    heading: "તમારી યાદો, આપણો વારસો ❤️",
+    intro: "જોટાણા, શાળા, શિક્ષકો અને મિત્રો સાથે જોડાયેલી તમારી કોઈ ખાસ યાદ છે?",
+    body: "તમારો અનુભવ, જૂનો ફોટો અથવા કોઈ યાદગાર પ્રસંગ અમારી સાથે શેર કરો. તમારી યાદો જોટાણાના ૭૫ વર્ષના શૈક્ષણિક વારસાને વધુ જીવંત બનાવશે.",
+    closing: "ચાલો... ફરી એકવાર જોડાઈએ!",
+    cta: "તમારી યાદો શેર કરો",
+    href: `https://wa.me/919081388832?text=${encodeURIComponent("નમસ્તે, જોટાણા અમૃત મહોત્સવ ૨૦૨૬ માટે હું મારી શાળા સાથે જોડાયેલી યાદો, અનુભવ અથવા જૂનો ફોટો શેર કરવા માગું છું.")}`,
+  },
+  institutionHeading: "મંડળ સંચાલિત શૈક્ષણિક સંસ્થાઓ અને છાત્રાલય",
+  institutions: [
+    { name: "શ્રી રામ સર્વ વિદ્યાલય", year: "1957" },
+    { name: "શ્રી જાનકી કન્યા વિદ્યાલય", year: "1987" },
+    { name: "Genious Child English Medium School", year: "2006" },
+    { name: "Dr. N. P. Patel ITI", year: "2007" },
+    { name: "Dr. Natubhai P. Patel Polytechnic", year: "2014" },
+    { name: "મહાવીર છાત્રાલય", year: "1957" },
+  ],
+  institutionLink: "મંડળની સત્તાવાર વેબસાઇટ જુઓ →",
+  footer: "એક ટ્રસ્ટ • અનેક શૈક્ષણિક સંસ્થાઓ • અનેક પેઢીઓ • ૭૫ વર્ષનો શૈક્ષણિક વારસો",
+};
