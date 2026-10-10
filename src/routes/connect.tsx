@@ -30,12 +30,14 @@ function ConnectPage() {
   return (
     <main className="mx-auto min-h-screen max-w-2xl border-x border-gold/25 bg-surface-warm font-gujarati text-foreground">
       <header className="border-t-4 border-gold bg-surface-warm text-center text-maroon">
-        <div className="relative isolate overflow-hidden">
-          <div className="relative h-52 sm:h-72">
+        <div className="overflow-hidden bg-surface-warm">
+          <div className="relative h-36 sm:h-48">
             <img src={campusAsset.url} alt="શ્રી રામ સર્વ વિદ્યાલયનું પરિસર" width={1536} height={768} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
-            <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-surface-warm via-surface-warm/35 to-surface-warm/0" />
+            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-surface-warm to-surface-warm/0" />
           </div>
-          <img src={anniversaryAsset.url} alt="જોટાણા અમૃત મહોત્સવ ૨૦૨૬ — ૭૫ વર્ષની શૈક્ષણિક સફરની સ્મૃતિ કલા" width={1152} height={768} className="relative mx-auto -mt-28 h-auto w-[92%] max-w-lg object-contain mix-blend-multiply sm:-mt-40" />
+          <div className="isolate bg-surface-warm px-4 pb-1">
+            <img src={anniversaryAsset.url} alt="જોટાણા અમૃત મહોત્સવ ૨૦૨૬ — ૭૫ વર્ષની શૈક્ષણિક સફરની સ્મૃતિ કલા" width={1152} height={768} className="mx-auto h-auto w-full max-w-sm object-contain mix-blend-multiply" />
+          </div>
         </div>
         <div className="mx-auto max-w-xl border-b border-gold/50 px-5 pb-7 pt-3 sm:px-8 sm:pt-4">
           <h1 className="text-2xl font-bold leading-relaxed sm:text-3xl">{connectCard.trust}</h1>
