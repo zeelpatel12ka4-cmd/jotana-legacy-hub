@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, BookOpen, Facebook, Globe, GraduationCap, Instagram, MapPin, MessageCircle, Phone, Sprout, Youtube } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { connectCard } from "@/lib/event-content";
+import campusAsset from "@/assets/connect-campus.png.asset.json";
+import anniversaryAsset from "@/assets/connect-anniversary.png.asset.json";
 
 const canonicalUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
 const linkIcons = [BookOpen, GraduationCap, Sprout, MessageCircle, MapPin];
@@ -28,7 +30,9 @@ function ConnectPage() {
   return (
     <main className="mx-auto min-h-screen max-w-2xl border-x border-gold/25 bg-surface-warm font-gujarati text-foreground">
       <header className="border-t-4 border-gold bg-surface-warm text-center text-maroon">
+        <img src={campusAsset.url} alt="શ્રી રામ સર્વ વિદ્યાલયનું પરિસર" width={1536} height={768} fetchPriority="high" className="block h-auto w-full border-b border-gold/50" />
         <div className="mx-auto max-w-xl border-b border-gold/50 px-5 pb-9 pt-10 sm:px-8 sm:pt-12">
+          <img src={anniversaryAsset.url} alt="જોટાણા અમૃત મહોત્સવ ૨૦૨૬ — ૭૫ વર્ષની શૈક્ષણિક સફરની સ્મૃતિ કલા" width={1152} height={768} className="mx-auto mb-6 h-auto w-64 max-w-full object-contain" />
           <h1 className="text-2xl font-bold leading-relaxed sm:text-3xl">{connectCard.trust}</h1>
           <p className="mt-4 text-lg font-semibold text-gold-dark">{connectCard.journey}</p>
           <h2 className="mt-3 text-2xl font-bold leading-relaxed sm:text-3xl">{connectCard.campaign}</h2>
