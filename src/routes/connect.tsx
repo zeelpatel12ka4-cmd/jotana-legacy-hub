@@ -80,10 +80,10 @@ function ConnectPage() {
         <section className="border-t border-gold/35 py-7" aria-labelledby="contact-title">
           <h2 id="contact-title" className="mb-4 text-lg font-bold text-maroon">સંપર્ક</h2>
           <div className="space-y-3">
-            {connectCard.contacts.map((contact) => <article key={contact.number} className="rounded-lg border border-gold/40 bg-background p-4 shadow-sm"><h3 className="text-sm font-semibold leading-7">{contact.title}</h3><p className="mt-1 font-sans text-lg font-bold text-maroon">{contact.number}</p><div className="mt-3 grid grid-cols-2 gap-3"><Button asChild variant="outline" className="min-h-11"><a href={`tel:+${contact.international}`}><Phone className="size-4" />Call</a></Button><Button asChild className="min-h-11 bg-maroon text-maroon-foreground hover:bg-maroon/90"><a href={`https://wa.me/${contact.international}`} {...external}><MessageCircle className="size-4" />WhatsApp</a></Button></div></article>)}
+            {connectCard.contacts.map((contact) => <article key={contact.number} className="rounded-lg border border-gold/40 bg-background p-4 shadow-sm"><h3 className="text-sm font-semibold leading-7">{contact.title}</h3><p className="mt-1 font-sans text-lg font-bold text-maroon">{contact.number}</p><div className="mt-3 grid grid-cols-2 gap-3"><Button asChild variant="outline" className="min-h-12"><a href={`tel:+${contact.international}`}><Phone className="size-4" />Call</a></Button><Button asChild className="min-h-12 bg-maroon text-maroon-foreground hover:bg-maroon/90"><a href={`https://wa.me/${contact.international}`} {...external}><MessageCircle className="size-4" />WhatsApp</a></Button></div></article>)}
           </div>
           <div className="mt-5 flex justify-center gap-3" aria-label="સામાજિક માધ્યમો">{connectCard.socials.map((social, index) => { const Icon = socialIcons[index] ?? Globe; return <Button key={social.title} asChild variant="outline" size="icon" className="size-12 rounded-full border-gold/35 bg-card text-maroon"><a href={social.href} aria-label={social.title} title={social.title} {...external}><Icon className="size-5" /></a></Button>; })}</div>
-          <div className="mt-4 text-center"><a href={connectCard.website} {...external} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-maroon underline decoration-gold/60 underline-offset-4"><Globe className="size-4" />{connectCard.websiteLabel}</a></div>
+          <div className="mt-4 text-center"><a href={connectCard.website} {...external} className="inline-flex min-h-12 items-center gap-2 text-sm font-semibold text-maroon underline decoration-gold/60 underline-offset-4"><Globe className="size-4" />{connectCard.websiteLabel}</a></div>
         </section>
 
         <section className="border-y border-gold/35 py-8 text-center" aria-labelledby="memory-title">
@@ -97,7 +97,7 @@ function ConnectPage() {
         <section className="py-8" aria-labelledby="institution-title">
           <h2 id="institution-title" className="text-xl font-bold leading-relaxed text-maroon">{connectCard.institutionHeading}</h2>
           <ol className="mt-5 grid grid-cols-2 gap-3">{connectCard.institutions.map((institution) => <li key={institution.name} className="flex min-w-0 flex-col justify-between gap-3 rounded-lg border border-gold/40 bg-background p-4 text-sm leading-6 shadow-sm"><span className="min-w-0">{institution.name}</span><span className="shrink-0 font-sans text-sm font-semibold text-gold-dark">{institution.year}</span></li>)}</ol>
-          <a href={connectCard.website} {...external} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-maroon underline decoration-gold/60 underline-offset-4">{connectCard.institutionLink}</a>
+          <a href={connectCard.website} {...external} className="mt-4 inline-flex min-h-12 items-center text-sm font-semibold text-maroon underline decoration-gold/60 underline-offset-4">{connectCard.institutionLink}</a>
         </section>
 
         <footer className="-mx-5 border-t-2 border-gold bg-maroon px-5 pb-8 pt-6 text-center sm:-mx-8 sm:px-8">
