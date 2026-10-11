@@ -27,7 +27,7 @@ export const Route = createFileRoute("/connect")({
 
 function ConnectPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-2xl border-x border-gold/25 bg-surface-warm font-gujarati text-foreground">
+    <main className="connect-hub mx-auto min-h-screen max-w-2xl border-x border-gold/25 bg-surface-warm font-gujarati text-foreground">
       <header className="border-t-4 border-gold bg-surface-warm text-center text-maroon">
         <div className="overflow-hidden bg-surface-warm">
           <div className="relative h-24 sm:h-32">
