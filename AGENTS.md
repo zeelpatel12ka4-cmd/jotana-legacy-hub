@@ -15,3 +15,5 @@
 - Model institutional content with SJKM as the parent trust and its named institutions as one educational family, because “Jotana” is the place and campaign identity rather than the institution.
 
 - Scope Digital Connect visual treatments and its local semantic palette under `.connect-hub` in the shared stylesheet so other routes retain their approved appearance.
+
+- Render approved Connect posters at their intrinsic ratios with percentage-based anchor hotspots centralized in event content; keep the existing information sections below so internal destinations remain available.

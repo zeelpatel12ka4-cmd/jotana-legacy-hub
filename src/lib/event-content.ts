@@ -357,3 +357,28 @@ export const connectCard = {
   institutionLink: "મંડળની સત્તાવાર વેબસાઇટ જુઓ →",
   footer: "એક ટ્રસ્ટ • અનેક શૈક્ષણિક સંસ્થાઓ • અનેક પેઢીઓ • ૭૫ વર્ષનો શૈક્ષણિક વારસો",
 };
+
+
+// Percentage coordinates measured against the original, uncropped posters.
+export const connectPosterLayout = {
+  main: [
+    { left: 4.4, top: 63.1, width: 91.2, height: 6.7 },
+    { left: 4.4, top: 70.5, width: 91.2, height: 6.7 },
+    { left: 4.4, top: 78, width: 91.2, height: 6.7 },
+    { left: 4.4, top: 85.2, width: 91.2, height: 6.7 },
+    { left: 4.4, top: 92.9, width: 91.2, height: 6.7 },
+  ],
+  contacts: [
+    { call: { left: 5, top: 16.7, width: 13.3, height: 5.3 }, whatsapp: { left: 19.1, top: 16.7, width: 13.2, height: 5.3 } },
+    { call: { left: 35.9, top: 16.7, width: 13.3, height: 5.3 }, whatsapp: { left: 50.6, top: 16.7, width: 13.2, height: 5.3 } },
+    { call: { left: 66.6, top: 16.7, width: 13.3, height: 5.3 }, whatsapp: { left: 81.1, top: 16.7, width: 13.3, height: 5.3 } },
+  ],
+  socials: [
+    { left: 24.7, top: 27.4, width: 10, height: 9.2 },
+    { left: 38.6, top: 27.4, width: 10, height: 9.2 },
+    { left: 52.3, top: 27.4, width: 10, height: 9.2 },
+  ],
+  website: { left: 65.5, top: 27.4, width: 14.5, height: 10.2 },
+  memory: { left: 73.3, top: 46.4, width: 23, height: 9.2 },
+  institutionWebsite: { left: 21.5, top: 79.4, width: 57, height: 4.8 },
+};
