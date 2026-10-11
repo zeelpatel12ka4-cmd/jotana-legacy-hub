@@ -76,3 +76,105 @@ button { cursor: pointer; }
 @media (min-width: 768px) { .gallery-grid { grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: 1fr 1fr; } .gallery-main { grid-column: auto; grid-row: span 2; } .gallery-masonry { grid-template-columns: 1.45fr 1fr 1fr; grid-auto-rows: 14rem; } .gallery-photo-featured { grid-row: span 2; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .heritage-seal { animation: none; } .reveal-pending, .reveal-visible { opacity: 1; transform: none; } * { transition-duration: 0.01ms !important; } }
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+
+/* Digital Connect: heritage treatments are isolated from other pages. */
+.connect-hub {
+  --connect-ivory: oklch(.985 .012 88);
+  --connect-burgundy: oklch(.27 .095 18);
+  --connect-peach: oklch(.95 .035 55);
+  --connect-blush: oklch(.95 .03 15);
+  --connect-sage: oklch(.95 .025 145);
+  --connect-sky: oklch(.95 .025 235);
+  --connect-lavender: oklch(.95 .025 300);
+  --connect-pale-gold: oklch(.95 .045 88);
+  --connect-whatsapp: oklch(.46 .13 151);
+  --connect-facebook: oklch(.5 .2 260);
+  --connect-instagram: oklch(.53 .21 355);
+  --connect-youtube: oklch(.52 .22 28);
+  --connect-brand-foreground: oklch(1 0 0);
+  --connect-panel-gradient: linear-gradient(135deg, var(--maroon), var(--connect-burgundy));
+  --connect-cream-gradient: linear-gradient(145deg, var(--connect-ivory), var(--surface-warm));
+  --connect-shadow: 0 5px 16px color-mix(in oklab, var(--maroon) 9%, transparent);
+  background: var(--connect-cream-gradient);
+}
+.connect-hub a { transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.connect-hub a:focus-visible { outline: 3px solid var(--gold-dark); outline-offset: 4px; }
+.connect-hub a:active { transform: translateY(1px); }
+.connect-hub > header { background: var(--connect-panel-gradient); color: var(--maroon-foreground); }
+.connect-hub > header > div:last-child { position: relative; padding-top: 1rem; padding-bottom: 1.4rem; border-bottom: 2px solid var(--gold); }
+.connect-hub > header > div:last-child::before,
+.connect-hub > header > div:last-child::after {
+  content: ''; position: absolute; top: 1.2rem; bottom: 1.2rem; width: 5px;
+  border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold);
+}
+.connect-hub > header > div:last-child::before { left: .7rem; border-left: 1px solid var(--gold); }
+.connect-hub > header > div:last-child::after { right: .7rem; border-right: 1px solid var(--gold); }
+.connect-hub header p:first-child { color: var(--gold-light); }
+.connect-hub header p:nth-child(3) {
+  display: table; margin: .6rem auto 0; border: 1px solid color-mix(in oklab, var(--gold) 60%, transparent);
+  border-radius: 999px; padding: .35rem .85rem; color: var(--gold-light);
+  background: color-mix(in oklab, var(--gold) 8%, transparent);
+}
+.connect-hub header h1 { margin-top: .65rem; }
+.connect-hub header p:last-child { color: var(--maroon-muted); }
+.connect-hub nav { padding-top: 1.5rem; }
+.connect-hub nav h2 { display: flex; align-items: center; gap: 1rem; }
+.connect-hub nav h2::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); }
+.connect-hub nav a {
+  border-color: color-mix(in oklab, var(--gold) 65%, var(--maroon));
+  border-left: 3px solid var(--gold); background: var(--connect-panel-gradient);
+  box-shadow: var(--connect-shadow); padding-block: .9rem;
+}
+.connect-hub nav a > span:first-child { background: color-mix(in oklab, var(--gold) 12%, transparent); border-color: var(--gold); }
+.connect-hub nav a:nth-of-type(odd) { background: var(--connect-cream-gradient); color: var(--maroon); }
+.connect-hub nav a:nth-of-type(odd) > span:first-child,
+.connect-hub nav a:nth-of-type(odd) > svg { color: var(--gold-dark); }
+.connect-hub nav a:nth-of-type(odd) > span:nth-child(2) > span { color: var(--muted-foreground); }
+.connect-hub nav a:hover { border-color: var(--gold-dark); transform: translateY(-2px); box-shadow: 0 7px 18px color-mix(in oklab, var(--maroon) 16%, transparent); }
+.connect-hub section { position: relative; }
+.connect-hub section::before { content: ''; position: absolute; top: -3px; left: 0; width: 32px; height: 5px; background: var(--gold); }
+.connect-hub #about,
+.connect-hub #development,
+.connect-hub section:has(#institution-title) { background: var(--connect-ivory); }
+.connect-hub #about,
+.connect-hub #programme,
+.connect-hub #development,
+.connect-hub section:has(#memory-title),
+.connect-hub section:has(#institution-title) { margin-inline: -1.25rem; padding-inline: 1.25rem; }
+.connect-hub #programme { background: var(--connect-pale-gold); }
+.connect-hub #programme > p:last-child { border-color: var(--gold-dark); }
+.connect-hub #development ul { border-color: color-mix(in oklab, var(--gold) 40%, transparent); }
+.connect-hub #development li svg { border-radius: 50%; background: var(--connect-pale-gold); box-sizing: content-box; padding: .35rem; }
+.connect-hub section:has(#contact-title) article { border-top: 2px solid var(--gold); background: var(--connect-cream-gradient); box-shadow: var(--connect-shadow); }
+.connect-hub section:has(#contact-title) article a:first-child { border-color: var(--maroon); background: var(--maroon); color: var(--maroon-foreground); }
+.connect-hub section:has(#contact-title) article a:last-child { border-color: var(--connect-whatsapp); background: var(--connect-whatsapp); color: var(--connect-brand-foreground); }
+.connect-hub section:has(#contact-title) article a:hover { filter: brightness(1.08); }
+.connect-hub [aria-label="સામાજિક માધ્યમો"] a { background: var(--connect-ivory); box-shadow: var(--connect-shadow); }
+.connect-hub [aria-label="સામાજિક માધ્યમો"] a:nth-child(1) { color: var(--connect-facebook); }
+.connect-hub [aria-label="સામાજિક માધ્યમો"] a:nth-child(2) { color: var(--connect-instagram); }
+.connect-hub [aria-label="સામાજિક માધ્યમો"] a:nth-child(3) { color: var(--connect-youtube); }
+.connect-hub [aria-label="સામાજિક માધ્યમો"] a:hover { transform: translateY(-2px); border-color: currentColor; }
+.connect-hub section:has(#memory-title) {
+  background: var(--connect-panel-gradient); color: var(--maroon-foreground);
+  border-block: 2px solid var(--gold); padding-block: 2.25rem;
+}
+.connect-hub #memory-title { color: var(--gold-light); }
+.connect-hub section:has(#memory-title) p { color: var(--maroon-foreground); }
+.connect-hub section:has(#memory-title) p:nth-of-type(2) { color: var(--maroon-muted); }
+.connect-hub section:has(#memory-title) a { background: var(--gold-light); color: var(--maroon); border: 1px solid var(--gold); box-shadow: var(--connect-shadow); }
+.connect-hub section:has(#memory-title) a:hover { background: var(--connect-pale-gold); }
+.connect-hub section:has(#institution-title) li { border-color: color-mix(in oklab, var(--gold) 45%, transparent); border-top-width: 3px; box-shadow: var(--connect-shadow); }
+.connect-hub section:has(#institution-title) li:nth-child(1) { background: var(--connect-peach); }
+.connect-hub section:has(#institution-title) li:nth-child(2) { background: var(--connect-blush); }
+.connect-hub section:has(#institution-title) li:nth-child(3) { background: var(--connect-sage); }
+.connect-hub section:has(#institution-title) li:nth-child(4) { background: var(--connect-sky); }
+.connect-hub section:has(#institution-title) li:nth-child(5) { background: var(--connect-lavender); }
+.connect-hub section:has(#institution-title) li:nth-child(6) { background: var(--connect-pale-gold); }
+.connect-hub section:has(#institution-title) li > span:first-child { color: var(--maroon); font-weight: 600; }
+.connect-hub footer { background: var(--connect-panel-gradient); border-top: 3px double var(--gold); }
+@media (min-width: 640px) {
+  .connect-hub #about, .connect-hub #programme, .connect-hub #development,
+  .connect-hub section:has(#memory-title), .connect-hub section:has(#institution-title) { margin-inline: -2rem; padding-inline: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .connect-hub a { transition: none; } .connect-hub a:hover, .connect-hub a:active { transform: none; } }

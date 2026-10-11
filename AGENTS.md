@@ -13,3 +13,5 @@
 - Keep this demo frontend-only; unfinished destinations use clearly identified placeholders rather than invented URLs or data.
 - Keep the future-support payment destination in one frontend configuration value so an approved provider link can replace the demo placeholder safely.
 - Model institutional content with SJKM as the parent trust and its named institutions as one educational family, because “Jotana” is the place and campaign identity rather than the institution.
+
+- Scope Digital Connect visual treatments and its local semantic palette under `.connect-hub` in the shared stylesheet so other routes retain their approved appearance.
