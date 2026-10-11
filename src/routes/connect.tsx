@@ -35,7 +35,7 @@ function ConnectPage() {
           {connectCard.links.map((link, index) => {
             const box = connectPosterLayout.main[index];
             if (!box) return null;
-            const href = index === 0 ? "#about" : index === 2 ? "#development" : link.href;
+            const href = index === 0 ? "https://jotana-amrut-mahotsav-2026.lovable.app/" : index === 2 ? "https://jotana-amrut-mahotsav-2026.lovable.app/support" : link.href;
             return <PosterHotspot key={link.title} href={href} label={`${link.title} — ${connectCard.actionDetails[index]}`} box={box} />;
           })}
         </nav>
