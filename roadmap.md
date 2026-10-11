@@ -32,3 +32,5 @@
 - [x] Refine `/connect` story wording and route memory sharing to the dedicated WhatsApp number
 - [x] Correct SJKM institutional hierarchy and educational-family positioning across `/`, `/connect`, and `/support`
 - [x] Verify corrected content and preserved links at mobile width
+
+- [x] Show exact two uploaded posters on /connect with accessible responsive hotspots; preserve verified links and check 360px, 390px and desktop.

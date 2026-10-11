@@ -178,3 +178,16 @@ button { cursor: pointer; }
   .connect-hub section:has(#memory-title), .connect-hub section:has(#institution-title) { margin-inline: -2rem; padding-inline: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .connect-hub a { transition: none; } .connect-hub a:hover, .connect-hub a:active { transform: none; } }
+
+/* Hotspots remain invisible until keyboard focus, without shifting the artwork. */
+.connect-hub .connect-poster nav { padding: 0; }
+.connect-hub .connect-poster a.connect-poster-hotspot {
+  position: absolute; display: block; padding: 0; border: 0;
+  background: transparent; box-shadow: none; border-radius: 4px;
+  transform: none; transition: none; color: var(--maroon);
+}
+.connect-hub .connect-poster a.connect-poster-hotspot > span { background: transparent; border: 0; }
+.connect-hub .connect-poster a.connect-poster-hotspot:focus-visible {
+  outline: 3px solid var(--gold-light); outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--maroon);
+}
