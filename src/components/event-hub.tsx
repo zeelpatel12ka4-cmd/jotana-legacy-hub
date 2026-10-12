@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowDown,
   ArrowRight,
+  BookOpen,
   CalendarDays,
   Check,
   ChevronRight,
@@ -171,7 +172,7 @@ function Hero() {
 }
 
 function Legacy() {
-  return <section id="legacy" className="bg-surface-warm py-12 font-gujarati md:py-16"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="OUR LEGACY" title="75 વર્ષોની શૈક્ષણિક સફર" intro={legacyIntro[0]} /><div className="mt-4 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground">{legacyIntro.slice(1).map(line => <p key={line}>{line}</p>)}</div></Reveal></div></section>;
+  return <section id="legacy" className="bg-surface-warm py-12 font-gujarati md:py-16"><div id="story" className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="OUR LEGACY" title="75 વર્ષોની શૈક્ષણિક સફર" intro={legacyIntro[0] ?? ""} /><div className="mt-4 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground">{legacyIntro.slice(1).map(line => <p key={line}>{line}</p>)}</div></Reveal></div></section>;
 }
 
 function SjkmStory() {
