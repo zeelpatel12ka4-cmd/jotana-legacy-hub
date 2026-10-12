@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Match the homepage reference using the existing campus photo and supplied official logo; preserve all other routes and links.
-- [ ] Verify homepage mobile/desktop, six institutions, favicon, and unchanged Connect/support; do not publish.
+- [x] Match the homepage reference using the existing campus photo and supplied official logo; preserve all other routes and links.
+- [x] Verify homepage mobile/desktop, six institutions, favicon, and unchanged Connect/support; do not publish.
 
 - [x] Apply final master: six approved institutional photos and exact names; concise homepage; verified links and proposal safeguards.
 - [x] Verify all three routes, mobile/desktop, unchanged Connect and QR; report pending trustee confirmations without publishing.
