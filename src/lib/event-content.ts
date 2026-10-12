@@ -19,6 +19,8 @@ import itiPhoto from "@/assets/Dr._N_P_Patel_ITI.jpeg.asset.json";
 import polytechnicPhoto from "@/assets/Dr._Natubhai_P_Patel_Polytechnic.jpeg.asset.json";
 import mahavirPhoto from "@/assets/Mahavir_Chhatralay.jpeg.asset.json";
 import geniousPhoto from "@/assets/Genious_Child_English_Medium_School.png.asset.json";
+import campusSidePhoto from "@/assets/connect-campus.png.asset.json";
+import mandalLogo from "@/assets/sjkm-logo.jpeg.asset.json";
 
 const heroImage = ramPhoto.url;
 const boysHostelImage = mahavirPhoto.url;
@@ -38,6 +40,18 @@ export const institutionalPhotos = [
 ];
 
 export const homeContent = {
+  logo: mandalLogo.url,
+  campusHero: campusSidePhoto.url,
+  campusHeroAlt: "શ્રી રામ સર્વ વિદ્યાલયનું કેમ્પસ — મંજૂર સંસ્થાકીય ફોટોગ્રાફ",
+  heroTitle: "અમૃત મહોત્સવ",
+  heroYear: "2026",
+  heroSubtitle: "જોટાણાની 75 વર્ષની શૈક્ષણિક યાત્રાની ઉજવણી",
+  heroIntro: "શ્રી જોટાણા કેળવણી મંડળ સાથે શિક્ષકો, ભૂતપૂર્વ વિદ્યાર્થીઓ, વિદ્યાર્થીઓ અને સમગ્ર સમાજને જોડતો ઉજવણી અને પુનર્મિલનનો અવસર.",
+  heroDates: "26 અને 27 ડિસેમ્બર, 2026",
+  heroLocation: "જોટાણા",
+  heroCta: "અમૃત મહોત્સવ વિશે જાણો",
+  familyHeading: "અમારું શૈક્ષણિક પરિવાર",
+  navigation: [["હોમ", "#top"], ["અમૃત મહોત્સવ", "#programme"], ["અમારી યાત્રા", "#legacy"], ["શૈક્ષણિક પરિવાર", "#institutions"], ["પુનર્મિલન", "#alumni"], ["વિકાસ સંકલ્પો", "#future"], ["ગેલેરી", "#gallery"], ["સંપર્ક", "#contact"]],
   institutionTitle: "એક ટ્રસ્ટ — છ સંસ્થાઓનો પરિવાર",
   institutionIntro: "શ્રી જોટાણા કેળવણી મંડળની શૈક્ષણિક સફરમાં શાળાઓ, કૌશલ્ય અને ટેક્નિકલ શિક્ષણ તથા ઐતિહાસિક વિદ્યાર્થી નિવાસ જોડાયેલા છે.",
   photoCaption: "શ્રી રામ સર્વ વિદ્યાલયનું વર્તમાન પ્રવેશદ્વાર — માલિક દ્વારા મંજૂર ફોટોગ્રાફ",
