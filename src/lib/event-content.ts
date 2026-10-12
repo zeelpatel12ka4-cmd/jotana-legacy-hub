@@ -13,13 +13,42 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import heroImage from "@/assets/jotana-hero.jpg";
-import boysHostelImage from "@/assets/project-boys-hostel.jpg";
-import girlsHostelImage from "@/assets/project-girls-hostel.jpg";
-import busImage from "@/assets/project-school-bus.jpg";
-import aiLabImage from "@/assets/project-ai-lab.jpg";
-import reunionImage from "@/assets/alumni-reunion.jpg";
-import campusImage from "@/assets/campus-today.jpg";
+import ramPhoto from "@/assets/Shree_Ram_Sarva_Vidhyalay_Entry_Side.jpeg.asset.json";
+import jankiPhoto from "@/assets/Janki_Kanya_Vidhyalay.png.asset.json";
+import itiPhoto from "@/assets/Dr._N_P_Patel_ITI.jpeg.asset.json";
+import polytechnicPhoto from "@/assets/Dr._Natubhai_P_Patel_Polytechnic.jpeg.asset.json";
+import mahavirPhoto from "@/assets/Mahavir_Chhatralay.jpeg.asset.json";
+import geniousPhoto from "@/assets/Genious_Child_English_Medium_School.png.asset.json";
+
+const heroImage = ramPhoto.url;
+const boysHostelImage = mahavirPhoto.url;
+const girlsHostelImage = jankiPhoto.url;
+const busImage = jankiPhoto.url;
+const aiLabImage = ramPhoto.url;
+const reunionImage = ramPhoto.url;
+const campusImage = polytechnicPhoto.url;
+
+export const institutionalPhotos = [
+  { name: "શ્રી રામ સર્વ વિદ્યાલય, ઝોટાણા", image: ramPhoto.url, width: 1086, height: 1448, note: "સૌથી જૂની શૈક્ષણિક સંસ્થા" },
+  { name: "શ્રી જાનકી કન્યા વિદ્યાલય, ઝોટાણા", image: jankiPhoto.url, width: 1447, height: 1087, note: "કન્યા શિક્ષણ" },
+  { name: "ડૉ. એન. પી. પટેલ પ્રાઇવેટ ITI, ઝોટાણા", image: itiPhoto.url, width: 1600, height: 778, note: "કૌશલ્ય અને વ્યવસાયલક્ષી શિક્ષણ" },
+  { name: "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક, ઝોટાણા", image: polytechnicPhoto.url, width: 1920, height: 1440, note: "ટેક્નિકલ શિક્ષણ" },
+  { name: "મહાવીર છાત્રાલય, ઝોટાણા", image: mahavirPhoto.url, width: 1600, height: 800, note: "ઐતિહાસિક વિદ્યાર્થી નિવાસ / છાત્રાલય" },
+  { name: "જિનિયસ ચાઇલ્ડ ઇંગ્લિશ મીડીયમ સ્કૂલ, ઝોટાણા", image: geniousPhoto.url, width: 1920, height: 724, note: "ઇંગ્લિશ મીડીયમ સ્કૂલ" },
+];
+
+export const homeContent = {
+  institutionTitle: "એક ટ્રસ્ટ — છ સંસ્થાઓનો પરિવાર",
+  institutionIntro: "શ્રી જોટાણા કેળવણી મંડળની શૈક્ષણિક સફરમાં શાળાઓ, કૌશલ્ય અને ટેક્નિકલ શિક્ષણ તથા ઐતિહાસિક વિદ્યાર્થી નિવાસ જોડાયેલા છે.",
+  photoCaption: "શ્રી રામ સર્વ વિદ્યાલયનું વર્તમાન પ્રવેશદ્વાર — માલિક દ્વારા મંજૂર ફોટોગ્રાફ",
+  developmentIntro: "ટ્રસ્ટની સંસ્થાઓ માટેના પ્રસ્તાવિત વિકાસ સંકલ્પો જાણો. પ્રોજેક્ટનો વ્યાપ, રકમ અને સત્તાવાર મંજૂરી ટ્રસ્ટની પુષ્ટિ પછી જ નક્કી ગણાશે.",
+  developmentCta: "વિકાસ સંકલ્પો જુઓ",
+  memoryTitle: "તમારી યાદો, આપણો વારસો",
+  memoryIntro: "શાળા, શિક્ષકો, મિત્રો અને છાત્રાલય સાથે જોડાયેલી તમારી યાદો અને જૂના ફોટા અમારી સાથે શેર કરો.",
+  contactIntro: "સામાન્ય માહિતી: 90813 88830 • વિકાસ અને સહયોગ: 90813 88831 • યાદો અને ફોટા: 90813 88832",
+  documentsNotice: "અધિકૃત આમંત્રણ અને કાર્યક્રમ સમયપત્રકની પુષ્ટિ બાકી છે.",
+  proposalPhotoNotice: "મંજૂર સંસ્થાકીય ફોટોગ્રાફ — પ્રસ્તાવિત પ્રોજેક્ટનું દૃશ્ય નથી",
+};
 
 export const connectYoutube = {
   label: "YouTube",
@@ -46,13 +75,7 @@ export const event = {
   message: "એક ટ્રસ્ટ • અનેક શૈક્ષણિક સંસ્થાઓ • અનેક પેઢીઓ • 75 વર્ષનો શૈક્ષણિક વારસો",
 };
 
-export const institutionFamily = [
-  { name: "શ્રી રામ સર્વ વિદ્યાલય", note: "સૌથી જૂની શૈક્ષણિક સંસ્થા" },
-  { name: "શ્રી જાનકી કન્યા વિદ્યાલય", note: "કન્યા શિક્ષણ" },
-  { name: "Dr. N. P. Patel ITI", note: "કૌશલ્ય અને વ્યવસાયલક્ષી શિક્ષણ" },
-  { name: "Dr. Natubhai P. Patel Polytechnic", note: "ટેક્નિકલ શિક્ષણ" },
-  { name: "મહાવીર છાત્રાલય", note: "ઐતિહાસિક વિદ્યાર્થી નિવાસ / છાત્રાલય" },
-];
+export const institutionFamily = institutionalPhotos.map(({ name, note }) => ({ name, note }));
 
 export const connectContent = {
   heading: "શ્રી જોટાણા કેળવણી મંડળ સાથે જોડાઓ",
@@ -134,15 +157,8 @@ export const developmentProjects = [
     title: "વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ",
     subtitle: "સુરક્ષિત નિવાસ • સગવડભર્યું વાતાવરણ • સફળ ભવિષ્ય",
     summary: "વિદ્યાર્થીઓ માટે આધુનિક અને સુરક્ષિત હોસ્ટેલ વિકસાવવાનો સંકલ્પ.",
-    highlight: "30 રૂમ — પ્રથમ તબક્કો",
-    contributions: [
-      ["હોસ્ટેલ નામકરણ", "₹2 કરોડ"],
-      ["ડાઇનિંગ હોલ", "₹25 લાખ"],
-      ["કિચન", "₹11 લાખ"],
-      ["ગેમ્સ રૂમ", "₹11 લાખ"],
-      ["લાઇબ્રેરી", "₹11 લાખ"],
-      ["રૂમ સહયોગ", "₹5 લાખ"],
-    ],
+    highlight: "પ્રોજેક્ટનો વ્યાપ ટ્રસ્ટની પુષ્ટિને આધીન",
+    contributions: [],
     ctas: ["પ્રોજેક્ટ જાણો", "સહયોગ આપો"],
   },
   {
@@ -151,13 +167,9 @@ export const developmentProjects = [
     institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "કન્યા શિક્ષણ માટે સુરક્ષિત આવાસ",
     subtitle: "સુરક્ષિત નિવાસ • આત્મવિશ્વાસ • શિક્ષણ",
-    summary: "હાલના મહાવીર છાત્રાલયને વધુ સુવિધાયુક્ત અને સુરક્ષિત Girls Hostel તરીકે વિકસાવવાનું આયોજન.",
+    summary: "કન્યા શિક્ષણ માટે સુરક્ષિત આવાસનો પ્રસ્તાવ; સ્થળ અને વ્યાપની પુષ્ટિ બાકી છે.",
     highlight: "મહાવીર છાત્રાલયનું નવીનીકરણ",
-    contributions: [
-      ["સંપૂર્ણ નવીનીકરણ", "₹75 લાખ"],
-      ["એક રૂમ", "₹2.51 લાખ"],
-      ["નવીનીકરણ સહયોગ", "₹11 લાખ"],
-    ],
+    contributions: [],
     ctas: ["વિગતો જુઓ"],
   },
   {
@@ -167,7 +179,7 @@ export const developmentProjects = [
     title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "સલામત સફર • નિયમિત શિક્ષણ • નિશ્ચિંત પરિવાર",
     summary: "સુરક્ષિત મુસાફરીથી શિક્ષણ સુધી — દરેક દીકરી માટે વધુ સરળ અને સુરક્ષિત માર્ગ.",
-    highlight: "લક્ષ્ય સહયોગ — ₹31 લાખ",
+    highlight: "રકમની પુષ્ટિ બાકી",
     contributions: [],
     ctas: ["આ પ્રોજેક્ટમાં સહભાગી બનો"],
   },
@@ -178,7 +190,7 @@ export const developmentProjects = [
     title: "ભવિષ્યની ટેકનોલોજી — આજના વિદ્યાર્થીઓ માટે",
     subtitle: "AI & Emerging Technology Lab",
     summary: "વિદ્યાર્થીઓને Artificial Intelligence અને નવી Technologyની પ્રાયોગિક સમજ મળે તે માટે આધુનિક AI Laboratory વિકસાવવાનો સંકલ્પ.",
-    highlight: "લક્ષ્ય સહયોગ — ₹35 લાખ",
+    highlight: "રકમની પુષ્ટિ બાકી",
     contributions: [],
     ctas: ["પ્રોજેક્ટ જાણો", "સહયોગ આપો"],
   },
@@ -247,7 +259,7 @@ export const supportProjects = [
     subtitle: "સુરક્ષિત નિવાસ • સગવડભર્યું વાતાવરણ • સફળ ભવિષ્ય",
     humanLine: "જ્યારે કોઈ વિદ્યાર્થી પોતાના ગામથી જોટાણા આવે, ત્યારે શિક્ષણની સાથે તેને એક સુરક્ષિત ઘર પણ જોઈએ.",
     description: "ડિપ્લોમા, ITI અને Vocational Trainingના વિદ્યાર્થીઓ માટે આધુનિક અને સુરક્ષિત હોસ્ટેલ વિકસાવવાનો સંકલ્પ.",
-    highlight: "30 રૂમ — પ્રથમ તબક્કો",
+    highlight: "પ્રોજેક્ટનો વ્યાપ ટ્રસ્ટની પુષ્ટિને આધીન",
   },
   {
     image: girlsHostelImage,
