@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowDown,
   ArrowRight,
+  BookOpen,
   CalendarDays,
   Check,
   ChevronRight,
@@ -27,10 +28,15 @@ import {
   UserRoundCheck,
   UsersRound,
   X,
+  Youtube,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
+  connectCard,
+  connectYoutube,
+  homeContent,
+  institutionalPhotos,
   developmentProjects,
   developmentSection,
   educationEcosystem,
@@ -93,10 +99,10 @@ function Header() {
         <nav className="hidden items-center gap-6 lg:flex" aria-label="મુખ્ય નેવિગેશન">{nav.map(([label, href]) => <a key={href} href={href} className="text-sm font-semibold text-hero-muted transition-colors hover:text-gold">{label}</a>)}</nav>
         <div className="flex shrink-0 items-center gap-2 lg:ml-5">
           <span className="rounded-full border border-gold/40 bg-hero-foreground/10 px-3 py-1 text-[9px] font-bold tracking-[0.14em] text-gold sm:text-[10px]">PREVIEW / DEMO</span>
-          <Button variant="ghost" size="icon" className="text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground lg:hidden" onClick={() => setOpen(!open)} aria-label="મેનૂ ખોલો">{open ? <X /> : <Menu />}</Button>
+          <Button variant="ghost" size="icon" className="text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground lg:hidden" onClick={() => setOpen(!open)} aria-label="મેનૂ ખોલો" aria-expanded={open} aria-controls="home-menu">{open ? <X /> : <Menu />}</Button>
         </div>
       </div>
-      {open ? <nav className="border-t border-hero-foreground/10 bg-hero/95 px-5 py-3 font-gujarati lg:hidden">{nav.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)} className="block border-b border-hero-foreground/10 py-3 text-sm text-hero-foreground last:border-0">{label}</a>)}</nav> : null}
+      {open ? <nav id="home-menu" className="border-t border-hero-foreground/10 bg-hero/95 px-5 py-3 font-gujarati lg:hidden">{nav.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)} className="block border-b border-hero-foreground/10 py-3 text-sm text-hero-foreground last:border-0">{label}</a>)}</nav> : null}
     </header>
   );
 }
@@ -131,8 +137,8 @@ async function sharePage() {
 
 function Hero() {
   return (
-    <section className="hero-premium relative flex min-h-[94svh] items-end overflow-hidden text-hero-foreground md:min-h-[860px] md:items-center">
-      <img src={event.heroImage} width={1920} height={1280} alt="જોટાણા શિક્ષણ પરિવારની પ્રતીકાત્મક છબી" className="absolute inset-0 h-full w-full object-cover object-[62%_center]" />
+    <section className="hero-premium relative flex min-h-[94svh] items-end overflow-hidden text-hero-foreground md:min-h-[760px] md:items-center">
+      <img src={event.heroImage} width={1920} height={1280} fetchPriority="high" alt={homeContent.photoCaption} className="absolute inset-0 h-full w-full object-cover object-[62%_center]" />
       <div className="hero-photo-overlay absolute inset-0" aria-hidden />
       <div className="hero-lines" aria-hidden />
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-32 pt-28 md:px-8 md:pb-20 md:pt-32">
@@ -145,7 +151,7 @@ function Hero() {
           <h1 className="mt-7 font-gujarati text-4xl font-bold leading-[1.22] md:mt-8 md:text-6xl">શ્રી જોટાણા કેળવણી મંડળ</h1>
           <p className="mt-3 text-2xl font-bold text-gold md:text-4xl">75 વર્ષની શૈક્ષણિક સફર</p>
           <p className="mt-3 font-display text-xl text-hero-muted md:text-3xl">જોટાણા અમૃત મહોત્સવ 2026</p>
-          <p className="mt-5 max-w-xl font-gujarati text-base leading-7 text-hero-foreground/90 md:text-lg">{event.message}</p>
+          <p className="mt-5 max-w-xl font-gujarati text-base leading-7 text-hero-foreground/90 md:text-lg">{connectCard.tagline}</p>
           <div className="mt-7 grid max-w-xl gap-3 sm:grid-cols-2">
             <div className="hero-detail"><CalendarDays className="shrink-0 text-gold" /><div className="min-w-0"><small>મહોત્સવની તારીખ</small><strong>{event.dates}</strong></div></div>
             <div className="hero-detail"><MapPin className="shrink-0 text-gold" /><div className="min-w-0"><small>સ્થળ</small><strong>જોટાણા, ગુજરાત</strong></div></div>
@@ -160,30 +166,13 @@ function Hero() {
         </div>
       </div>
       <a href="#legacy" className="absolute bottom-6 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-1 text-[10px] font-bold text-hero-muted md:flex" aria-label="આગળ વાંચો"><span>SCROLL TO DISCOVER</span><ArrowDown className="h-4 w-4 animate-bounce text-gold" /></a>
-      <div className="absolute bottom-7 right-7 z-10 hidden md:block"><div className="heritage-seal heritage-seal-small"><div className="heritage-seal-inner"><span className="text-[9px] font-bold tracking-[0.2em] text-gold">LOGO AREA</span><strong className="font-display text-5xl text-gold">75</strong><span className="text-[9px] text-hero-muted">1952 — 2027</span></div></div></div>
+      <div className="absolute bottom-7 right-7 z-10 hidden md:block"><div className="heritage-seal heritage-seal-small"><div className="heritage-seal-inner"><span className="text-[9px] font-bold tracking-[0.2em] text-gold">SJKM</span><strong className="font-display text-5xl text-gold">75</strong><span className="text-[9px] text-hero-muted">1952 — 2027</span></div></div></div>
     </section>
   );
 }
 
 function Legacy() {
-  return (
-    <section id="legacy" className="section-pad overflow-hidden bg-surface-warm font-gujarati">
-      <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <Reveal><SectionTitle eyebrow="OUR LEGACY" title="75 વર્ષોની શૈક્ષણિક સફર" intro={legacyIntro[0] ?? ""} /><div className="mt-4 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground">{legacyIntro.slice(1).map((line) => <p key={line}>{line}</p>)}</div></Reveal>
-        <div className="mt-12 grid gap-8 lg:grid-cols-[.65fr_1.35fr] lg:items-start">
-          <Reveal className="relative min-h-[430px] overflow-hidden rounded-md lg:sticky lg:top-8">
-            <img src={event.heroImage} loading="lazy" width={1920} height={1280} alt="શૈક્ષણિક વારસાનું પ્રતીકાત્મક દૃશ્ય" className="absolute inset-0 h-full w-full object-cover object-center grayscale" />
-            <div className="absolute inset-0 bg-navy/55" />
-            <div className="absolute inset-x-0 bottom-0 p-6 text-navy-foreground md:p-8"><p className="text-xs font-bold text-gold">PHOTO PLACEHOLDER</p><p className="mt-2 text-sm leading-6 text-navy-muted">મૂળ ઐતિહાસિક ફોટોગ્રાફ ઉપલબ્ધ થયા પછી અહીં જોડવામાં આવશે.</p><strong className="mt-5 block font-display text-6xl text-gold">1952</strong></div>
-          </Reveal>
-          <div className="relative pl-5 md:pl-10">
-            <div className="absolute bottom-4 left-[7px] top-4 w-px bg-gold/50 md:left-[15px]" />
-            {journey.map((item, index) => <Reveal key={item.year} className="relative pb-10 last:pb-0"><span className="absolute -left-5 top-2 grid h-4 w-4 place-items-center rounded-full border-4 border-surface-warm bg-gold md:-left-10 md:h-8 md:w-8"><span className="hidden text-[9px] font-bold text-gold-foreground md:block">{index + 1}</span></span><div className="grid gap-2 border-b border-border pb-8 sm:grid-cols-[9rem_1fr]"><strong className="font-display text-4xl text-maroon">{item.year}</strong><div><h3 className="text-xl font-bold">{item.label}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.copy}</p></div></div></Reveal>)}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  return <section id="legacy" className="bg-surface-warm py-12 font-gujarati md:py-16"><div id="story" className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="OUR LEGACY" title="75 વર્ષોની શૈક્ષણિક સફર" intro={legacyIntro[0] ?? ""} /><div className="mt-4 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground">{legacyIntro.slice(1).map(line => <p key={line}>{line}</p>)}</div></Reveal></div></section>;
 }
 
 function SjkmStory() {
@@ -196,9 +185,7 @@ function SjkmStory() {
 }
 
 function JotanaToday() {
-  return (
-    <section className="section-pad bg-navy font-gujarati text-navy-foreground"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="SJKM EDUCATIONAL FAMILY" title="એક ટ્રસ્ટ — અનેક શૈક્ષણિક સંસ્થાઓ" intro="શ્રી જોટાણા કેળવણી મંડળના શૈક્ષણિક પરિવારમાં અનેક સંસ્થાઓ અને અનેક પેઢીઓની 75 વર્ષની સફર જોડાયેલી છે." light /></Reveal><div className="mt-12 grid gap-px overflow-hidden rounded-md border border-navy-foreground/10 bg-navy-foreground/10 sm:grid-cols-2 lg:grid-cols-3">{educationEcosystem.map(({ icon: Icon, title, english, copy }, index) => <Reveal key={english} className="ecosystem-block bg-navy p-6 md:p-8"><div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-gold/30 text-gold"><Icon /></span><div className="min-w-0"><small className="font-sans text-[10px] font-bold text-gold">0{index + 1} • {english}</small><h3 className="mt-2 text-xl font-bold">{title}</h3></div></div><p className="mt-5 text-sm leading-6 text-navy-muted">{copy}</p></Reveal>)}</div><p className="sr-only">{institutionFamily.map((institution) => `${institution.name} — ${institution.note}`).join(" • ")}</p></div></section>
-  );
+  return <section id="institutions" className="bg-background py-12 font-gujarati md:py-16"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="SJKM EDUCATIONAL FAMILY" title={homeContent.institutionTitle} intro={homeContent.institutionIntro} /></Reveal><div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{institutionalPhotos.map(photo => <article key={photo.name} className="min-w-0 overflow-hidden rounded-md border border-border bg-card"><div className="flex aspect-[4/3] items-center justify-center bg-surface-warm"><img src={photo.image} width={photo.width} height={photo.height} loading="lazy" alt={photo.name} className="h-full w-full object-contain" /></div><div className="p-5"><h3 className="text-lg font-bold leading-8 text-maroon">{photo.name}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{photo.note}</p></div></article>)}</div></div></section>;
 }
 
 function Programme() {
@@ -213,25 +200,16 @@ function Programme() {
 
 function Reunion() {
   return (
-    <section id="alumni" className="relative min-h-[680px] overflow-hidden bg-maroon font-gujarati text-maroon-foreground">
-      <img src={reunion.image} loading="lazy" width={1600} height={1104} alt="શિક્ષક અને Alumniના પુનર્મિલનનું પ્રતીકાત્મક દૃશ્ય" className="absolute inset-0 h-full w-full object-cover object-center" />
+    <section id="alumni" className="relative min-h-[480px] overflow-hidden bg-maroon font-gujarati text-maroon-foreground">
+      <img src={reunion.image} loading="lazy" width={1600} height={1104} alt={homeContent.photoCaption} className="absolute inset-0 h-full w-full object-cover object-center" />
       <div className="reunion-overlay absolute inset-0" />
-      <div className="relative z-10 mx-auto flex min-h-[680px] max-w-7xl items-end px-5 py-16 md:items-center md:px-8 md:py-24"><Reveal className="max-w-2xl"><p className="section-kicker text-gold">OUR ALUMNI • OUR REUNION</p><h2 className="text-4xl font-bold leading-[1.35] md:text-6xl">{reunion.title}</h2><div className="mt-6 space-y-1 text-lg leading-8 text-maroon-muted md:text-xl">{reunion.lines.map((line) => <p key={line}>{line}</p>)}</div><div className="mt-8 flex flex-wrap gap-3"><Button asChild className="bg-gold text-gold-foreground hover:bg-gold/90"><a href={event.alumniForm} target="_blank" rel="noreferrer">હું જોટાણા Alumni છું</a></Button><Button asChild variant="outline" className="border-maroon-foreground/30 bg-maroon/20 text-maroon-foreground hover:bg-maroon-foreground/10 hover:text-maroon-foreground"><a href={event.alumniForm} target="_blank" rel="noreferrer">મારી માહિતી જોડો</a></Button><Button variant="ghost" className="text-maroon-foreground hover:bg-maroon-foreground/10 hover:text-maroon-foreground" onClick={() => void sharePage()}><Share2 /> મિત્રો સાથે શેર કરો</Button></div></Reveal></div>
+      <div className="relative z-10 mx-auto flex min-h-[480px] max-w-7xl items-end px-5 py-16 md:items-center md:px-8 md:py-24"><Reveal className="max-w-2xl"><p className="section-kicker text-gold">OUR ALUMNI • OUR REUNION</p><h2 className="text-4xl font-bold leading-[1.35] md:text-6xl">{reunion.title}</h2><div className="mt-6 space-y-1 text-lg leading-8 text-maroon-muted md:text-xl">{reunion.lines.map((line) => <p key={line}>{line}</p>)}</div><div className="mt-8 flex flex-wrap gap-3"><Button asChild className="bg-gold text-gold-foreground hover:bg-gold/90"><a href={event.alumniForm} target="_blank" rel="noreferrer">હું જોટાણા Alumni છું</a></Button><Button asChild variant="outline" className="border-maroon-foreground/30 bg-maroon/20 text-maroon-foreground hover:bg-maroon-foreground/10 hover:text-maroon-foreground"><a href={event.alumniForm} target="_blank" rel="noreferrer">મારી માહિતી જોડો</a></Button><Button variant="ghost" className="text-maroon-foreground hover:bg-maroon-foreground/10 hover:text-maroon-foreground" onClick={() => void sharePage()}><Share2 /> મિત્રો સાથે શેર કરો</Button></div></Reveal></div>
     </section>
   );
 }
 
 function Development() {
-  return (
-    <section id="future" className="section-pad bg-surface-warm font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8">
-      <Reveal><div className="mx-auto max-w-4xl text-center"><Sprout className="mx-auto mb-4 h-9 w-9 text-success" /><h2 className="text-3xl font-bold leading-[1.35] md:text-5xl">{developmentSection.title}</h2><div className="mx-auto mt-5 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground md:text-lg md:leading-8">{developmentSection.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div><p className="mt-6 text-sm font-bold text-maroon">શ્રી રામ સર્વ વિદ્યાલય — 75 વર્ષના શૈક્ષણિક વારસાની મહત્વપૂર્ણ કડી</p></div></Reveal>
-      <div className="mt-12 space-y-8 md:mt-16">{developmentProjects.map((project, index) => <Reveal key={project.title}><article className={`project-feature grid overflow-hidden rounded-md border border-border bg-card shadow-soft lg:grid-cols-2 ${index % 2 ? "lg:[&>div:first-child]:order-2" : ""}`}>
-        <div className="relative min-h-[300px] overflow-hidden md:min-h-[420px]"><img src={project.image} loading="lazy" width={1600} height={1008} alt={`${project.title}નું પ્રતીકાત્મક દૃશ્ય`} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]" /><span className="absolute left-4 top-4 rounded-full border border-gold/40 bg-hero/85 px-3 py-1.5 text-xs font-bold text-gold backdrop-blur-md">પ્રાથમિક પ્રોજેક્ટ 0{index + 1}</span><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hero/90 to-transparent p-5 pt-20 text-hero-foreground"><strong className="text-lg text-gold">{project.highlight}</strong></div></div>
-        <div className="flex flex-col justify-center p-6 md:p-9"><span className="grid h-12 w-12 place-items-center rounded-md border border-gold/35 text-gold-dark"><project.icon /></span><p className="mt-5 text-xs font-bold text-gold-dark">{project.institution}</p><p className="mt-2 text-xs font-bold text-muted-foreground">{project.subtitle}</p><h3 className="mt-2 text-2xl font-bold leading-9 md:text-3xl">{project.title}</h3><p className="mt-4 leading-7 text-muted-foreground">{project.summary}</p>{project.contributions.length ? <div className="mt-6"><p className="mb-2 text-xs font-bold text-maroon">પ્રસ્તાવિત સહયોગ વિકલ્પો</p>{project.contributions.map(([label, amount]) => <div key={label} className="proposal-row"><span>{label}</span><strong className="shrink-0 text-maroon">{amount}</strong></div>)}</div> : null}<div className="mt-6 flex flex-wrap gap-2">{project.ctas.map((cta, ctaIndex) => cta.includes("સહયોગ") || cta.includes("સહભાગી") ? <Button key={cta} asChild><a href={supportInquiry.href} target="_blank" rel="noreferrer">{cta}<MessageCircle /></a></Button> : <Button key={cta} variant={ctaIndex === 0 && project.ctas.length > 1 ? "outline" : "default"} onClick={placeholder}>{cta}<ChevronRight /></Button>)}</div></div>
-      </article></Reveal>)}</div>
-      <p className="mt-6 flex items-start justify-center gap-2 text-center text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold-dark" />{developmentSection.note}</p>
-    </div></section>
-  );
+  return <section id="future" className="bg-surface-warm py-12 font-gujarati md:py-16"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow={developmentSection.eyebrow} title={developmentSection.title} intro={homeContent.developmentIntro} /><Button asChild size="lg" className="mt-6"><Link to="/support">{homeContent.developmentCta}<ArrowRight /></Link></Button><Button asChild variant="outline" className="ml-3 mt-6 min-h-12"><a href={supportInquiry.href} target="_blank" rel="noreferrer">{supportInquiry.cta}<MessageCircle /></a></Button></Reveal></div></section>;
 }
 
 function FutureVision() {
@@ -247,12 +225,7 @@ function Impact() {
 }
 
 function Gallery() {
-  const [selected, setSelected] = useState<(typeof galleryItems)[number] | null>(null);
-  return (
-    <section id="gallery" className="section-pad bg-background font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="MEMORIES • CAMPUS • PEOPLE" title="જોટાણાની જીવંત ઝલક" intro="અત્યારે પ્રતીકાત્મક દૃશ્યો દર્શાવવામાં આવ્યા છે. અધિકૃત ફોટોગ્રાફ મળ્યા પછી ગેલેરી અપડેટ થશે." /></Reveal><div className="gallery-masonry mt-10">{galleryItems.map((item, index) => <Button key={item.title} variant="ghost" onClick={() => setSelected(item)} className={`gallery-photo h-auto p-0 ${index === 0 ? "gallery-photo-featured" : ""}`}><img src={item.image} loading="lazy" width={1600} height={1104} alt={`${item.title} — ${item.note}`} /><span className="gallery-photo-overlay"><small>{item.note}</small><strong>{item.title}</strong><ImageIcon /></span></Button>)}</div></div>
-      {selected ? <div className="fixed inset-0 z-[70] grid place-items-center bg-hero/95 p-4" role="dialog" aria-modal="true" aria-label={selected.title} onClick={() => setSelected(null)}><div className="relative max-h-[90vh] max-w-5xl overflow-hidden rounded-md" onClick={(event) => event.stopPropagation()}><img src={selected.image} width={1600} height={1104} alt={selected.title} className="max-h-[85vh] w-auto object-contain" /><Button size="icon" className="absolute right-3 top-3" onClick={() => setSelected(null)} aria-label="બંધ કરો"><X /></Button><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-hero/90 to-transparent p-6 pt-20 text-hero-foreground"><h3 className="text-2xl font-bold">{selected.title}</h3><p className="mt-1 text-sm text-hero-muted">{selected.note}</p></div></div></div> : null}
-    </section>
-  );
+  return <section id="gallery" className="bg-background py-12 font-gujarati md:py-16"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="MEMORIES" title={homeContent.memoryTitle} intro={homeContent.memoryIntro} /><Button asChild size="lg" className="mt-6"><a href={connectCard.memories.href} target="_blank" rel="noreferrer"><ImageIcon />{connectCard.memories.cta}</a></Button></Reveal></div></section>;
 }
 
 function SocialAndContact() {
@@ -261,14 +234,16 @@ function SocialAndContact() {
     { icon: Instagram, label: "Instagram", detail: "@amrutparv26", href: event.instagram },
     { icon: Facebook, label: "Facebook", detail: "Official Page", href: event.facebook },
     { icon: MessageCircle, label: "WhatsApp", detail: "90813 88831", href: `https://wa.me/${event.primaryWhatsapp}?text=${whatsappMessage}` },
+    { icon: Youtube, label: "YouTube", detail: "Official Channel", href: connectYoutube.href },
+    { icon: BookOpen, label: "SJKM", detail: "sjkm.org", href: connectCard.website },
     { icon: Mail, label: "Email", detail: event.email, href: `mailto:${event.email}` },
   ];
   return (
     <>
-      <section className="border-y border-border bg-surface-warm py-14 font-gujarati"><div className="mx-auto max-w-6xl px-5 md:px-8"><div className="grid items-end gap-6 md:grid-cols-[1fr_auto]"><div><p className="section-kicker">SOCIAL CONNECTION</p><h2 className="text-3xl font-bold">જોટાણા સાથે જોડાયેલા રહો</h2></div><p className="text-sm text-muted-foreground">અધિકૃત ડિજિટલ માધ્યમો દ્વારા જોડાઓ અને માહિતી શેર કરો.</p></div><div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">{socials.map(({ icon: Icon, label, detail, href }) => <Button key={label} asChild variant="outline" className="h-28 min-w-0 flex-col gap-2 overflow-hidden bg-card"><a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"><Icon /><span className="font-sans">{label}</span><small className="max-w-full truncate font-sans text-[10px] font-normal text-muted-foreground">{detail}</small></a></Button>)}</div><p className="mt-4 text-xs text-muted-foreground">YouTubeની અધિકૃત લિંક ઉપલબ્ધ થયા પછી અહીં જોડવામાં આવશે.</p></div></section>
-      <section id="contact" className="section-pad bg-background font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="HERE TO HELP" title="અમૃત મહોત્સવ હેલ્પ ડેસ્ક" intro="પ્રાથમિક સંપર્ક માટે WhatsApp નંબર 90813 88831 અથવા ઈમેલનો ઉપયોગ કરો; અન્ય ઉપલબ્ધ નંબરો પણ નીચે આપેલા છે." /></Reveal><div className="mt-10 grid gap-4 lg:grid-cols-3">{event.whatsapp.map((number, index) => <article key={number} className={`contact-panel ${number === event.primaryWhatsapp ? "border-gold" : ""}`}><div className="flex items-center gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-success-soft text-success"><MessageCircle /></span><div className="min-w-0"><small className="text-muted-foreground">{number === event.primaryWhatsapp ? "પ્રાથમિક હેલ્પ ડેસ્ક" : `હેલ્પ ડેસ્ક 0${index + 1}`}</small><strong className="block font-sans text-lg">+91 {number.slice(2, 7)} {number.slice(7)}</strong></div></div><div className="mt-5 grid grid-cols-3 gap-2"><Button asChild size="sm"><a href={`https://wa.me/${number}?text=${whatsappMessage}`} target="_blank" rel="noreferrer"><MessageCircle /> <span className="hidden sm:inline">WhatsApp</span></a></Button><Button asChild size="sm" variant="outline"><a href={`tel:+${number}`}><Phone /> Call</a></Button><Button size="sm" variant="outline" onClick={() => void copyNumber(number)}><Copy /> Copy</Button></div></article>)}</div>
+      <section className="border-y border-border bg-surface-warm py-14 font-gujarati"><div className="mx-auto max-w-6xl px-5 md:px-8"><div className="grid items-end gap-6 md:grid-cols-[1fr_auto]"><div><p className="section-kicker">SOCIAL CONNECTION</p><h2 className="text-3xl font-bold">જોટાણા સાથે જોડાયેલા રહો</h2></div><p className="text-sm text-muted-foreground">અધિકૃત ડિજિટલ માધ્યમો દ્વારા જોડાઓ અને માહિતી શેર કરો.</p></div><div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">{socials.map(({ icon: Icon, label, detail, href }) => <Button key={label} asChild variant="outline" className="h-28 min-w-0 flex-col gap-2 overflow-hidden bg-card"><a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"><Icon /><span className="font-sans">{label}</span><small className="max-w-full truncate font-sans text-[10px] font-normal text-muted-foreground">{detail}</small></a></Button>)}</div></div></section>
+      <section id="contact" className="section-pad bg-background font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="HERE TO HELP" title="અમૃત મહોત્સવ હેલ્પ ડેસ્ક" intro={homeContent.contactIntro} /></Reveal><div className="mt-10 grid gap-4 lg:grid-cols-3">{event.whatsapp.map((number, index) => <article key={number} className={`contact-panel ${number === event.primaryWhatsapp ? "border-gold" : ""}`}><div className="flex items-center gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-success-soft text-success"><MessageCircle /></span><div className="min-w-0"><small className="text-muted-foreground">{connectCard.contacts[index]?.title}</small><strong className="block font-sans text-lg">+91 {number.slice(2, 7)} {number.slice(7)}</strong></div></div><div className="mt-5 grid grid-cols-3 gap-2"><Button asChild size="sm" className="min-h-12"><a href={number === event.primaryWhatsapp ? supportInquiry.href : number === "919081388832" ? connectCard.memories.href : `https://wa.me/${number}?text=${whatsappMessage}`} target="_blank" rel="noreferrer"><MessageCircle /> <span className="hidden sm:inline">WhatsApp</span></a></Button><Button asChild size="sm" className="min-h-12" variant="outline"><a href={`tel:+${number}`}><Phone /> Call</a></Button><Button size="sm" className="min-h-12" variant="outline" onClick={() => void copyNumber(number)}><Copy /> Copy</Button></div></article>)}</div>
       <div className="mt-5"><Button asChild variant="outline"><a href={`mailto:${event.email}`}><Mail /> {event.email}</a></Button></div>
-      <div className="mt-8 grid gap-5 lg:grid-cols-[1.25fr_.75fr]"><div className="map-placeholder"><div className="relative z-10 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-maroon text-maroon-foreground"><MapPin /></span><h3 className="mt-4 text-3xl font-bold">મળીએ જોટાણામાં</h3><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">જોટાણા કેમ્પસ સુધી પહોંચવા માટે અધિકૃત Google Maps સ્થાન ખોલો.</p><Button asChild variant="outline" className="mt-5 bg-card"><a href={event.mapsUrl} target="_blank" rel="noreferrer"><MapPin /> Google Maps પર સ્થાન જુઓ</a></Button></div></div><div className="border border-border bg-card p-6 shadow-soft"><Download className="text-maroon" /><h3 className="mt-4 text-2xl font-bold">મહોત્સવ ડાઉનલોડ્સ</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">આમંત્રણ, કાર્યક્રમ અને વિકાસની વિગતો ટૂંક સમયમાં.</p>{["અધિકૃત આમંત્રણ", "કાર્યક્રમ સમયપત્રક", "વિકાસ વિઝન"].map((label) => <Button key={label} variant="outline" className="mt-3 w-full justify-between" onClick={placeholder}>{label}<Download /></Button>)}</div></div></div></section>
+      <div className="mt-8 grid gap-5 lg:grid-cols-[1.25fr_.75fr]"><div className="map-placeholder"><div className="relative z-10 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-maroon text-maroon-foreground"><MapPin /></span><h3 className="mt-4 text-3xl font-bold">મળીએ જોટાણામાં</h3><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">જોટાણા કેમ્પસ સુધી પહોંચવા માટે અધિકૃત Google Maps સ્થાન ખોલો.</p><Button asChild variant="outline" className="mt-5 bg-card"><a href={event.mapsUrl} target="_blank" rel="noreferrer"><MapPin /> Google Maps પર સ્થાન જુઓ</a></Button></div></div><div className="border border-border bg-card p-6 shadow-soft"><Download className="text-maroon" /><h3 className="mt-4 text-2xl font-bold">મહોત્સવ ડાઉનલોડ્સ</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{homeContent.documentsNotice}</p><Button asChild variant="outline" className="mt-4 min-h-12 w-full"><Link to="/support">{homeContent.developmentCta}<ArrowRight /></Link></Button></div></div></div></section>
     </>
   );
 }
@@ -276,7 +251,7 @@ function SocialAndContact() {
 function ShareHub({ pageUrl }: { pageUrl: string }) {
   const copyLink = async () => { await navigator.clipboard.writeText(pageUrl); toast.success("ડિજિટલ હબની લિંક કૉપી થઈ ગઈ"); };
   return (
-    <section className="section-pad overflow-hidden bg-navy font-gujarati text-navy-foreground"><div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-[1fr_auto] md:px-8"><Reveal><p className="section-kicker text-gold">ONE QR • ONE JOTANA</p><h2 className="text-4xl font-bold md:text-6xl">એક QR — સમગ્ર જોટાણા</h2><p className="mt-5 max-w-xl text-lg leading-8 text-navy-muted">આ એક QR Code દ્વારા અમૃત મહોત્સવની સંપૂર્ણ માહિતી મેળવો.</p><div className="mt-7 flex flex-wrap gap-3"><Button className="bg-gold text-gold-foreground hover:bg-gold/90" onClick={() => void sharePage()}><Share2 /> Share</Button><Button variant="outline" className="border-navy-foreground/25 bg-transparent text-navy-foreground hover:bg-navy-foreground/10 hover:text-navy-foreground" onClick={() => void copyLink()}><Copy /> Copy Link</Button></div><p className="mt-4 text-xs text-navy-muted">ડેમો QR — અંતિમ પ્રિન્ટ માટે અધિકૃત વેબ સરનામું નક્કી થયા પછી ચકાસવું.</p></Reveal><Reveal><div className="qr-frame"><QRCodeSVG value={pageUrl} size={210} bgColor="transparent" fgColor="currentColor" level="H" /><p className="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground"><Check className="h-4 w-4 text-success" /> વર્તમાન પેજની લિંક</p></div></Reveal></div></section>
+    <section className="section-pad overflow-hidden bg-navy font-gujarati text-navy-foreground"><div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-[1fr_auto] md:px-8"><Reveal><p className="section-kicker text-gold">ONE QR • ONE JOTANA</p><h2 className="text-4xl font-bold md:text-6xl">એક QR — સમગ્ર જોટાણા</h2><p className="mt-5 max-w-xl text-lg leading-8 text-navy-muted">આ એક QR Code દ્વારા અમૃત મહોત્સવની સંપૂર્ણ માહિતી મેળવો.</p><div className="mt-7 flex flex-wrap gap-3"><Button className="bg-gold text-gold-foreground hover:bg-gold/90" onClick={() => void sharePage()}><Share2 /> Share</Button><Button variant="outline" className="border-navy-foreground/25 bg-transparent text-navy-foreground hover:bg-navy-foreground/10 hover:text-navy-foreground" onClick={() => void copyLink()}><Copy /> Copy Link</Button></div><p className="mt-4 text-xs text-navy-muted">ડેમો QR — અંતિમ પ્રિન્ટ માટે અધિકૃત વેબ સરનામું નક્કી થયા પછી ચકાસવું.</p></Reveal><Reveal><div className="qr-frame"><QRCodeSVG value={pageUrl} size={210} bgColor="transparent" fgColor="currentColor" level="H" /><p className="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground"><Check className="h-4 w-4 text-success" /> Digital Connectની લિંક</p></div></Reveal></div></section>
   );
 }
 
@@ -287,13 +262,10 @@ function EventHub() {
       <Header />
       <Hero />
       <Legacy />
-      <SjkmStory />
       <JotanaToday />
       <Reunion />
       <Programme />
       <Development />
-      <FutureVision />
-      <Impact />
       <Gallery />
       <SocialAndContact />
       <ShareHub pageUrl={connectUrl} />

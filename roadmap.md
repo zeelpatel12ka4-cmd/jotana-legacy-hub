@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Apply final master: six approved institutional photos and exact names; concise homepage; verified links and proposal safeguards.
+- [x] Verify all three routes, mobile/desktop, unchanged Connect and QR; report pending trustee confirmations without publishing.
+
 - [x] Build premium mobile-first event hub at `/`
 - [x] Add all requested editable sections and placeholder interactions
 - [x] Add real WhatsApp links and mobile action bar
