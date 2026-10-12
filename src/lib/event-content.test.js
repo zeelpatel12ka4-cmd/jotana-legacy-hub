@@ -10,9 +10,9 @@ describe("Final master approved facts", () => {
   });
   test("six approved institutions map to six distinct uploaded photographs", () => {
     expect(institutionalPhotos.map(photo => photo.name)).toEqual([
-      "શ્રી રામ સર્વ વિદ્યાલય, ઝોટાણા", "શ્રી જાનકી કન્યા વિદ્યાલય, ઝોટાણા",
-      "ડૉ. એન. પી. પટેલ પ્રાઇવેટ ITI, ઝોટાણા", "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક, ઝોટાણા",
-      "મહાવીર છાત્રાલય, ઝોટાણા", "જિનિયસ ચાઇલ્ડ ઇંગ્લિશ મીડીયમ સ્કૂલ, ઝોટાણા",
+      "શ્રી રામ સર્વ વિદ્યાલય, જોટાણા", "શ્રી જાનકી કન્યા વિદ્યાલય, જોટાણા",
+      "ડૉ. એન. પી. પટેલ પ્રાઇવેટ ITI, જોટાણા", "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક, જોટાણા",
+      "મહાવીર છાત્રાલય, જોટાણા", "જિનિયસ ચાઇલ્ડ ઇંગ્લિશ મીડીયમ સ્કૂલ, જોટાણા",
     ]);
     expect(new Set(institutionalPhotos.map(photo => photo.image)).size).toBe(6);
   });

@@ -31,12 +31,12 @@ const reunionImage = ramPhoto.url;
 const campusImage = polytechnicPhoto.url;
 
 export const institutionalPhotos = [
-  { name: "શ્રી રામ સર્વ વિદ્યાલય, ઝોટાણા", image: ramPhoto.url, width: 1086, height: 1448, note: "સૌથી જૂની શૈક્ષણિક સંસ્થા" },
-  { name: "શ્રી જાનકી કન્યા વિદ્યાલય, ઝોટાણા", image: jankiPhoto.url, width: 1447, height: 1087, note: "કન્યા શિક્ષણ" },
-  { name: "ડૉ. એન. પી. પટેલ પ્રાઇવેટ ITI, ઝોટાણા", image: itiPhoto.url, width: 1600, height: 778, note: "કૌશલ્ય અને વ્યવસાયલક્ષી શિક્ષણ" },
-  { name: "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક, ઝોટાણા", image: polytechnicPhoto.url, width: 1920, height: 1440, note: "ટેક્નિકલ શિક્ષણ" },
-  { name: "મહાવીર છાત્રાલય, ઝોટાણા", image: mahavirPhoto.url, width: 1600, height: 800, note: "ઐતિહાસિક વિદ્યાર્થી નિવાસ / છાત્રાલય" },
-  { name: "જિનિયસ ચાઇલ્ડ ઇંગ્લિશ મીડીયમ સ્કૂલ, ઝોટાણા", image: geniousPhoto.url, width: 1920, height: 724, note: "ઇંગ્લિશ મીડીયમ સ્કૂલ" },
+  { name: "શ્રી રામ સર્વ વિદ્યાલય, જોટાણા", image: ramPhoto.url, width: 1086, height: 1448, note: "સૌથી જૂની શૈક્ષણિક સંસ્થા" },
+  { name: "શ્રી જાનકી કન્યા વિદ્યાલય, જોટાણા", image: jankiPhoto.url, width: 1447, height: 1087, note: "કન્યા શિક્ષણ" },
+  { name: "ડૉ. એન. પી. પટેલ પ્રાઇવેટ ITI, જોટાણા", image: itiPhoto.url, width: 1600, height: 778, note: "કૌશલ્ય અને વ્યવસાયલક્ષી શિક્ષણ" },
+  { name: "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક, જોટાણા", image: polytechnicPhoto.url, width: 1920, height: 1440, note: "ટેક્નિકલ શિક્ષણ" },
+  { name: "મહાવીર છાત્રાલય, જોટાણા", image: mahavirPhoto.url, width: 1600, height: 800, note: "ઐતિહાસિક વિદ્યાર્થી નિવાસ / છાત્રાલય" },
+  { name: "જિનિયસ ચાઇલ્ડ ઇંગ્લિશ મીડીયમ સ્કૂલ, જોટાણા", image: geniousPhoto.url, width: 1920, height: 724, note: "ઇંગ્લિશ મીડીયમ સ્કૂલ" },
 ];
 
 export const homeContent = {
@@ -46,11 +46,11 @@ export const homeContent = {
   heroTitle: "અમૃત મહોત્સવ",
   heroYear: "2026",
   heroSubtitle: "જોટાણાની 75 વર્ષની શૈક્ષણિક યાત્રાની ઉજવણી",
-  heroIntro: "શ્રી જોટાણા કેળવણી મંડળ સાથે શિક્ષકો, ભૂતપૂર્વ વિદ્યાર્થીઓ, વિદ્યાર્થીઓ અને સમગ્ર સમાજને જોડતો ઉજવણી અને પુનર્મિલનનો અવસર.",
+  heroIntro: "ભૂતપૂર્વ વિદ્યાર્થીઓ, શિક્ષકો, દાતાઓ, મંડળના સભ્યો અને સમગ્ર સમાજને જોડતો એક ઐતિહાસિક અને ગૌરવપૂર્ણ અવસર",
   heroDates: "26 અને 27 ડિસેમ્બર, 2026",
-  heroLocation: "જોટાણા",
+  heroLocation: "શ્રી રામ સર્વ વિદ્યાલય કેમ્પસ, જોટાણા",
   heroCta: "અમૃત મહોત્સવ વિશે જાણો",
-  familyHeading: "અમારું શૈક્ષણિક પરિવાર",
+  familyHeading: "આપણો શૈક્ષણિક પરિવાર",
   navigation: [["હોમ", "#top"], ["અમૃત મહોત્સવ", "#programme"], ["અમારી યાત્રા", "#legacy"], ["શૈક્ષણિક પરિવાર", "#institutions"], ["પુનર્મિલન", "#alumni"], ["વિકાસ સંકલ્પો", "#future"], ["ગેલેરી", "#gallery"], ["સંપર્ક", "#contact"]],
   institutionTitle: "એક ટ્રસ્ટ — છ સંસ્થાઓનો પરિવાર",
   institutionIntro: "શ્રી જોટાણા કેળવણી મંડળની શૈક્ષણિક સફરમાં શાળાઓ, કૌશલ્ય અને ટેક્નિકલ શિક્ષણ તથા ઐતિહાસિક વિદ્યાર્થી નિવાસ જોડાયેલા છે.",
