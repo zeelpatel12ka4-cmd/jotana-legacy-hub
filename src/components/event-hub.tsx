@@ -12,6 +12,7 @@ import {
   Download,
   Facebook,
   GraduationCap,
+  Grid2X2,
   HeartHandshake,
   Home,
   ImageIcon,
@@ -88,21 +89,21 @@ function SectionTitle({ eyebrow, title, intro, light = false }: { eyebrow: strin
 
 function Header() {
   const [open, setOpen] = useState(false);
-  const nav = [["75 Years", "#legacy"], ["Our Story", "#story"], ["Reunion", "#alumni"], ["મહોત્સવ", "#programme"], ["Future", "#future"], ["Gallery", "#gallery"], ["Contact", "#contact"]];
+  const nav = homeContent.navigation;
   return (
-    <header className="absolute inset-x-0 top-0 z-40 border-b border-hero-foreground/15 bg-hero/25 backdrop-blur-md">
-      <div className="mx-auto grid h-20 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 md:px-8">
+    <header className="home-header relative z-40 border-b border-border bg-card">
+      <div className="mx-auto flex min-h-20 max-w-[1440px] items-center justify-between gap-4 px-4 py-2 md:px-8">
         <a href="#top" className="flex min-w-0 items-center gap-3" aria-label="જોટાણા અમૃત મહોત્સવ હોમ">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/60 font-display text-xl font-semibold text-gold">75</span>
-          <span className="min-w-0"><strong className="block truncate font-gujarati text-sm text-hero-foreground sm:text-base">જોટાણા અમૃત મહોત્સવ</strong><span className="block text-[10px] font-bold tracking-[0.18em] text-hero-muted">1952 — 2027</span></span>
+          <img src={homeContent.logo} alt="શ્રી જોટાણા કેળવણી મંડળનું સત્તાવાર ચિહ્ન" width={64} height={64} className="h-12 w-12 shrink-0 object-contain md:h-16 md:w-16" />
+          <span className="home-brand min-w-0"><strong className="block font-gujarati text-sm font-bold leading-6 text-navy md:text-base">શ્રી જોટાણા કેળવણી મંડળ</strong><span className="hidden text-[10px] font-bold text-navy sm:block">Shri Jotana Kelavani Mandal</span></span>
         </a>
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="મુખ્ય નેવિગેશન">{nav.map(([label, href]) => <a key={href} href={href} className="text-sm font-semibold text-hero-muted transition-colors hover:text-gold">{label}</a>)}</nav>
-        <div className="flex shrink-0 items-center gap-2 lg:ml-5">
-          <span className="rounded-full border border-gold/40 bg-hero-foreground/10 px-3 py-1 text-[9px] font-bold tracking-[0.14em] text-gold sm:text-[10px]">PREVIEW / DEMO</span>
-          <Button variant="ghost" size="icon" className="text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground lg:hidden" onClick={() => setOpen(!open)} aria-label="મેનૂ ખોલો" aria-expanded={open} aria-controls="home-menu">{open ? <X /> : <Menu />}</Button>
+        <nav className="hidden items-center gap-4 xl:flex" aria-label="મુખ્ય નેવિગેશન">{nav.map(([label, href]) => <a key={href} href={href} className="flex min-h-12 items-center whitespace-nowrap font-gujarati text-xs font-semibold text-navy transition-colors hover:text-gold-dark">{label}</a>)}</nav>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button asChild className="home-connect min-h-12 bg-navy px-3 text-navy-foreground hover:bg-navy/90"><Link to="/connect" aria-label="Digital Connect" title="Digital Connect"><Grid2X2 className="text-gold" /><span>Digital Connect</span></Link></Button>
+          <Button variant="ghost" size="icon" className="h-12 w-12 text-navy xl:hidden" onClick={() => setOpen(!open)} aria-label="મેનૂ ખોલો" aria-expanded={open} aria-controls="home-menu">{open ? <X /> : <Menu />}</Button>
         </div>
       </div>
-      {open ? <nav id="home-menu" className="border-t border-hero-foreground/10 bg-hero/95 px-5 py-3 font-gujarati lg:hidden">{nav.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)} className="block border-b border-hero-foreground/10 py-3 text-sm text-hero-foreground last:border-0">{label}</a>)}</nav> : null}
+      {open ? <nav id="home-menu" aria-label="મોબાઇલ નેવિગેશન" className="border-t border-border bg-card px-5 py-3 font-gujarati xl:hidden">{nav.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)} className="flex min-h-12 items-center border-b border-border text-sm text-navy last:border-0">{label}</a>)}</nav> : null}
     </header>
   );
 }
@@ -137,36 +138,24 @@ async function sharePage() {
 
 function Hero() {
   return (
-    <section className="hero-premium relative flex min-h-[94svh] items-end overflow-hidden text-hero-foreground md:min-h-[760px] md:items-center">
-      <img src={event.heroImage} width={1920} height={1280} fetchPriority="high" alt={homeContent.photoCaption} className="absolute inset-0 h-full w-full object-cover object-[62%_center]" />
-      <div className="hero-photo-overlay absolute inset-0" aria-hidden />
-      <div className="hero-lines" aria-hidden />
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-32 pt-28 md:px-8 md:pb-20 md:pt-32">
-        <div className="max-w-3xl animate-fade-in">
-          <div className="mb-5 flex items-center gap-3"><span className="text-xs font-bold tracking-[0.2em] text-gold">SHRI JOTANA KELAVANI MANDAL</span><span className="h-px w-12 bg-gold/70" /></div>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-4 md:gap-6">
-            <span className="font-display text-[7rem] font-semibold leading-[.7] text-gold sm:text-[9rem] md:text-[12rem]">75</span>
-            <div className="min-w-0 pb-1 md:pb-3"><span className="block text-xs font-bold tracking-[0.18em] text-hero-muted">YEARS OF EDUCATION</span><span className="mt-2 block font-display text-xl text-hero-foreground md:text-3xl">1952 — 2027</span></div>
+    <section className="home-hero relative overflow-hidden bg-navy text-navy-foreground">
+      <img src={homeContent.campusHero} width={1774} height={887} fetchPriority="high" alt={homeContent.campusHeroAlt} className="home-campus absolute inset-0 h-full w-full object-cover" />
+      <div className="home-hero-shade absolute inset-0" aria-hidden />
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 md:px-12 md:py-14">
+        <div className="home-hero-copy max-w-xl animate-fade-in">
+          <p className="text-sm font-bold text-gold">SHRI JOTANA KELAVANI MANDAL</p>
+          <h1 className="mt-4 font-gujarati text-4xl font-bold leading-[1.4] md:text-5xl">{homeContent.heroTitle} <span className="font-display text-5xl text-gold md:text-6xl">{homeContent.heroYear}</span></h1>
+          <div className="home-gold-rule mt-3 h-1 w-20 bg-gold" aria-hidden />
+          <p className="mt-5 font-gujarati text-xl font-bold leading-8 text-gold md:text-2xl md:leading-10">{homeContent.heroSubtitle}</p>
+          <p className="mt-3 max-w-lg font-gujarati text-base leading-7">{homeContent.heroIntro}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 font-gujarati text-sm font-semibold">
+            <span className="flex items-center gap-3"><CalendarDays className="h-6 w-6 shrink-0 text-gold" />{homeContent.heroDates}</span>
+            <span className="flex items-center gap-2"><MapPin className="h-6 w-6 shrink-0 text-gold" />{homeContent.heroLocation}</span>
           </div>
-          <h1 className="mt-7 font-gujarati text-4xl font-bold leading-[1.22] md:mt-8 md:text-6xl">શ્રી જોટાણા કેળવણી મંડળ</h1>
-          <p className="mt-3 text-2xl font-bold text-gold md:text-4xl">75 વર્ષની શૈક્ષણિક સફર</p>
-          <p className="mt-3 font-display text-xl text-hero-muted md:text-3xl">જોટાણા અમૃત મહોત્સવ 2026</p>
-          <p className="mt-5 max-w-xl font-gujarati text-base leading-7 text-hero-foreground/90 md:text-lg">{connectCard.tagline}</p>
-          <div className="mt-7 grid max-w-xl gap-3 sm:grid-cols-2">
-            <div className="hero-detail"><CalendarDays className="shrink-0 text-gold" /><div className="min-w-0"><small>મહોત્સવની તારીખ</small><strong>{event.dates}</strong></div></div>
-            <div className="hero-detail"><MapPin className="shrink-0 text-gold" /><div className="min-w-0"><small>સ્થળ</small><strong>જોટાણા, ગુજરાત</strong></div></div>
-          </div>
-          <p className="mt-6 text-xs font-bold tracking-[0.12em] text-gold md:text-sm">75 YEARS OF EDUCATION • LEGACY • REUNION • CELEBRATION</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="bg-gold text-gold-foreground hover:bg-gold/90"><a href={event.alumniForm} target="_blank" rel="noreferrer">હું જોટાણા Alumni છું <UserRoundCheck /></a></Button>
-            <Button asChild size="lg" variant="outline" className="border-hero-foreground/35 bg-hero/20 text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground"><a href="#programme">અમૃત મહોત્સવ વિશે જાણો <ArrowDown /></a></Button>
-            <Button size="icon" variant="outline" className="border-hero-foreground/35 bg-hero/20 text-hero-foreground hover:bg-hero-foreground/10 hover:text-hero-foreground" onClick={() => void sharePage()} aria-label="Share"><Share2 /></Button>
-          </div>
-          <p className="mt-5 text-xs text-hero-muted">આયોજક: {event.organiserGujarati}</p>
+          <Button asChild size="lg" className="home-about mt-7 min-h-12 bg-gold px-7 text-gold-foreground hover:bg-gold-light"><a href="#programme">{homeContent.heroCta}<ArrowRight /></a></Button>
+          <p className="mt-4 text-xs text-navy-muted">{event.years}</p>
         </div>
       </div>
-      <a href="#legacy" className="absolute bottom-6 left-1/2 z-20 hidden -translate-x-1/2 flex-col items-center gap-1 text-[10px] font-bold text-hero-muted md:flex" aria-label="આગળ વાંચો"><span>SCROLL TO DISCOVER</span><ArrowDown className="h-4 w-4 animate-bounce text-gold" /></a>
-      <div className="absolute bottom-7 right-7 z-10 hidden md:block"><div className="heritage-seal heritage-seal-small"><div className="heritage-seal-inner"><span className="text-[9px] font-bold tracking-[0.2em] text-gold">SJKM</span><strong className="font-display text-5xl text-gold">75</strong><span className="text-[9px] text-hero-muted">1952 — 2027</span></div></div></div>
     </section>
   );
 }
@@ -185,7 +174,7 @@ function SjkmStory() {
 }
 
 function JotanaToday() {
-  return <section id="institutions" className="bg-background py-12 font-gujarati md:py-16"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="SJKM EDUCATIONAL FAMILY" title={homeContent.institutionTitle} intro={homeContent.institutionIntro} /></Reveal><div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{institutionalPhotos.map(photo => <article key={photo.name} className="min-w-0 overflow-hidden rounded-md border border-border bg-card"><div className="flex aspect-[4/3] items-center justify-center bg-surface-warm"><img src={photo.image} width={photo.width} height={photo.height} loading="lazy" alt={photo.name} className="h-full w-full object-contain" /></div><div className="p-5"><h3 className="text-lg font-bold leading-8 text-maroon">{photo.name}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{photo.note}</p></div></article>)}</div></div></section>;
+  return <section id="institutions" className="home-family bg-surface-warm py-8 font-gujarati md:py-10"><div className="mx-auto max-w-[1440px] px-5 md:px-8"><div className="text-center"><h2 className="home-family-title text-2xl font-bold leading-9 text-navy">{homeContent.familyHeading}</h2><p className="mt-2 text-xl font-bold text-navy md:text-3xl md:leading-10">{homeContent.institutionTitle}</p><p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">{homeContent.institutionIntro}</p></div><div className="mt-6 grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 xl:grid-cols-6">{institutionalPhotos.map(photo => <article key={photo.name} className="home-institution min-w-0 overflow-hidden rounded-md border border-border bg-card shadow-soft"><div className="flex h-28 items-center justify-center bg-card"><img src={photo.image} width={photo.width} height={photo.height} loading="lazy" alt={photo.name} className="h-full w-full object-contain" /></div><div className="px-3 py-4 text-center"><h3 className="text-sm font-bold leading-6 text-navy">{photo.name}</h3><p className="mt-2 text-xs leading-6 text-muted-foreground">{photo.note}</p></div></article>)}</div></div></section>;
 }
 
 function Programme() {
@@ -258,11 +247,11 @@ function ShareHub({ pageUrl }: { pageUrl: string }) {
 function EventHub() {
   const connectUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
   return (
-    <main id="top" className="overflow-x-hidden pb-24 md:pb-0">
+    <main id="top" className="home-hub overflow-x-hidden">
       <Header />
       <Hero />
-      <Legacy />
       <JotanaToday />
+      <Legacy />
       <Reunion />
       <Programme />
       <Development />
@@ -270,7 +259,6 @@ function EventHub() {
       <SocialAndContact />
       <ShareHub pageUrl={connectUrl} />
       <footer className="bg-footer px-5 py-12 text-footer-foreground"><div className="mx-auto max-w-7xl"><div className="grid gap-8 border-b border-footer-foreground/10 pb-9 md:grid-cols-[1fr_auto]"><div><p className="font-gujarati text-2xl font-bold text-gold">{event.gujaratiTitle}</p><p className="mt-2 font-gujarati text-sm text-footer-muted">આયોજક: {event.organiserGujarati}</p></div><div className="text-left md:text-right"><p className="font-display text-xl">{event.dates}</p><p className="mt-1 text-sm text-footer-muted">Jotana, Gujarat</p></div></div><div className="flex flex-col gap-3 pt-6 text-xs text-footer-muted md:flex-row md:items-center md:justify-between"><p>© 2026 Shri Jotana Kelavani Mandal. Demo for trustee review.</p><p>PAST • PRESENT • FUTURE</p></div></div></footer>
-      <QuickActions />
     </main>
   );
 }
