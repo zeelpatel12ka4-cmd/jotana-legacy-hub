@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Apply owner-confirmed 1952–2026 / running 75th-year wording, uncropped memory framing, general WhatsApp tile 88830, neutral project captions, and safe contact/social targets; verify without publishing.
+- [x] Apply owner-confirmed 1952–2026 / running 75th-year wording, uncropped memory framing, general WhatsApp tile 88830, neutral project captions, and safe contact/social targets; verify without publishing. Hostel artwork still contains “Donor Name Here”; owner replacement is required to remove it without losing building details.
 
 - [x] Confirm the seven uploaded development photos remain assigned in existing project order, including the owner-confirmed AI Lab image.
 - [x] Add four titled memory photos (classroom, 1957 teachers, staff group, students) to the memories gallery on /support with owner-approved headings.
