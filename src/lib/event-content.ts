@@ -56,7 +56,7 @@ export const homeContent = {
   campusHeroAlt: "શ્રી રામ સર્વ વિદ્યાલયનું કેમ્પસ — મંજૂર સંસ્થાકીય ફોટોગ્રાફ",
   heroTitle: "અમૃત મહોત્સવ",
   heroYear: "2026",
-  heroSubtitle: "જોટાણાની 75 વર્ષની શૈક્ષણિક યાત્રાની ઉજવણી",
+  heroSubtitle: "જોટાણાની શૈક્ષણિક યાત્રાના ૭૫મા વર્ષની ઉજવણી",
   heroIntro: "ભૂતપૂર્વ વિદ્યાર્થીઓ, શિક્ષકો, દાતાઓ, મંડળના સભ્યો અને સમગ્ર સમાજને જોડતો એક ઐતિહાસિક અને ગૌરવપૂર્ણ અવસર",
   heroDates: "26 અને 27 ડિસેમ્બર, 2026",
   heroLocation: "શ્રી રામ સર્વ વિદ્યાલય કેમ્પસ, જોટાણા",
@@ -72,7 +72,7 @@ export const homeContent = {
   memoryIntro: "શાળા, શિક્ષકો, મિત્રો અને છાત્રાલય સાથે જોડાયેલી તમારી યાદો અને જૂના ફોટા અમારી સાથે શેર કરો.",
   contactIntro: "સામાન્ય માહિતી: 90813 88830 • વિકાસ અને સહયોગ: 90813 88831 • યાદો અને ફોટા: 90813 88832",
   documentsNotice: "અધિકૃત આમંત્રણ અને કાર્યક્રમ સમયપત્રકની પુષ્ટિ બાકી છે.",
-  proposalPhotoNotice: "મંજૂર સંસ્થાકીય ફોટોગ્રાફ — પ્રસ્તાવિત પ્રોજેક્ટનું દૃશ્ય નથી",
+  proposalPhotoNotice: "વિકાસ સંકલ્પ માટે અપલોડ કરેલું ચિત્ર — અંતિમ વિગતોની પુષ્ટિ બાકી",
 };
 
 export const connectYoutube = {
@@ -85,7 +85,10 @@ export const event = {
   gujaratiTitle: "જોટાણા અમૃત મહોત્સવ 2026",
   englishTitle: "Jotana Amrut Mahotsav 2026",
   organiser: "Shri Jotana Kelavani Mandal",
-  years: "1952–2027",
+  years: "1952–2026",
+  anniversaryEnglish: "75th Anniversary • 1952–2026",
+  anniversaryGujarati: "૭૫મું વર્ષ • ૧૯૫૨–૨૦૨૬",
+  generalWhatsapp: "919081388830",
   dates: "26 & 27 December 2026",
   whatsapp: ["919081388830", "919081388831", "919081388832"],
   primaryWhatsapp: "919081388831",
@@ -97,14 +100,14 @@ export const event = {
   mapsUrl: "https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A",
   heroImage,
   organiserGujarati: "શ્રી જોટાણા કેળવણી મંડળ",
-  message: "એક ટ્રસ્ટ • અનેક શૈક્ષણિક સંસ્થાઓ • અનેક પેઢીઓ • 75 વર્ષનો શૈક્ષણિક વારસો",
+  message: "એક ટ્રસ્ટ • અનેક શૈક્ષણિક સંસ્થાઓ • અનેક પેઢીઓ • ૭૫મા વર્ષમાં પ્રવેશેલો શૈક્ષણિક વારસો",
 };
 
 export const institutionFamily = institutionalPhotos.map(({ name, note }) => ({ name, note }));
 
 export const connectContent = {
   heading: "શ્રી જોટાણા કેળવણી મંડળ સાથે જોડાઓ",
-  supportingLine: "75 વર્ષની શૈક્ષણિક યાત્રા સાથે જોડાયેલા રહો. આ હબ Alumni, વિદ્યાર્થીઓ, શિક્ષકો, પરિવારો અને શુભેચ્છકોને ટ્રસ્ટ અને તેની સંસ્થાઓ સાથે જોડે છે.",
+  supportingLine: "૭૫મા વર્ષની શૈક્ષણિક યાત્રા સાથે જોડાયેલા રહો. આ હબ Alumni, વિદ્યાર્થીઓ, શિક્ષકો, પરિવારો અને શુભેચ્છકોને ટ્રસ્ટ અને તેની સંસ્થાઓ સાથે જોડે છે.",
   primaryCta: "હું જોટાણા સાથે જોડાવા માંગુ છું",
   whatsappCommunity: {
     title: "અમારી WhatsApp Community સાથે જોડાઓ",
@@ -125,13 +128,13 @@ export const supportInquiry = {
 };
 
 export const legacyIntro = [
-  "શ્રી જોટાણા કેળવણી મંડળની 75 વર્ષની શૈક્ષણિક સફર માત્ર વર્ષોની ગણતરી નથી.",
+  "શ્રી જોટાણા કેળવણી મંડળની ૭૫મા વર્ષની શૈક્ષણિક સફર માત્ર વર્ષોની ગણતરી નથી.",
   "આ યાત્રા છે શિક્ષણની, સંસ્કારની, સેવા અને સમાજના સહયોગની.",
   "શ્રી રામ સર્વ વિદ્યાલયથી શરૂ થતી શૈક્ષણિક પરિવારની યાદોમાં મહાવીર છાત્રાલયનું ઐતિહાસિક વિદ્યાર્થી નિવાસ પણ મહત્વપૂર્ણ કડી છે; અનેક પેઢીઓ સાથે મળીને ઘડાયેલી આ યાત્રા આજે અમૃત મહોત્સવના મુકામે પહોંચી છે.",
 ];
 
 export const journey = [
-  { year: "1952", label: "શિક્ષણની શરૂઆત", copy: "અમૃત મહોત્સવની 1952–2027 યાત્રાનું પ્રારંભબિંદુ." },
+  { year: "1952", label: "શિક્ષણની શરૂઆત", copy: "અમૃત મહોત્સવની 1952–2026 યાત્રાનું પ્રારંભબિંદુ." },
   { year: "સફર", label: "વિકાસની સફર", copy: "સમય સાથે વિસ્તરતી શિક્ષણ, કૌશલ્ય અને માનવ વિકાસની દિશા." },
   { year: "આજ", label: "SJKM શૈક્ષણિક પરિવાર", copy: "શાળા, કન્યા શિક્ષણ, ટેક્નિકલ અને વ્યવસાયલક્ષી શિક્ષણની અનેક સંસ્થાઓનું જીવંત પરિસર." },
   { year: "2026", label: "અમૃત મહોત્સવ", copy: "શિક્ષકો, Alumni અને સમગ્ર જોટાણા પરિવારનું ગૌરવપૂર્ણ પુનર્મિલન." },
@@ -153,7 +156,7 @@ export const sjkmStory = {
 };
 
 export const educationEcosystem = [
-  { icon: BookOpen, title: "શ્રી રામ સર્વ વિદ્યાલય", english: "Oldest Educational Institution", copy: "શ્રી જોટાણા કેળવણી મંડળની સૌથી જૂની શૈક્ષણિક સંસ્થા અને 75 વર્ષની સફરની મહત્વપૂર્ણ કડી." },
+  { icon: BookOpen, title: "શ્રી રામ સર્વ વિદ્યાલય", english: "Oldest Educational Institution", copy: "શ્રી જોટાણા કેળવણી મંડળની સૌથી જૂની શૈક્ષણિક સંસ્થા અને ૭૫મા વર્ષની સફરની મહત્વપૂર્ણ કડી." },
   { icon: GraduationCap, title: "શ્રી જાનકી કન્યા વિદ્યાલય", english: "Girls’ Education", copy: "દીકરીઓ માટે શિક્ષણ, સુરક્ષા અને વધુ તકો." },
   { icon: Factory, title: "Dr. N. P. Patel ITI", english: "Skill Education", copy: "કૌશલ્ય અને વ્યવસાયલક્ષી શિક્ષણ સાથે કામની દુનિયા તરફનું જોડાણ." },
   { icon: FlaskConical, title: "Dr. Natubhai P. Patel Polytechnic", english: "Technical Education", copy: "પ્રાયોગિક અને ઉદ્યોગલક્ષી ટેક્નિકલ શિક્ષણ." },
@@ -162,7 +165,7 @@ export const educationEcosystem = [
 ];
 
 export const mahotsavThemes = [
-  { icon: Sparkles, title: "ઉજવણી", english: "Celebration", copy: "75 વર્ષની શૈક્ષણિક યાત્રાનું ગૌરવપૂર્ણ સ્મરણ." },
+  { icon: Sparkles, title: "ઉજવણી", english: "Celebration", copy: "૭૫મા વર્ષની શૈક્ષણિક યાત્રાનું ગૌરવપૂર્ણ સ્મરણ." },
   { icon: Users, title: "પુનર્મિલન", english: "Reunion", copy: "શિક્ષકો, મિત્રો અને પેઢીઓને ફરી એકવાર જોડતો અવસર." },
   { icon: Lightbulb, title: "ભવિષ્યની દૃષ્ટિ", english: "Future Vision", copy: "આગામી પેઢીઓ માટે શિક્ષણ અને વિકાસની નવી દિશા." },
 ];
@@ -225,7 +228,7 @@ export const developmentSection = {
   eyebrow: "શિક્ષણથી સશક્ત ભવિષ્ય",
   title: "શ્રી જોટાણા કેળવણી મંડળના વિકાસ સંકલ્પો",
   intro: [
-    "75 વર્ષની શૈક્ષણિક યાત્રા આપણું ગૌરવ છે. હવે ટ્રસ્ટની સંસ્થાઓને વધુ સશક્ત બનાવીને આવતી પેઢી માટે શિક્ષણનું ભવિષ્ય બનાવવાનો સમય છે.",
+    "૭૫મા વર્ષની શૈક્ષણિક યાત્રા આપણું ગૌરવ છે. હવે ટ્રસ્ટની સંસ્થાઓને વધુ સશક્ત બનાવીને આવતી પેઢી માટે શિક્ષણનું ભવિષ્ય બનાવવાનો સમય છે.",
     "શ્રી રામ સર્વ વિદ્યાલય સૌથી જૂની શૈક્ષણિક સંસ્થા તરીકે આ વારસાની મહત્વપૂર્ણ કડી અને વર્તમાન વિકાસ સંકલ્પોમાં મુખ્ય કેન્દ્ર છે.",
     "વારસો ઉજવીએ. સંસ્થાઓને મજબૂત બનાવીએ. આવતી પેઢી માટે શિક્ષણનું ભવિષ્ય બનાવીએ.",
   ],
@@ -272,16 +275,16 @@ export const impactJourney = [
 export const memoryGallery = {
   eyebrow: "શ્રી જોટાણા કેળવણી મંડળ • અમૃત મહોત્સવ ૨૦૨૬",
   heading: "યાદોનો વારસો, શિક્ષણની સફર",
-  subheading: "૭૫ વર્ષનો ગૌરવશાળી શૈક્ષણિક પરિવાર",
+  subheading: "૭૫મું વર્ષ ઉજવતો ગૌરવશાળી શૈક્ષણિક પરિવાર",
   description: "વર્ષો બદલાયાં, પેઢીઓ બદલાઈ, પરંતુ જોટાણાની શિક્ષણયાત્રા સાથે જોડાયેલી યાદો, સંસ્કાર અને સંબંધો આજે પણ એટલાં જ જીવંત છે. આવો, આપણા વર્ગખંડો, પ્રિય શિક્ષકો અને મિત્રોની અમૂલ્ય યાદોને ફરી જીવંત કરીએ.",
   closingLine: "અમારી યાદો • અમારો વારસો • આપણું જોટાણા",
 };
 
 export const supportStoryMoments = [
-  { title: "પહેલો વર્ગખંડ", copy: "જ્યાંથી સફરની શરૂઆત થઈ…", image: memoryClassroomPhoto.url },
-  { title: "પ્રેરણાદાયી શિક્ષકો", copy: "જેમણે માત્ર ભણાવ્યું નહીં, ઘડ્યા…", image: memoryTeachersInspiringPhoto.url },
-  { title: "પ્રિય શિક્ષકો", copy: "જેમની યાદો દિલમાં સદા જીવંત છે…", image: memoryTeachersGroupPhoto.url },
-  { title: "મિત્રો — યાદો સદાય જીવંત", copy: "જેમની સાથે જીવનની યાદો બની…", image: memoryStudentsPhoto.url, position: "center 30%" },
+  { title: "પહેલો વર્ગખંડ", copy: "જ્યાંથી સફરની શરૂઆત થઈ…", image: memoryClassroomPhoto.url, width: 1280, height: 720 },
+  { title: "પ્રેરણાદાયી શિક્ષકો", copy: "જેમણે માત્ર ભણાવ્યું નહીં, ઘડ્યા…", image: memoryTeachersInspiringPhoto.url, width: 1393, height: 1130 },
+  { title: "પ્રિય શિક્ષકો", copy: "જેમની યાદો દિલમાં સદા જીવંત છે…", image: memoryTeachersGroupPhoto.url, width: 1564, height: 1006 },
+  { title: "મિત્રો — યાદો સદાય જીવંત", copy: "જેમની સાથે જીવનની યાદો બની…", image: memoryStudentsPhoto.url, width: 1600, height: 1380 },
 ];
 
 export const supportProjects = [
@@ -349,7 +352,7 @@ export const connectCard = {
   tagline: "આપણું ગૌરવ, આપણો પરિવાર",
   actionHeading: "તમારે શું કરવું છે?",
   actionDetails: ["ઇતિહાસ અને કાર્યક્રમ", "Alumni Registration", "શૈક્ષણિક વિકાસ અને ભવિષ્ય", "WhatsApp Community", "Google Maps"],
-  aboutHeading: "૭૫ વર્ષનો શૈક્ષણિક વારસો",
+  aboutHeading: "૭૫મા વર્ષમાં પ્રવેશેલો શૈક્ષણિક વારસો",
   aboutBody: "શ્રી જોટાણા કેળવણી મંડળ એક ટ્રસ્ટ છે, જેની શૈક્ષણિક સફરમાં અનેક સંસ્થાઓ અને પેઢીઓ જોડાયેલી છે. શ્રી રામ સર્વ વિદ્યાલય આ શૈક્ષણિક પરિવારની સૌથી જૂની સંસ્થા છે. મહાવીર છાત્રાલય ઐતિહાસિક વિદ્યાર્થી નિવાસ તરીકે આ વારસાની મહત્વપૂર્ણ કડી છે.",
   programmeHeading: "મહોત્સવની માહિતી અને કાર્યક્રમ",
   programmeBody: "શૈક્ષણિક વારસાની ઉજવણી • ભૂતપૂર્વ વિદ્યાર્થીઓ અને શિક્ષકોનું પુનર્મિલન • ભવિષ્યની દિશા",
@@ -359,12 +362,12 @@ export const connectCard = {
   developmentThemes: ["વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ", "શ્રી રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ", "AI & Emerging Technology Lab", "Student Scholarship Fund"],
   developmentCta: "વિકાસ સંકલ્પોની વિગતો જુઓ",
   trust: "શ્રી જોટાણા કેળવણી મંડળ, જોટાણા",
-  journey: "૭૫ વર્ષની શૈક્ષણિક સફર",
+  journey: "૭૫મા વર્ષની શૈક્ષણિક સફર",
   campaign: "જોટાણા અમૃત મહોત્સવ ૨૦૨૬",
   dates: "૨૬ અને ૨૭ ડિસેમ્બર, ૨૦૨૬",
   values: "શિક્ષણ • સંસ્કાર • સમાજસેવા",
   links: [
-    { title: "અમૃત મહોત્સવ વિશે જાણો", detail: "૭૫ વર્ષનો શૈક્ષણિક વારસો અને મહોત્સવની માહિતી", href: "https://jotana-amrut-mahotsav-2026.lovable.app" },
+    { title: "અમૃત મહોત્સવ વિશે જાણો", detail: "૭૫મા વર્ષમાં પ્રવેશેલો શૈક્ષણિક વારસો અને મહોત્સવની માહિતી", href: "https://jotana-amrut-mahotsav-2026.lovable.app" },
     { title: "ભૂતપૂર્વ વિદ્યાર્થી તરીકે નોંધણી કરો", detail: "ભૂતપૂર્વ વિદ્યાર્થીઓ માટે નોંધણી", href: "https://tinyurl.com/Jotanaschool" },
     { title: "SJKM વિકાસ સંકલ્પો", detail: "શૈક્ષણિક વિકાસ અને ભવિષ્યની પહેલ", href: "https://jotana-amrut-mahotsav-2026.lovable.app/support" },
     { title: "અમારી સાથે જોડાઓ", detail: "અમૃત મહોત્સવ WhatsApp Community", href: "https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p" },
@@ -385,7 +388,7 @@ export const connectCard = {
   memories: {
     heading: "તમારી યાદો, આપણો વારસો ❤️",
     intro: "જોટાણા, શાળા, શિક્ષકો અને મિત્રો સાથે જોડાયેલી તમારી કોઈ ખાસ યાદ છે?",
-    body: "તમારો અનુભવ, જૂનો ફોટો અથવા કોઈ યાદગાર પ્રસંગ અમારી સાથે શેર કરો. તમારી યાદો જોટાણાના ૭૫ વર્ષના શૈક્ષણિક વારસાને વધુ જીવંત બનાવશે.",
+    body: "તમારો અનુભવ, જૂનો ફોટો અથવા કોઈ યાદગાર પ્રસંગ અમારી સાથે શેર કરો. તમારી યાદો જોટાણાના શૈક્ષણિક વારસાને વધુ જીવંત બનાવશે.",
     closing: "ચાલો... ફરી એકવાર જોડાઈએ!",
     cta: "તમારી યાદો શેર કરો",
     href: `https://wa.me/919081388832?text=${encodeURIComponent("નમસ્તે, જોટાણા અમૃત મહોત્સવ ૨૦૨૬ માટે હું મારી શાળા સાથે જોડાયેલી યાદો, અનુભવ અથવા જૂનો ફોટો શેર કરવા માગું છું.")}`,
@@ -400,7 +403,7 @@ export const connectCard = {
     { name: "મહાવીર છાત્રાલય", year: "1957" },
   ],
   institutionLink: "મંડળની સત્તાવાર વેબસાઇટ જુઓ →",
-  footer: "એક ટ્રસ્ટ • અનેક શૈક્ષણિક સંસ્થાઓ • અનેક પેઢીઓ • ૭૫ વર્ષનો શૈક્ષણિક વારસો",
+  footer: "એક ટ્રસ્ટ • અનેક શૈક્ષણિક સંસ્થાઓ • અનેક પેઢીઓ • ૭૫મા વર્ષમાં પ્રવેશેલો શૈક્ષણિક વારસો",
 };
 
 

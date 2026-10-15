@@ -17,6 +17,7 @@
 - Scope Digital Connect visual treatments and its local semantic palette under `.connect-hub` in the shared stylesheet so other routes retain their approved appearance.
 
 - Render approved Connect posters at their intrinsic ratios with percentage-based anchor hotspots centralized in event content; keep the existing information sections below so internal destinations remain available.
+- Provide full-size contact/social links below the Connect posters without expanding hotspot geometry, because mobile accessibility must not alter the approved artwork.
 
 - Keep approved institutional photo mappings and gallery labels in event content; display real campus photos as institutional context, never as evidence of proposed buildings or historic events.
 - Scope homepage reference treatments under `.home-hub` and store its identity assets in shared event content so other routes keep their approved presentation.
