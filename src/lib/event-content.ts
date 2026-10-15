@@ -77,14 +77,14 @@ export const homeContent = {
 
 export const connectYoutube = {
   label: "YouTube",
-  detail: "જોટાણા અમૃત મહોત્સવ 2026ના વિડિયો, યાદો અને કાર્યક્રમો",
+  detail: "અમૃત મહોત્સવ 2026ના વિડિયો, યાદો અને કાર્યક્રમો",
   href: "https://youtube.com/@jotanaamrutmahotsav?si=FEedgnTi_K1b4K26",
 };
 
 export const event = {
-  gujaratiTitle: "જોટાણા અમૃત મહોત્સવ 2026",
-  englishTitle: "Jotana Amrut Mahotsav 2026",
-  organiser: "Shri Jotana Kelavani Mandal",
+  gujaratiTitle: "અમૃત મહોત્સવ 2026",
+  englishTitle: "Amrut Mahotsav 2026",
+  organiser: "Shree Jotana Kelavani Mandal",
   years: "1952–2026",
   anniversaryEnglish: "75th Anniversary • 1952–2026",
   anniversaryGujarati: "૭૫મું વર્ષ • ૧૯૫૨–૨૦૨૬",
@@ -122,8 +122,10 @@ export const connectContent = {
   hashtagPrompt: "શ્રી રામ સર્વ વિદ્યાલય, શ્રી જાનકી કન્યા વિદ્યાલય, ITI, Polytechnic, મહાવીર છાત્રાલય, શિક્ષકો, મિત્રો અને વર્ગખંડો સાથે જોડાયેલી ખાસ ક્ષણો અમારી સાથે શેર કરો.",
 };
 
+export const generalInquiryMessage = "જય હિંદ! અમૃત મહોત્સવ 2026 વિશે માહિતી મેળવવા ઇચ્છું છું.";
+
 export const supportInquiry = {
-  href: `https://wa.me/${event.primaryWhatsapp}?text=${encodeURIComponent("નમસ્તે, હું જોટાણા અમૃત મહોત્સવ 2026ના વિકાસ સંકલ્પોમાં સહયોગ આપવા ઇચ્છું છું. કૃપા કરીને મને વધુ માહિતી આપશો.")}`,
+  href: `https://wa.me/${event.primaryWhatsapp}?text=${encodeURIComponent("નમસ્તે, હું અમૃત મહોત્સવ 2026ના વિકાસ સંકલ્પોમાં સહયોગ આપવા ઇચ્છું છું. કૃપા કરીને મને વધુ માહિતી આપશો.")}`,
   cta: "સહયોગ વિશે વાત કરો",
 };
 
@@ -348,7 +350,7 @@ export const supportProjects = [
 ];
 
 export const connectCard = {
-  mandalEnglish: "SHRI JOTANA KELVANI MANDAL, JOTANA",
+  mandalEnglish: "SHREE JOTANA KELAVANI MANDAL",
   tagline: "આપણું ગૌરવ, આપણો પરિવાર",
   actionHeading: "તમારે શું કરવું છે?",
   actionDetails: ["ઇતિહાસ અને કાર્યક્રમ", "Alumni Registration", "શૈક્ષણિક વિકાસ અને ભવિષ્ય", "WhatsApp Community", "Google Maps"],
@@ -363,7 +365,7 @@ export const connectCard = {
   developmentCta: "વિકાસ સંકલ્પોની વિગતો જુઓ",
   trust: "શ્રી જોટાણા કેળવણી મંડળ, જોટાણા",
   journey: "૭૫મા વર્ષની શૈક્ષણિક સફર",
-  campaign: "જોટાણા અમૃત મહોત્સવ ૨૦૨૬",
+  campaign: "અમૃત મહોત્સવ ૨૦૨૬",
   dates: "૨૬ અને ૨૭ ડિસેમ્બર, ૨૦૨૬",
   values: "શિક્ષણ • સંસ્કાર • સમાજસેવા",
   links: [
@@ -391,7 +393,7 @@ export const connectCard = {
     body: "તમારો અનુભવ, જૂનો ફોટો અથવા કોઈ યાદગાર પ્રસંગ અમારી સાથે શેર કરો. તમારી યાદો જોટાણાના શૈક્ષણિક વારસાને વધુ જીવંત બનાવશે.",
     closing: "ચાલો... ફરી એકવાર જોડાઈએ!",
     cta: "તમારી યાદો શેર કરો",
-    href: `https://wa.me/919081388832?text=${encodeURIComponent("નમસ્તે, જોટાણા અમૃત મહોત્સવ ૨૦૨૬ માટે હું મારી શાળા સાથે જોડાયેલી યાદો, અનુભવ અથવા જૂનો ફોટો શેર કરવા માગું છું.")}`,
+    href: `https://wa.me/919081388832?text=${encodeURIComponent("નમસ્તે, અમૃત મહોત્સવ ૨૦૨૬ માટે હું મારી શાળા સાથે જોડાયેલી યાદો, અનુભવ અથવા જૂનો ફોટો શેર કરવા માગું છું.")}`,
   },
   institutionHeading: "મંડળ સંચાલિત શૈક્ષણિક સંસ્થાઓ અને છાત્રાલય",
   institutions: [

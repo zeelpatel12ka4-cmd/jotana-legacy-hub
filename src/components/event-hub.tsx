@@ -37,6 +37,7 @@ import {
   connectCard,
   connectYoutube,
   homeContent,
+  generalInquiryMessage,
   institutionalPhotos,
   developmentProjects,
   developmentSection,
@@ -55,7 +56,7 @@ import {
 } from "@/lib/event-content";
 
 const placeholder = () => toast("લિંક ટૂંક સમયમાં જોડાશે");
-const whatsappMessage = encodeURIComponent("જય હિંદ! જોટાણા અમૃત મહોત્સવ 2026 વિશે માહિતી મેળવવા ઇચ્છું છું.");
+const whatsappMessage = encodeURIComponent(generalInquiryMessage);
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -93,9 +94,9 @@ function Header() {
   return (
     <header className="home-header relative z-40 border-b border-border bg-card">
       <div className="mx-auto flex min-h-20 max-w-[1440px] items-center justify-between gap-4 px-4 py-2 md:px-8">
-        <a href="#top" className="flex min-w-0 items-center gap-3" aria-label="જોટાણા અમૃત મહોત્સવ હોમ">
+        <a href="#top" className="flex min-w-0 items-center gap-3" aria-label="અમૃત મહોત્સવ હોમ">
           <img src={homeContent.logo} alt="શ્રી જોટાણા કેળવણી મંડળનું સત્તાવાર ચિહ્ન" width={64} height={64} className="h-12 w-12 shrink-0 object-contain md:h-16 md:w-16" />
-          <span className="home-brand min-w-0"><strong className="block font-gujarati text-sm font-bold leading-6 text-navy md:text-base">શ્રી જોટાણા કેળવણી મંડળ</strong><span className="hidden text-[10px] font-bold text-navy sm:block">Shri Jotana Kelavani Mandal</span></span>
+          <span className="home-brand min-w-0"><strong className="block font-gujarati text-sm font-bold leading-6 text-navy md:text-base">શ્રી જોટાણા કેળવણી મંડળ</strong><span className="hidden text-[10px] font-bold text-navy sm:block">Shree Jotana Kelavani Mandal</span></span>
         </a>
         <nav className="hidden items-center gap-4 xl:flex" aria-label="મુખ્ય નેવિગેશન">{nav.map(([label, href]) => <a key={href} href={href} className="flex min-h-12 items-center whitespace-nowrap font-gujarati text-xs font-semibold text-navy transition-colors hover:text-gold-dark">{label}</a>)}</nav>
         <div className="flex shrink-0 items-center gap-1">
@@ -143,7 +144,7 @@ function Hero() {
       <div className="home-hero-shade absolute inset-0" aria-hidden />
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 md:px-12 md:py-14">
         <div className="home-hero-copy max-w-xl animate-fade-in">
-          <p className="text-sm font-bold text-gold">SHRI JOTANA KELAVANI MANDAL</p>
+          <p className="text-sm font-bold text-gold">{event.organiser}</p>
           <h1 className="mt-4 font-gujarati text-4xl font-bold leading-[1.4] md:text-5xl">{homeContent.heroTitle} <span className="font-display text-5xl text-gold md:text-6xl">{homeContent.heroYear}</span></h1>
           <div className="home-gold-rule mt-3 h-1 w-20 bg-gold" aria-hidden />
           <p className="mt-5 font-gujarati text-xl font-bold leading-8 text-gold md:text-2xl md:leading-10">{homeContent.heroSubtitle}</p>
@@ -167,7 +168,7 @@ function Legacy() {
 function SjkmStory() {
   return (
     <section id="story" className="section-pad overflow-hidden bg-background font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8">
-      <Reveal><div className="grid items-end gap-8 lg:grid-cols-[1.15fr_.85fr]"><SectionTitle eyebrow="SHRI JOTANA KELAVANI MANDAL" title={sjkmStory.title} intro={sjkmStory.intro} /><div className="border-l-2 border-gold pl-5"><p className="font-sans text-sm font-extrabold text-maroon">{sjkmStory.promise}</p><p className="mt-2 text-2xl font-semibold text-foreground">{sjkmStory.motto}</p></div></div></Reveal>
+      <Reveal><div className="grid items-end gap-8 lg:grid-cols-[1.15fr_.85fr]"><SectionTitle eyebrow="SHREE JOTANA KELAVANI MANDAL" title={sjkmStory.title} intro={sjkmStory.intro} /><div className="border-l-2 border-gold pl-5"><p className="font-sans text-sm font-extrabold text-maroon">{sjkmStory.promise}</p><p className="mt-2 text-2xl font-semibold text-foreground">{sjkmStory.motto}</p></div></div></Reveal>
       <div className="mt-12 grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 lg:grid-cols-5">{sjkmStory.pillars.map((pillar, index) => <Reveal key={pillar.key} className="pillar-card group bg-card p-6"><span className="font-display text-5xl text-gold">0{index + 1}</span><p className="mt-8 text-[10px] font-bold text-gold-dark">{pillar.key}</p><h3 className="mt-1 text-2xl font-bold">{pillar.gujarati}</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">{pillar.copy}</p></Reveal>)}</div>
     </div></section>
   );
@@ -258,7 +259,7 @@ function EventHub() {
       <Gallery />
       <SocialAndContact />
       <ShareHub pageUrl={connectUrl} />
-      <footer className="bg-footer px-5 py-12 text-footer-foreground"><div className="mx-auto max-w-7xl"><div className="grid gap-8 border-b border-footer-foreground/10 pb-9 md:grid-cols-[1fr_auto]"><div><p className="font-gujarati text-2xl font-bold text-gold">{event.gujaratiTitle}</p><p className="mt-2 font-gujarati text-sm text-footer-muted">આયોજક: {event.organiserGujarati}</p></div><div className="text-left md:text-right"><p className="font-display text-xl">{event.dates}</p><p className="mt-1 text-sm text-footer-muted">Jotana, Gujarat</p></div></div><div className="flex flex-col gap-3 pt-6 text-xs text-footer-muted md:flex-row md:items-center md:justify-between"><p>© 2026 Shri Jotana Kelavani Mandal. Demo for trustee review.</p><p>PAST • PRESENT • FUTURE</p></div></div></footer>
+      <footer className="bg-footer px-5 py-12 text-footer-foreground"><div className="mx-auto max-w-7xl"><div className="grid gap-8 border-b border-footer-foreground/10 pb-9 md:grid-cols-[1fr_auto]"><div><p className="font-gujarati text-2xl font-bold text-gold">{event.gujaratiTitle}</p><p className="mt-2 font-gujarati text-sm text-footer-muted">આયોજક: {event.organiserGujarati}</p></div><div className="text-left md:text-right"><p className="font-display text-xl">{event.dates}</p><p className="mt-1 text-sm text-footer-muted">Jotana, Gujarat</p></div></div><div className="flex flex-col gap-3 pt-6 text-xs text-footer-muted md:flex-row md:items-center md:justify-between"><p>© 2026 Shree Jotana Kelavani Mandal. Demo for trustee review.</p><p>PAST • PRESENT • FUTURE</p></div></div></footer>
     </main>
   );
 }
