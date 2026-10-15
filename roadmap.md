@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Confirm the seven uploaded development photos remain assigned in existing project order, including the owner-confirmed AI Lab image.
-- [ ] Add three titled memory photos to the existing gallery — blocked until the owner attaches the classroom, old school/group, and cultural event/group photos in this Lovable chat.
+- [x] Add four titled memory photos (classroom, 1957 teachers, staff group, students) to the memories gallery on /support with owner-approved headings.
 
 - [x] Match the homepage reference using the existing campus photo and supplied official logo; preserve all other routes and links.
 - [x] Verify homepage mobile/desktop, six institutions, favicon, and unchanged Connect/support; do not publish.
