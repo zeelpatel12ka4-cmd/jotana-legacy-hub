@@ -21,6 +21,13 @@ import mahavirPhoto from "@/assets/Mahavir_Chhatralay.jpeg.asset.json";
 import geniousPhoto from "@/assets/Genious_Child_English_Medium_School.png.asset.json";
 import campusSidePhoto from "@/assets/connect-campus.png.asset.json";
 import mandalLogo from "@/assets/sjkm-logo.jpeg.asset.json";
+import proposedHostelPhoto from "@/assets/proposed-student-hostel.webp.asset.json";
+import mahavirRenovationPhoto from "@/assets/Mahavir-Chhatralay-Rennovation.webp.asset.json";
+import jankiBusPhoto from "@/assets/shree-janki-kanya-vidyalaya-Bus-Requirement.webp.asset.json";
+import ramBusPhoto from "@/assets/shree-ram-sarva-vidyalaya_Bus_Requirement.webp.asset.json";
+import proposedAiLabPhoto from "@/assets/Praposed_AI_LABS.webp.asset.json";
+import sanskarCentrePhoto from "@/assets/Sanskar-kendra-Jotana.webp.asset.json";
+import scholarshipPhoto from "@/assets/Schollership_and_Devlopment_work.webp.asset.json";
 
 const heroImage = ramPhoto.url;
 const boysHostelImage = mahavirPhoto.url;
@@ -267,7 +274,7 @@ export const supportStoryMoments = [
 
 export const supportProjects = [
   {
-    image: boysHostelImage,
+    image: proposedHostelPhoto.url,
     institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ",
     subtitle: "સુરક્ષિત નિવાસ • સગવડભર્યું વાતાવરણ • સફળ ભવિષ્ય",
@@ -276,7 +283,7 @@ export const supportProjects = [
     highlight: "પ્રોજેક્ટનો વ્યાપ ટ્રસ્ટની પુષ્ટિને આધીન",
   },
   {
-    image: girlsHostelImage,
+    image: mahavirRenovationPhoto.url,
     institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "કન્યા શિક્ષણ માટે સુરક્ષિત આવાસ",
     subtitle: "સુરક્ષિત નિવાસ • આત્મવિશ્વાસ • શિક્ષણ",
@@ -284,7 +291,7 @@ export const supportProjects = [
     description: "દીકરીઓને સુરક્ષિત અને સુવિધાયુક્ત નિવાસની સાથે શિક્ષણ આગળ વધારવા માટે વધુ સારો આધાર ઊભો કરવાનો સંકલ્પ.",
   },
   {
-    image: busImage,
+    image: jankiBusPhoto.url,
     institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "સુરક્ષિત મુસાફરીથી શિક્ષણ સુધી",
@@ -292,7 +299,7 @@ export const supportProjects = [
     description: "વિદ્યાર્થીઓ માટે વધુ સરળ, સુવિધાજનક અને સુરક્ષિત મુસાફરીની સુવિધા ઊભી કરવાનો સંકલ્પ.",
   },
   {
-    image: busImage,
+    image: ramBusPhoto.url,
     institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "શ્રી રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ",
     subtitle: "શિક્ષણ સુધી પહોંચનો વધુ સરળ માર્ગ",
@@ -300,7 +307,7 @@ export const supportProjects = [
     description: "વિદ્યાર્થીઓ માટે સુરક્ષિત અને સુવિધાજનક પરિવહન સુવિધા ઉપલબ્ધ કરાવવાનો સંકલ્પ.",
   },
   {
-    image: aiLabImage,
+    image: proposedAiLabPhoto.url,
     institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "AI & Emerging Technology Lab",
     subtitle: "ભવિષ્યની ટેકનોલોજી — આજના વિદ્યાર્થીઓ માટે",
@@ -308,7 +315,7 @@ export const supportProjects = [
     description: "Artificial Intelligence અને નવી ટેકનોલોજીના પ્રાયોગિક શિક્ષણ માટે આધુનિક લેબોરેટરી વિકસાવવાનો સંકલ્પ.",
   },
   {
-    image: campusImage,
+    image: sanskarCentrePhoto.url,
     institution: "શ્રી જોટાણા કેળવણી મંડળ",
     title: "સંસ્કાર કેન્દ્ર",
     subtitle: "સંસ્કાર • સંસ્કૃતિ • મહિલા વિકાસ • સમુદાય",
@@ -316,7 +323,7 @@ export const supportProjects = [
     description: "જોટાણા ગામમાં સંસ્કાર, સંસ્કૃતિ, જ્ઞાન, મહિલા વિકાસ અને સામાજિક જોડાણ માટે વિવિધ પ્રવૃત્તિઓનું કેન્દ્ર વિકસાવવાનો સંકલ્પ.",
   },
   {
-    image: reunionImage,
+    image: scholarshipPhoto.url,
     institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "Student Scholarship Fund",
     subtitle: "શિક્ષણ માટે તક — ક્ષમતા માટે પ્રોત્સાહન",
