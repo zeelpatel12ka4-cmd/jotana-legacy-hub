@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, BookOpen, Sprout, Phone, MessageCircle, Facebook, Instagram, Youtube, Globe } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
-import { connectCard, connectPosterLayout } from "@/lib/event-content";
+import { connectCard, connectPosterLayout, event } from "@/lib/event-content";
 import posterPart1 from "@/assets/connect-poster-part-1.png.asset.json";
 import posterPart2 from "@/assets/connect-poster-part-2.jpg.asset.json";
 
@@ -12,9 +12,9 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
 export const Route = createFileRoute("/connect")({
   head: () => ({
     meta: [
-      { title: "Digital Connect | શ્રી જોટાણા કેળવણી મંડળ, જોટાણા" },
-      { name: "description", content: "જોટાણા અમૃત મહોત્સવ ૨૦૨૬ — નોંધણી, સમુદાય, સંપર્ક અને ૭૫મા વર્ષનો શૈક્ષણિક વારસો." },
-      { property: "og:title", content: "Digital Connect | શ્રી જોટાણા કેળવણી મંડળ" },
+      { title: "અમૃત મહોત્સવ 2026 | Digital Connect | શ્રી જોટાણા કેળવણી મંડળ, જોટાણા" },
+      { name: "description", content: "અમૃત મહોત્સવ ૨૦૨૬ — નોંધણી, સમુદાય, સંપર્ક અને ૭૫મા વર્ષનો શૈક્ષણિક વારસો." },
+      { property: "og:title", content: "અમૃત મહોત્સવ 2026 | Digital Connect | શ્રી જોટાણા કેળવણી મંડળ" },
       { property: "og:description", content: "૭૫મા વર્ષની શૈક્ષણિક સફર સાથે જોડાઓ — મહોત્સવની માહિતી, સંસ્થાઓ અને તમારી યાદો." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl },
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/connect")({
 function ConnectPage() {
   return (
     <main className="connect-hub mx-auto min-h-screen max-w-2xl border-x border-gold/25 bg-surface-warm font-gujarati text-foreground">
-      <h1 className="sr-only">{connectCard.campaign} — {connectCard.trust}</h1>
+      <header className="bg-maroon px-5 py-5 text-center"><p className="text-sm font-semibold text-gold">{event.organiser}</p><h1 className="mt-2 text-2xl font-bold leading-relaxed text-maroon-foreground">{connectCard.campaign}</h1></header>
       <div className="connect-poster relative" style={{ aspectRatio: "852 / 1028" }}>
         <img src={posterPart1.url} alt={`${connectCard.trust} — ${connectCard.journey} — ${connectCard.campaign}, ${connectCard.dates}. ${connectCard.values}.`} width={852} height={1028} fetchPriority="high" className="block h-auto w-full" />
         <nav aria-label="મહોત્સવની મુખ્ય લિંક્સ">
