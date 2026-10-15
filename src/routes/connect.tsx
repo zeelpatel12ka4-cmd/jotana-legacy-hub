@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, BookOpen, Sprout, Phone, MessageCircle, Facebook, Instagram, Youtube, Globe } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
-import { connectCard, connectPosterLayout } from "@/lib/event-content";
+import { connectCard, connectPosterLayout, event } from "@/lib/event-content";
 import posterPart1 from "@/assets/connect-poster-part-1.png.asset.json";
 import posterPart2 from "@/assets/connect-poster-part-2.jpg.asset.json";
 
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/connect")({
 function ConnectPage() {
   return (
     <main className="connect-hub mx-auto min-h-screen max-w-2xl border-x border-gold/25 bg-surface-warm font-gujarati text-foreground">
-      <header className="px-5 py-5 text-center"><p className="text-sm font-semibold text-maroon">{connectCard.trust}</p><h1 className="mt-2 text-2xl font-bold leading-relaxed text-maroon">{connectCard.campaign}</h1></header>
+      <header className="bg-maroon px-5 py-5 text-center"><p className="text-sm font-semibold text-gold">{event.organiser}</p><h1 className="mt-2 text-2xl font-bold leading-relaxed text-maroon-foreground">{connectCard.campaign}</h1></header>
       <div className="connect-poster relative" style={{ aspectRatio: "852 / 1028" }}>
         <img src={posterPart1.url} alt={`${connectCard.trust} — ${connectCard.journey} — ${connectCard.campaign}, ${connectCard.dates}. ${connectCard.values}.`} width={852} height={1028} fetchPriority="high" className="block h-auto w-full" />
         <nav aria-label="મહોત્સવની મુખ્ય લિંક્સ">
