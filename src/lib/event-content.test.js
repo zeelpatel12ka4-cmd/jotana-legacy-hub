@@ -16,6 +16,14 @@ describe("Final master approved facts", () => {
     ]);
     expect(new Set(institutionalPhotos.map(photo => photo.image)).size).toBe(6);
   });
+  test("memories gallery shows the four owner-uploaded memory photos with approved titles in order", () => {
+    expect(supportStoryMoments.map(moment => moment.title)).toEqual([
+      "પહેલો વર્ગખંડ", "પ્રેરણાદાયી શિક્ષકો", "પ્રિય શિક્ષકો", "મિત્રો — યાદો સદાય જીવંત",
+    ]);
+    expect(new Set(supportStoryMoments.map(moment => moment.image)).size).toBe(4);
+    expect(memoryGallery.heading).toBe("યાદોનો વારસો, શિક્ષણની સફર");
+    expect(memoryGallery.closingLine).toBe("અમારી યાદો • અમારો વારસો • આપણું જોટાણા");
+  });
   test("Connect keeps approved destinations and five original hotspot boxes", () => {
     expect(connectCard.links[1]?.href).toBe("https://tinyurl.com/Jotanaschool");
     expect(connectCard.links[3]?.href).toBe("https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p");
