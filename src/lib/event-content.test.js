@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { event, institutionalPhotos, connectCard, connectPosterLayout } from "./event-content";
+import { event, institutionalPhotos, connectCard, connectPosterLayout, supportStoryMoments, memoryGallery } from "./event-content";
 
 describe("Final master approved facts", () => {
   test("homepage redesign preserves the pending-confirmation anniversary range", () => {
