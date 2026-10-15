@@ -2,8 +2,17 @@ import { describe, expect, test } from "bun:test";
 import { event, institutionalPhotos, connectCard, connectPosterLayout, supportStoryMoments, memoryGallery } from "./event-content";
 
 describe("Final master approved facts", () => {
-  test("homepage redesign preserves the pending-confirmation anniversary range", () => {
-    expect(event.years).toBe("1952–2027");
+  test("trust-confirmed anniversary range is 1952–2026", () => {
+    expect(event.years).toBe("1952–2026");
+  });
+  test("general enquiries use 88830", () => {
+    expect(event.generalWhatsapp).toBe("919081388830");
+  });
+  test("dedicated support remains 88831", () => {
+    expect(event.primaryWhatsapp).toBe("919081388831");
+  });
+  test("memories remain 88832", () => {
+    expect(new URL(connectCard.memories.href).pathname).toBe("/919081388832");
   });
   test("event remains scheduled for 26–27 December 2026", () => {
     expect(event.dates).toBe("26 & 27 December 2026");

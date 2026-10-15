@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, BookOpen, Sprout } from "lucide-react";
+import { ArrowUpRight, BookOpen, Sprout, Phone, MessageCircle, Facebook, Instagram, Youtube, Globe } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { connectCard, connectPosterLayout } from "@/lib/event-content";
@@ -13,9 +13,9 @@ export const Route = createFileRoute("/connect")({
   head: () => ({
     meta: [
       { title: "Digital Connect | શ્રી જોટાણા કેળવણી મંડળ, જોટાણા" },
-      { name: "description", content: "જોટાણા અમૃત મહોત્સવ ૨૦૨૬ — નોંધણી, સમુદાય, સંપર્ક અને ૭૫ વર્ષનો શૈક્ષણિક વારસો." },
+      { name: "description", content: "જોટાણા અમૃત મહોત્સવ ૨૦૨૬ — નોંધણી, સમુદાય, સંપર્ક અને ૭૫મા વર્ષનો શૈક્ષણિક વારસો." },
       { property: "og:title", content: "Digital Connect | શ્રી જોટાણા કેળવણી મંડળ" },
-      { property: "og:description", content: "૭૫ વર્ષની શૈક્ષણિક સફર સાથે જોડાઓ — મહોત્સવની માહિતી, સંસ્થાઓ અને તમારી યાદો." },
+      { property: "og:description", content: "૭૫મા વર્ષની શૈક્ષણિક સફર સાથે જોડાઓ — મહોત્સવની માહિતી, સંસ્થાઓ અને તમારી યાદો." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalUrl },
       { name: "twitter:card", content: "summary_large_image" },
@@ -63,6 +63,17 @@ function ConnectPage() {
         <PosterHotspot href={connectCard.website} label={connectCard.institutionLink} box={connectPosterLayout.institutionWebsite} />
       </div>
       <div className="mx-auto max-w-xl px-5 sm:px-8">
+        <section className="border-t border-gold/35 py-8" aria-label="સંપર્ક અને સામાજિક માધ્યમો">
+          <div className="space-y-5">{connectCard.contacts.map(contact => <div key={contact.number}>
+            <p className="text-sm font-bold leading-7 text-maroon">{contact.title}</p>
+            <p className="font-sans text-sm">{contact.number}</p>
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              <Button asChild className="min-h-12"><a href={`tel:+${contact.international}`} aria-label={`${contact.title}: ${contact.number} — Call`}><Phone />Call</a></Button>
+              <Button asChild variant="outline" className="min-h-12"><a href={`https://wa.me/${contact.international}`} {...external} aria-label={`${contact.title}: ${contact.number} — WhatsApp`}><MessageCircle />WhatsApp</a></Button>
+            </div>
+          </div>)}</div>
+          <div className="mt-6 flex flex-wrap gap-3">{connectCard.socials.map((social, index) => { const Icon = [Facebook, Instagram, Youtube][index] ?? Globe; return <Button key={social.title} asChild variant="outline" size="icon" className="h-12 w-12"><a href={social.href} {...external} aria-label={social.title} title={social.title}><Icon /></a></Button>; })}<Button asChild variant="outline" size="icon" className="h-12 w-12"><a href={connectCard.website} {...external} aria-label={connectCard.websiteLabel} title={connectCard.websiteLabel}><Globe /></a></Button></div>
+        </section>
         <section id="about" className="scroll-mt-5 border-t border-gold/35 py-8" aria-labelledby="about-title">
           <p className="text-sm font-semibold text-gold-dark">{connectCard.journey}</p>
           <h2 id="about-title" className="mt-2 text-2xl font-bold leading-relaxed text-maroon">{connectCard.aboutHeading}</h2>

@@ -111,7 +111,7 @@ function Header() {
 function QuickActions() {
   const items = [
     { label: "Home", icon: Home, href: "#top" },
-    { label: "75 Years", icon: Sparkles, href: "#legacy" },
+    { label: "75th Year", icon: Sparkles, href: "#legacy" },
     { label: "Reunion", icon: UsersRound, href: "#alumni" },
     { label: "Future", icon: Sprout, href: "#future" },
     { label: "Connect", icon: HeartHandshake, href: "/connect" },
@@ -153,7 +153,7 @@ function Hero() {
             <span className="flex items-center gap-2"><MapPin className="h-6 w-6 shrink-0 text-gold" />{homeContent.heroLocation}</span>
           </div>
           <Button asChild size="lg" className="home-about mt-7 min-h-12 bg-gold px-7 text-gold-foreground hover:bg-gold-light"><a href="#programme">{homeContent.heroCta}<ArrowRight /></a></Button>
-          <p className="mt-4 text-xs text-navy-muted">{event.years}</p>
+          <p className="mt-4 text-xs text-navy-muted">{event.anniversaryEnglish}</p>
         </div>
       </div>
     </section>
@@ -161,7 +161,7 @@ function Hero() {
 }
 
 function Legacy() {
-  return <section id="legacy" className="bg-surface-warm py-12 font-gujarati md:py-16"><div id="story" className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="OUR LEGACY" title="75 વર્ષોની શૈક્ષણિક સફર" intro={legacyIntro[0] ?? ""} /><div className="mt-4 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground">{legacyIntro.slice(1).map(line => <p key={line}>{line}</p>)}</div></Reveal></div></section>;
+  return <section id="legacy" className="bg-surface-warm py-12 font-gujarati md:py-16"><div id="story" className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="OUR LEGACY" title={event.anniversaryGujarati} intro={legacyIntro[0] ?? ""} /><div className="mt-4 max-w-3xl space-y-2 text-base leading-7 text-muted-foreground">{legacyIntro.slice(1).map(line => <p key={line}>{line}</p>)}</div></Reveal></div></section>;
 }
 
 function SjkmStory() {
@@ -209,7 +209,7 @@ function FutureVision() {
 
 function Impact() {
   return (
-    <section id="support" className="impact-pattern overflow-hidden bg-maroon py-16 font-gujarati text-maroon-foreground md:py-24"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><div className="text-center"><p className="section-kicker text-gold">OUR COMMUNITY • OUR FUTURE</p><h2 className="text-3xl font-bold md:text-5xl">75 વર્ષના શૈક્ષણિક વારસામાં તમારો સહયોગ</h2></div><div className="mt-12 grid gap-3 md:grid-cols-5">{impactJourney.map(({ icon: Icon, label }, index) => <div key={label} className="relative grid min-h-32 place-items-center border border-maroon-foreground/15 bg-maroon-foreground/5 p-4 text-center"><Icon className="mb-3 h-7 w-7 text-gold" /><strong className="text-sm leading-6">{label}</strong>{index < impactJourney.length - 1 ? <ArrowRight className="absolute -right-5 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 text-gold md:block" /> : null}{index < impactJourney.length - 1 ? <ArrowDown className="absolute -bottom-5 left-1/2 z-10 h-6 w-6 -translate-x-1/2 text-gold md:hidden" /> : null}</div>)}</div><div className="mt-12 text-center"><p className="text-xl font-bold md:text-2xl">75 વર્ષની સફરનો ભાગ બનો.</p><Button asChild size="lg" className="mt-6 bg-gold text-gold-foreground hover:bg-gold/90"><Link to="/connect">જોટાણા સાથે જોડાઓ <UsersRound /></Link></Button></div></Reveal></div></section>
+    <section id="support" className="impact-pattern overflow-hidden bg-maroon py-16 font-gujarati text-maroon-foreground md:py-24"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><div className="text-center"><p className="section-kicker text-gold">OUR COMMUNITY • OUR FUTURE</p><h2 className="text-3xl font-bold md:text-5xl">૭૫મા વર્ષના શૈક્ષણિક વારસામાં તમારો સહયોગ</h2></div><div className="mt-12 grid gap-3 md:grid-cols-5">{impactJourney.map(({ icon: Icon, label }, index) => <div key={label} className="relative grid min-h-32 place-items-center border border-maroon-foreground/15 bg-maroon-foreground/5 p-4 text-center"><Icon className="mb-3 h-7 w-7 text-gold" /><strong className="text-sm leading-6">{label}</strong>{index < impactJourney.length - 1 ? <ArrowRight className="absolute -right-5 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 text-gold md:block" /> : null}{index < impactJourney.length - 1 ? <ArrowDown className="absolute -bottom-5 left-1/2 z-10 h-6 w-6 -translate-x-1/2 text-gold md:hidden" /> : null}</div>)}</div><div className="mt-12 text-center"><p className="text-xl font-bold md:text-2xl">૭૫મા વર્ષની સફરનો ભાગ બનો.</p><Button asChild size="lg" className="mt-6 bg-gold text-gold-foreground hover:bg-gold/90"><Link to="/connect">જોટાણા સાથે જોડાઓ <UsersRound /></Link></Button></div></Reveal></div></section>
   );
 }
 
@@ -222,7 +222,7 @@ function SocialAndContact() {
   const socials: Array<{ icon: ElementType; label: string; detail: string; href: string }> = [
     { icon: Instagram, label: "Instagram", detail: "@amrutparv26", href: event.instagram },
     { icon: Facebook, label: "Facebook", detail: "Official Page", href: event.facebook },
-    { icon: MessageCircle, label: "WhatsApp", detail: "90813 88831", href: `https://wa.me/${event.primaryWhatsapp}?text=${whatsappMessage}` },
+    { icon: MessageCircle, label: "WhatsApp", detail: "90813 88830", href: `https://wa.me/${event.generalWhatsapp}?text=${whatsappMessage}` },
     { icon: Youtube, label: "YouTube", detail: "Official Channel", href: connectYoutube.href },
     { icon: BookOpen, label: "SJKM", detail: "sjkm.org", href: connectCard.website },
     { icon: Mail, label: "Email", detail: event.email, href: `mailto:${event.email}` },
