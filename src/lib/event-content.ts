@@ -281,7 +281,7 @@ export const supportStoryMoments = [
   { title: "પહેલો વર્ગખંડ", copy: "જ્યાંથી સફરની શરૂઆત થઈ…", image: memoryClassroomPhoto.url },
   { title: "પ્રેરણાદાયી શિક્ષકો", copy: "જેમણે માત્ર ભણાવ્યું નહીં, ઘડ્યા…", image: memoryTeachersInspiringPhoto.url },
   { title: "પ્રિય શિક્ષકો", copy: "જેમની યાદો દિલમાં સદા જીવંત છે…", image: memoryTeachersGroupPhoto.url },
-  { title: "મિત્રો — યાદો સદાય જીવંત", copy: "જેમની સાથે જીવનની યાદો બની…", image: memoryStudentsPhoto.url },
+  { title: "મિત્રો — યાદો સદાય જીવંત", copy: "જેમની સાથે જીવનની યાદો બની…", image: memoryStudentsPhoto.url, position: "center 30%" },
 ];
 
 export const supportProjects = [
