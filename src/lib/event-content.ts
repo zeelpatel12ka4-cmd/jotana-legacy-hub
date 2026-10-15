@@ -28,6 +28,10 @@ import ramBusPhoto from "@/assets/shree-ram-sarva-vidyalaya_Bus_Requirement.webp
 import proposedAiLabPhoto from "@/assets/Praposed_AI_LABS.webp.asset.json";
 import sanskarCentrePhoto from "@/assets/Sanskar-kendra-Jotana.webp.asset.json";
 import scholarshipPhoto from "@/assets/Schollership_and_Devlopment_work.webp.asset.json";
+import memoryClassroomPhoto from "@/assets/memory-classroom.webp.asset.json";
+import memoryTeachersInspiringPhoto from "@/assets/memory-teachers-inspiring.webp.asset.json";
+import memoryTeachersGroupPhoto from "@/assets/memory-teachers-group.webp.asset.json";
+import memoryStudentsPhoto from "@/assets/memory-students-memories.webp.asset.json";
 
 const heroImage = ramPhoto.url;
 const boysHostelImage = mahavirPhoto.url;
@@ -265,11 +269,19 @@ export const impactJourney = [
   { icon: GraduationCap, label: "વિદ્યાર્થીનું ઉજ્જવળ ભવિષ્ય" },
 ];
 
+export const memoryGallery = {
+  eyebrow: "શ્રી જોટાણા કેળવણી મંડળ • અમૃત મહોત્સવ ૨૦૨૬",
+  heading: "યાદોનો વારસો, શિક્ષણની સફર",
+  subheading: "૭૫ વર્ષનો ગૌરવશાળી શૈક્ષણિક પરિવાર",
+  description: "વર્ષો બદલાયાં, પેઢીઓ બદલાઈ, પરંતુ જોટાણાની શિક્ષણયાત્રા સાથે જોડાયેલી યાદો, સંસ્કાર અને સંબંધો આજે પણ એટલાં જ જીવંત છે. આવો, આપણા વર્ગખંડો, પ્રિય શિક્ષકો અને મિત્રોની અમૂલ્ય યાદોને ફરી જીવંત કરીએ.",
+  closingLine: "અમારી યાદો • અમારો વારસો • આપણું જોટાણા",
+};
+
 export const supportStoryMoments = [
-  { title: "પહેલો વર્ગખંડ", copy: "જ્યાંથી સફરની શરૂઆત થઈ…", image: campusImage },
-  { title: "પ્રિય શિક્ષક", copy: "જેમણે માત્ર ભણાવ્યું નહીં, ઘડ્યા…", image: reunionImage },
-  { title: "મિત્રો", copy: "જેમની સાથે જીવનની યાદો બની…", image: heroImage },
-  { title: "પહેલી તક", copy: "જેણે આગળ વધવાનો રસ્તો બતાવ્યો…", image: aiLabImage },
+  { title: "પહેલો વર્ગખંડ", copy: "જ્યાંથી સફરની શરૂઆત થઈ…", image: memoryClassroomPhoto.url },
+  { title: "પ્રેરણાદાયી શિક્ષકો", copy: "જેમણે માત્ર ભણાવ્યું નહીં, ઘડ્યા…", image: memoryTeachersInspiringPhoto.url },
+  { title: "પ્રિય શિક્ષકો", copy: "જેમની યાદો દિલમાં સદા જીવંત છે…", image: memoryTeachersGroupPhoto.url },
+  { title: "મિત્રો — યાદો સદાય જીવંત", copy: "જેમની સાથે જીવનની યાદો બની…", image: memoryStudentsPhoto.url },
 ];
 
 export const supportProjects = [
