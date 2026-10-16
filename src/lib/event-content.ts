@@ -320,6 +320,7 @@ type SupportProject = {
 
 export const supportProjects: SupportProject[] = [
   {
+    image: proposedHostelPhoto.url,
     institution: "શ્રી જોટાણા કેળવણી મંડળ",
     title: "વિદ્યાર્થીઓ માટે નવી આધુનિક હોસ્ટેલ",
     amount: 20000000,
@@ -338,7 +339,7 @@ export const supportProjects: SupportProject[] = [
     ],
   },
   {
-    image: mahavirPhoto.url,
+    image: mahavirRenovationPhoto.url,
     institution: "મહાવીર છાત્રાલય",
     title: "મહાવીર છાત્રાલયનું રિનોવેશન અને આધુનિકીકરણ",
     amount: 10000000,
@@ -353,7 +354,7 @@ export const supportProjects: SupportProject[] = [
     ],
   },
   {
-    image: ramPhoto.url,
+    image: ramBusPhoto.url,
     institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "શ્રી રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ",
     amount: 3500000,
@@ -363,7 +364,7 @@ export const supportProjects: SupportProject[] = [
     description: "વિદ્યાર્થીઓ માટે સુરક્ષિત અને સુવિધાજનક પરિવહન સુવિધા ઉપલબ્ધ કરાવવાનો સંકલ્પ.",
   },
   {
-    image: jankiPhoto.url,
+    image: jankiBusPhoto.url,
     institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
     title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
     amount: 3500000,
@@ -373,7 +374,7 @@ export const supportProjects: SupportProject[] = [
     description: "વિદ્યાર્થીઓ માટે વધુ સરળ, સુવિધાજનક અને સુરક્ષિત મુસાફરીની સુવિધા ઊભી કરવાનો સંકલ્પ.",
   },
   {
-    image: polytechnicPhoto.url,
+    image: proposedAiLabPhoto.url,
     institution: "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક",
     title: "AI & Emerging Technology Lab",
     amount: 3500000,
@@ -383,6 +384,7 @@ export const supportProjects: SupportProject[] = [
     description: "Artificial Intelligence અને નવી ટેકનોલોજીના પ્રાયોગિક શિક્ષણ માટે આધુનિક લેબોરેટરી વિકસાવવાનો સંકલ્પ.",
   },
   {
+    image: sanskarCentrePhoto.url,
     institution: "શ્રી જોટાણા કેળવણી મંડળ",
     title: "સંસ્કાર કેન્દ્ર — ગામની બહેનો માટે પ્રવૃત્તિ કેન્દ્ર",
     amount: 2500000,
@@ -392,6 +394,7 @@ export const supportProjects: SupportProject[] = [
     description: "જોટાણા ગામમાં સંસ્કાર, સંસ્કૃતિ, જ્ઞાન, મહિલા વિકાસ અને સામાજિક જોડાણ માટે વિવિધ પ્રવૃત્તિઓનું કેન્દ્ર વિકસાવવાનો સંકલ્પ.",
   },
   {
+    image: scholarshipPhoto.url,
     institution: "શ્રી જોટાણા કેળવણી મંડળની તમામ સંસ્થાઓ",
     title: "જરૂરિયાતમંદ વિદ્યાર્થીઓને શૈક્ષણિક સહાય અને તમામ સંસ્થાઓનો વિકાસ",
     amount: 2500000,
