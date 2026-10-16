@@ -289,60 +289,113 @@ export const supportStoryMoments = [
   { title: "મિત્રો — યાદો સદાય જીવંત", copy: "જેમની સાથે જીવનની યાદો બની…", image: memoryStudentsPhoto.url, width: 1600, height: 1380 },
 ];
 
-export const supportProjects = [
+export const supportContent = {
+  pendingLabel: "પ્રસ્તાવિત — પુષ્ટિ બાકી",
+  photoNotice: "વર્તમાન સંસ્થાનો ફોટોગ્રાફ — પ્રસ્તાવિત સુવિધાનું દૃશ્ય નથી",
+  donorHeading: "પ્રસ્તાવિત દાતા / સહયોગ શ્રેણીઓ",
+  donorNotice: "તમામ રકમો અને વિગતો ટ્રસ્ટની પુષ્ટિને આધીન છે; નામકરણ અંગે કોઈ અધિકારનું વચન આપવામાં આવતું નથી.",
+  projectCta: "સહયોગ આપો",
+  projectsCta: "મોટા પ્રોજેક્ટ સાથે જોડાઓ",
+  generalCategory: "સામાન્ય શૈક્ષણિક સહયોગ",
+  amountLabel: "સહયોગ રકમ (પૂર્ણ રૂપિયા)",
+  categoryLabel: "સહયોગ શ્રેણી",
+  amountError: "કૃપા કરીને શૂન્યથી મોટી, સુરક્ષિત મર્યાદામાં પૂર્ણ રૂપિયાની માન્ય રકમ દાખલ કરો. દશાંશ માન્ય નથી.",
+  categoryError: "કૃપા કરીને માન્ય સહયોગ શ્રેણી પસંદ કરો.",
+  submitCta: "WhatsApp પર આગળ વધો",
+  enquiryNotice: "આ માત્ર સહયોગ અંગે પૂછપરછ છે, ચુકવણી નથી. WhatsApp સંદેશ આપમેળે મોકલાતો નથી. અધિકૃત સહયોગ વિગતો સત્તાવાર જાહેરાત પછી ઉપલબ્ધ થશે.",
+};
+
+type SupportProject = {
+  image?: string;
+  institution: string;
+  title: string;
+  amount: number;
+  amountLabel: string;
+  subtitle: string;
+  humanLine: string;
+  description: string;
+  highlight?: string;
+  donors?: { label: string; amount: number; amountLabel: string }[];
+};
+
+export const supportProjects: SupportProject[] = [
   {
-    image: proposedHostelPhoto.url,
-    institution: "શ્રી રામ સર્વ વિદ્યાલય",
-    title: "વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ",
+    institution: "શ્રી જોટાણા કેળવણી મંડળ",
+    title: "વિદ્યાર્થીઓ માટે નવી આધુનિક હોસ્ટેલ",
+    amount: 20000000,
+    amountLabel: "₹2 કરોડ",
     subtitle: "સુરક્ષિત નિવાસ • સગવડભર્યું વાતાવરણ • સફળ ભવિષ્ય",
     humanLine: "જ્યારે કોઈ વિદ્યાર્થી પોતાના ગામથી જોટાણા આવે, ત્યારે શિક્ષણની સાથે તેને એક સુરક્ષિત ઘર પણ જોઈએ.",
     description: "ડિપ્લોમા, ITI અને Vocational Trainingના વિદ્યાર્થીઓ માટે આધુનિક અને સુરક્ષિત હોસ્ટેલ વિકસાવવાનો સંકલ્પ.",
     highlight: "પ્રોજેક્ટનો વ્યાપ ટ્રસ્ટની પુષ્ટિને આધીન",
+    donors: [
+      { label: "હોસ્ટેલ નામકરણ", amount: 20000000, amountLabel: "₹2 કરોડ" },
+      { label: "ભોજનાલય", amount: 2500000, amountLabel: "₹25 લાખ" },
+      { label: "રસોડું", amount: 1100000, amountLabel: "₹11 લાખ" },
+      { label: "ગેમ્સ રૂમ", amount: 1100000, amountLabel: "₹11 લાખ" },
+      { label: "લાઇબ્રેરી", amount: 1100000, amountLabel: "₹11 લાખ" },
+      { label: "વ્યક્તિગત રૂમ દાતા", amount: 200000, amountLabel: "₹2 લાખ પ્રતિ રૂમ" },
+    ],
   },
   {
-    image: mahavirRenovationPhoto.url,
-    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
-    title: "કન્યા શિક્ષણ માટે સુરક્ષિત આવાસ",
+    image: mahavirPhoto.url,
+    institution: "મહાવીર છાત્રાલય",
+    title: "મહાવીર છાત્રાલયનું રિનોવેશન અને આધુનિકીકરણ",
+    amount: 10000000,
+    amountLabel: "₹1 કરોડ",
     subtitle: "સુરક્ષિત નિવાસ • આત્મવિશ્વાસ • શિક્ષણ",
     humanLine: "સુરક્ષિત આવાસ માત્ર છત નથી — તે આત્મવિશ્વાસ સાથે આગળ વધવાની જગ્યા છે.",
-    description: "દીકરીઓને સુરક્ષિત અને સુવિધાયુક્ત નિવાસની સાથે શિક્ષણ આગળ વધારવા માટે વધુ સારો આધાર ઊભો કરવાનો સંકલ્પ.",
+    description: "મહાવીર છાત્રાલયનું રિનોવેશન અને આધુનિકીકરણ કરવાનો સંકલ્પ; અંતિમ વ્યાપ અને વિગતો ટ્રસ્ટની પુષ્ટિને આધીન છે.",
+    donors: [
+      { label: "રિનોવેશન અને આધુનિકીકરણ", amount: 10000000, amountLabel: "₹1 કરોડ" },
+      { label: "વ્યક્તિગત રૂમ દાતા", amount: 200000, amountLabel: "₹2 લાખ પ્રતિ રૂમ" },
+      { label: "રિનોવેશન સહયોગ", amount: 1100000, amountLabel: "₹11 લાખ" },
+    ],
   },
   {
-    image: jankiBusPhoto.url,
-    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
-    title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
-    subtitle: "સુરક્ષિત મુસાફરીથી શિક્ષણ સુધી",
-    humanLine: "એક બસ… અને કદાચ કોઈ દીકરી માટે શિક્ષણ સુધી પહોંચવાનો નવો રસ્તો.",
-    description: "વિદ્યાર્થીઓ માટે વધુ સરળ, સુવિધાજનક અને સુરક્ષિત મુસાફરીની સુવિધા ઊભી કરવાનો સંકલ્પ.",
-  },
-  {
-    image: ramBusPhoto.url,
+    image: ramPhoto.url,
     institution: "શ્રી રામ સર્વ વિદ્યાલય",
     title: "શ્રી રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ",
+    amount: 3500000,
+    amountLabel: "₹35 લાખ",
     subtitle: "શિક્ષણ સુધી પહોંચનો વધુ સરળ માર્ગ",
     humanLine: "શિક્ષણ સુધીનો રસ્તો સરળ બને, તો શીખવાની તક વધુ નજીક આવે.",
     description: "વિદ્યાર્થીઓ માટે સુરક્ષિત અને સુવિધાજનક પરિવહન સુવિધા ઉપલબ્ધ કરાવવાનો સંકલ્પ.",
   },
   {
-    image: proposedAiLabPhoto.url,
-    institution: "શ્રી રામ સર્વ વિદ્યાલય",
+    image: jankiPhoto.url,
+    institution: "શ્રી જાનકી કન્યા વિદ્યાલય",
+    title: "શ્રી જાનકી કન્યા વિદ્યાલય માટે નવી સ્કૂલ બસ",
+    amount: 3500000,
+    amountLabel: "₹35 લાખ",
+    subtitle: "સુરક્ષિત મુસાફરીથી શિક્ષણ સુધી",
+    humanLine: "એક બસ… અને કદાચ કોઈ દીકરી માટે શિક્ષણ સુધી પહોંચવાનો નવો રસ્તો.",
+    description: "વિદ્યાર્થીઓ માટે વધુ સરળ, સુવિધાજનક અને સુરક્ષિત મુસાફરીની સુવિધા ઊભી કરવાનો સંકલ્પ.",
+  },
+  {
+    image: polytechnicPhoto.url,
+    institution: "ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક",
     title: "AI & Emerging Technology Lab",
+    amount: 3500000,
+    amountLabel: "₹35 લાખ",
     subtitle: "ભવિષ્યની ટેકનોલોજી — આજના વિદ્યાર્થીઓ માટે",
     humanLine: "આજના વિદ્યાર્થીઓને આવતીકાલની ટેકનોલોજી સાથે પરિચિત કરવાની એક શરૂઆત.",
     description: "Artificial Intelligence અને નવી ટેકનોલોજીના પ્રાયોગિક શિક્ષણ માટે આધુનિક લેબોરેટરી વિકસાવવાનો સંકલ્પ.",
   },
   {
-    image: sanskarCentrePhoto.url,
     institution: "શ્રી જોટાણા કેળવણી મંડળ",
-    title: "સંસ્કાર કેન્દ્ર",
+    title: "સંસ્કાર કેન્દ્ર — ગામની બહેનો માટે પ્રવૃત્તિ કેન્દ્ર",
+    amount: 2500000,
+    amountLabel: "₹25 લાખ",
     subtitle: "સંસ્કાર • સંસ્કૃતિ • મહિલા વિકાસ • સમુદાય",
     humanLine: "જ્યાં સંસ્કાર, સંસ્કૃતિ અને સમુદાય સાથે મળીને નવી પેઢીને ઘડે.",
     description: "જોટાણા ગામમાં સંસ્કાર, સંસ્કૃતિ, જ્ઞાન, મહિલા વિકાસ અને સામાજિક જોડાણ માટે વિવિધ પ્રવૃત્તિઓનું કેન્દ્ર વિકસાવવાનો સંકલ્પ.",
   },
   {
-    image: scholarshipPhoto.url,
-    institution: "શ્રી રામ સર્વ વિદ્યાલય",
-    title: "Student Scholarship Fund",
+    institution: "શ્રી જોટાણા કેળવણી મંડળની તમામ સંસ્થાઓ",
+    title: "જરૂરિયાતમંદ વિદ્યાર્થીઓને શૈક્ષણિક સહાય અને તમામ સંસ્થાઓનો વિકાસ",
+    amount: 2500000,
+    amountLabel: "₹25 લાખ",
     subtitle: "શિક્ષણ માટે તક — ક્ષમતા માટે પ્રોત્સાહન",
     humanLine: "ક્ષમતા હોય ત્યારે માત્ર આર્થિક કારણો શિક્ષણના માર્ગમાં અવરોધ ન બને.",
     description: "આર્થિક પરિસ્થિતિને કારણે શિક્ષણમાં અવરોધ ન આવે તે માટે જરૂરિયાતમંદ અને યોગ્ય વિદ્યાર્થીઓને શૈક્ષણિક સહાય માટેનો સંકલ્પ.",
