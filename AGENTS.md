@@ -11,6 +11,7 @@
 
 - Keep all event copy and repeatable section data in `src/lib/event-content.ts` so trustee-approved updates remain centralized.
 - Keep this demo frontend-only; unfinished destinations use clearly identified placeholders rather than invented URLs or data.
+- Keep Support enquiry validation and WhatsApp URL construction in a browser-safe helper; validate before opening WhatsApp and never process payments.
 - Keep the future-support payment destination in one frontend configuration value so an approved provider link can replace the demo placeholder safely.
 - Model institutional content with SJKM as the parent trust and its named institutions as one educational family, because “Jotana” is the place and campaign identity rather than the institution.
 
