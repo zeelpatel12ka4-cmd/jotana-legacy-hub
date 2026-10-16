@@ -374,7 +374,7 @@ export const connectCard = {
     { title: "SJKM વિકાસ સંકલ્પો", detail: "શૈક્ષણિક વિકાસ અને ભવિષ્યની પહેલ", href: "https://jotana-amrut-mahotsav-2026.lovable.app/support" },
     { title: "અમારી સાથે જોડાઓ", detail: "અમૃત મહોત્સવ WhatsApp Community", href: "https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p" },
     { title: "સ્થળ અને લોકેશન", detail: "Google Maps પર સ્થળ જુઓ", href: "https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A" },
-  ],
+  ] as const,
   contacts: [
     { title: "મહોત્સવની માહિતી અને સામાન્ય સંપર્ક", number: "9081388830", international: "919081388830" },
     { title: "વિકાસ સંકલ્પો અને સહયોગ અંગે પૂછપરછ", number: "9081388831", international: "919081388831" },
@@ -409,26 +409,37 @@ export const connectCard = {
 };
 
 
-// Percentage coordinates measured against the original, uncropped posters.
+// Final approved poster reading order; legacy information links remain unchanged.
+export const connectPosterNavigation = [
+  { title: connectCard.links[0].title, href: "/" },
+  { title: connectCard.links[1].title, href: connectCard.links[1].href },
+  { title: "શ્રી જોટાણા કેળવણી મંડળના વિકાસ સંકલ્પો", href: "/support" },
+  { title: "તમારી જૂની યાદો શેર કરો", href: connectCard.memories.href },
+  { title: connectCard.links[4].title, href: connectCard.links[4].href },
+  { title: connectCard.links[3].title, href: connectCard.links[3].href },
+] as const;
+
+// Percentage coordinates measured against the final uncropped 1024×1536 posters.
 export const connectPosterLayout = {
   main: [
-    { left: 4.4, top: 63.1, width: 91.2, height: 6.7 },
-    { left: 4.4, top: 70.5, width: 91.2, height: 6.7 },
-    { left: 4.4, top: 78, width: 91.2, height: 6.7 },
-    { left: 4.4, top: 85.2, width: 91.2, height: 6.7 },
-    { left: 4.4, top: 92.9, width: 91.2, height: 6.7 },
+    { left: 4.3, top: 52.5, width: 91.4, height: 5.5 },
+    { left: 4.3, top: 58.6, width: 91.4, height: 5.5 },
+    { left: 4.3, top: 64.7, width: 91.4, height: 5.8 },
+    { left: 4.3, top: 71, width: 91.4, height: 5.6 },
+    { left: 4.3, top: 77.2, width: 91.4, height: 5.8 },
+    { left: 4.3, top: 83.6, width: 91.4, height: 6.1 },
   ],
   contacts: [
-    { call: { left: 5, top: 16.7, width: 13.3, height: 5.3 }, whatsapp: { left: 19.1, top: 16.7, width: 13.2, height: 5.3 } },
-    { call: { left: 35.9, top: 16.7, width: 13.3, height: 5.3 }, whatsapp: { left: 50.6, top: 16.7, width: 13.2, height: 5.3 } },
-    { call: { left: 66.6, top: 16.7, width: 13.3, height: 5.3 }, whatsapp: { left: 81.1, top: 16.7, width: 13.3, height: 5.3 } },
+    { phone: { left: 10, top: 20.8, width: 21, height: 2.6 }, call: { left: 3.5, top: 23.8, width: 14.2, height: 3.3 }, whatsapp: { left: 18.3, top: 23.8, width: 14.7, height: 3.3 } },
+    { phone: { left: 42.1, top: 20.8, width: 21, height: 2.6 }, call: { left: 35.6, top: 23.8, width: 14.2, height: 3.3 }, whatsapp: { left: 50.4, top: 23.8, width: 14.7, height: 3.3 } },
+    { phone: { left: 74.2, top: 20.8, width: 21, height: 2.6 }, call: { left: 67.7, top: 23.8, width: 14.2, height: 3.3 }, whatsapp: { left: 82.5, top: 23.8, width: 14.4, height: 3.3 } },
   ],
   socials: [
-    { left: 24.7, top: 27.4, width: 10, height: 9.2 },
-    { left: 38.6, top: 27.4, width: 10, height: 9.2 },
-    { left: 52.3, top: 27.4, width: 10, height: 9.2 },
+    { left: 42, top: 6.4, width: 18.1, height: 5 },
+    { left: 23, top: 6.4, width: 18.1, height: 5 },
+    { left: 60.9, top: 6.4, width: 16.7, height: 5 },
   ],
-  website: { left: 65.5, top: 27.4, width: 14.5, height: 10.2 },
-  memory: { left: 73.3, top: 46.4, width: 23, height: 9.2 },
-  institutionWebsite: { left: 21.5, top: 79.4, width: 57, height: 4.8 },
+  community: { left: 2.6, top: 6.4, width: 19.4, height: 5 },
+  website: { left: 78.3, top: 6.4, width: 19.3, height: 5 },
+  development: { left: 51, top: 83.6, width: 46.5, height: 5.5 },
 };

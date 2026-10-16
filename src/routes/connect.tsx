@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, BookOpen, Sprout, Phone, MessageCircle, Facebook, Instagram, Youtube, Globe } from "lucide-react";
+import { ArrowUpRight, BookOpen, Sprout, Phone, MessageCircle, Facebook, Instagram, Youtube, Globe, Maximize2 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
-import { connectCard, connectPosterLayout, event } from "@/lib/event-content";
-import posterPart1 from "@/assets/connect-poster-part-1.png.asset.json";
-import posterPart2 from "@/assets/connect-poster-part-2.jpg.asset.json";
+import { connectCard, connectPosterLayout, connectPosterNavigation } from "@/lib/event-content";
+import posterPart1 from "@/assets/connect-final-part-1.png.asset.json";
+import posterPart2 from "@/assets/connect-final-part-2.png.asset.json";
 
 const canonicalUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
 const external = { target: "_blank", rel: "noopener noreferrer" };
@@ -28,25 +28,25 @@ export const Route = createFileRoute("/connect")({
 function ConnectPage() {
   return (
     <main className="connect-hub mx-auto min-h-screen max-w-2xl border-x border-gold/25 bg-surface-warm font-gujarati text-foreground">
-      <header className="bg-maroon px-5 py-5 text-center"><p className="text-sm font-semibold text-gold">{event.organiser}</p><h1 className="mt-2 text-2xl font-bold leading-relaxed text-maroon-foreground">{connectCard.campaign}</h1></header>
-      <div className="connect-poster relative" style={{ aspectRatio: "852 / 1028" }}>
-        <img src={posterPart1.url} alt={`${connectCard.trust} — ${connectCard.journey} — ${connectCard.campaign}, ${connectCard.dates}. ${connectCard.values}.`} width={852} height={1028} fetchPriority="high" className="block h-auto w-full" />
+      <h1 className="sr-only">{connectCard.campaign} — {connectCard.trust}</h1>
+      <div className="connect-poster relative" style={{ aspectRatio: "2 / 3" }}>
+        <img src={posterPart1.url} alt={`${connectCard.trust} — ${connectCard.journey} — ${connectCard.campaign}, ${connectCard.dates}. ${connectCard.values}.`} width={1024} height={1536} fetchPriority="high" className="block h-auto w-full" />
         <nav aria-label="મહોત્સવની મુખ્ય લિંક્સ">
-          {connectCard.links.map((link, index) => {
+          {connectPosterNavigation.map((link, index) => {
             const box = connectPosterLayout.main[index];
             if (!box) return null;
-            const href = index === 0 ? "https://jotana-amrut-mahotsav-2026.lovable.app/" : index === 2 ? "https://jotana-amrut-mahotsav-2026.lovable.app/support" : link.href;
-            return <PosterHotspot key={link.title} href={href} label={`${link.title} — ${connectCard.actionDetails[index]}`} box={box} />;
+            return <PosterHotspot key={link.title} href={link.href} label={link.title} box={box} />;
           })}
         </nav>
       </div>
-      <div className="connect-poster relative" style={{ aspectRatio: "1080 / 1042" }}>
-        <img src={posterPart2.url} alt={`${connectCard.memories.heading}. ${connectCard.institutionHeading}. ${connectCard.footer}.`} width={1080} height={1042} className="block h-auto w-full" />
+      <div className="connect-poster relative" style={{ aspectRatio: "2 / 3" }}>
+        <img src={posterPart2.url} alt={`${connectCard.institutionHeading}. ${connectCard.developmentHeading}. ${connectCard.footer}.`} width={1024} height={1536} loading="lazy" className="block h-auto w-full" />
         <div id="contact-title" className="sr-only">સંપર્ક</div>
         {connectCard.contacts.map((contact, index) => {
           const boxes = connectPosterLayout.contacts[index];
           if (!boxes) return null;
           return <div key={contact.number}>
+            <PosterHotspot href={`tel:+${contact.international}`} label={`${contact.title}: ${contact.number}`} box={boxes.phone} />
             <PosterHotspot href={`tel:+${contact.international}`} label={`${contact.title}: ${contact.number} — Call`} box={boxes.call} />
             <PosterHotspot href={`https://wa.me/${contact.international}`} label={`${contact.title}: ${contact.number} — WhatsApp`} box={boxes.whatsapp} />
           </div>;
@@ -55,14 +55,16 @@ function ConnectPage() {
           const box = connectPosterLayout.socials[index];
           return box ? <PosterHotspot key={social.title} href={social.href} label={social.title} box={box} /> : null;
         })}</div>
+        <PosterHotspot href={connectCard.links[3].href} label="WhatsApp Community" box={connectPosterLayout.community} />
         <PosterHotspot href={connectCard.website} label={connectCard.websiteLabel} box={connectPosterLayout.website} />
-        <div id="memory-title" className="sr-only">{connectCard.memories.heading}</div>
-        <PosterHotspot href={connectCard.memories.href} label={connectCard.memories.cta} box={connectPosterLayout.memory} />
         <div id="institution-title" className="sr-only">{connectCard.institutionHeading}</div>
         <ol className="sr-only">{connectCard.institutions.map(institution => <li key={institution.name}>{institution.name} — {institution.year}</li>)}</ol>
-        <PosterHotspot href={connectCard.website} label={connectCard.institutionLink} box={connectPosterLayout.institutionWebsite} />
+        <PosterHotspot href="/support" label={connectCard.developmentCta} box={connectPosterLayout.development} />
       </div>
       <div className="mx-auto max-w-xl px-5 sm:px-8">
+        <div className="flex justify-end gap-2 py-3">
+          {[posterPart1, posterPart2].map((poster, index) => <Button key={poster.asset_id} asChild variant="outline" size="icon" className="h-12 w-12"><a href={poster.url} {...external} aria-label={`Open poster ${index + 1} full size`} title={`Open poster ${index + 1} full size`}><Maximize2 /><span className="sr-only">{index + 1}</span></a></Button>)}
+        </div>
         <section className="border-t border-gold/35 py-8" aria-label="સંપર્ક અને સામાજિક માધ્યમો">
           <div className="space-y-5">{connectCard.contacts.map(contact => <div key={contact.number}>
             <p className="text-sm font-bold leading-7 text-maroon">{contact.title}</p>
