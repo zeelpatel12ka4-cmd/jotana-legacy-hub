@@ -20,8 +20,10 @@ describe("Support approved proposals", () => {
   test("Mahavir donor proposals retain renovation, per-room and support figures", () => {
     expect(supportProjects[1].donors.map(d => d.amount)).toEqual([10000000, 200000, 1100000]);
   });
-  test("institutional context images match Mahavir, Ram, Janki and Polytechnic; other proposals remain text-only", () => {
-    expect(supportProjects.map(p => p.image)).toEqual([undefined, institutionalPhotos[4].image, institutionalPhotos[0].image, institutionalPhotos[1].image, institutionalPhotos[3].image, undefined, undefined]);
+  test("every proposal shows its own previously approved project photo", () => {
+    const files = supportProjects.map(p => p.image?.split("/").pop());
+    expect(files).toEqual(["proposed-student-hostel.webp", "Mahavir-Chhatralay-Rennovation.webp", "shree-ram-sarva-vidyalaya_Bus_Requirement.webp", "shree-janki-kanya-vidyalaya-Bus-Requirement.webp", "Praposed_AI_LABS.webp", "Sanskar-kendra-Jotana.webp", "Schollership_and_Devlopment_work.webp"]);
+    expect(institutionalPhotos.length).toBe(6);
     expect(supportProjects[4].institution).toBe("ડૉ. નટુભાઈ પી. પટેલ પોલિટેકનિક");
   });
   test.each(supportProjects)("project enquiry uses support number and exact title: $title", project => {
