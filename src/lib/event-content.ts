@@ -374,7 +374,7 @@ export const connectCard = {
     { title: "SJKM વિકાસ સંકલ્પો", detail: "શૈક્ષણિક વિકાસ અને ભવિષ્યની પહેલ", href: "https://jotana-amrut-mahotsav-2026.lovable.app/support" },
     { title: "અમારી સાથે જોડાઓ", detail: "અમૃત મહોત્સવ WhatsApp Community", href: "https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p" },
     { title: "સ્થળ અને લોકેશન", detail: "Google Maps પર સ્થળ જુઓ", href: "https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A" },
-  ],
+  ] as const,
   contacts: [
     { title: "મહોત્સવની માહિતી અને સામાન્ય સંપર્ક", number: "9081388830", international: "919081388830" },
     { title: "વિકાસ સંકલ્પો અને સહયોગ અંગે પૂછપરછ", number: "9081388831", international: "919081388831" },
@@ -417,7 +417,7 @@ export const connectPosterNavigation = [
   { title: "તમારી જૂની યાદો શેર કરો", href: connectCard.memories.href },
   { title: connectCard.links[4].title, href: connectCard.links[4].href },
   { title: connectCard.links[3].title, href: connectCard.links[3].href },
-];
+] as const;
 
 // Percentage coordinates measured against the final uncropped 1024×1536 posters.
 export const connectPosterLayout = {
