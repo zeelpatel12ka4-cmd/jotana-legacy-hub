@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Integrate final October 16 Connect posters unchanged, update six-row navigation and Part 2 hotspots, and verify all requested mobile widths without publishing.
+
 - [x] Apply owner-confirmed 1952–2026 / running 75th-year wording, uncropped memory framing, general WhatsApp tile 88830, neutral project captions, and safe contact/social targets; verify without publishing. Hostel artwork still contains “Donor Name Here”; owner replacement is required to remove it without losing building details.
 
 - [x] Confirm the seven uploaded development photos remain assigned in existing project order, including the owner-confirmed AI Lab image.

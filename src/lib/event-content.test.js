@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { event, institutionalPhotos, connectCard, connectPosterLayout, supportStoryMoments, memoryGallery } from "./event-content";
+import { event, institutionalPhotos, connectCard, connectPosterNavigation, supportStoryMoments, memoryGallery } from "./event-content";
 
 describe("Final master approved facts", () => {
   test("trust-confirmed anniversary range is 1952–2026", () => {
@@ -33,10 +33,11 @@ describe("Final master approved facts", () => {
     expect(memoryGallery.heading).toBe("યાદોનો વારસો, શિક્ષણની સફર");
     expect(memoryGallery.closingLine).toBe("અમારી યાદો • અમારો વારસો • આપણું જોટાણા");
   });
-  test("Connect keeps approved destinations and five original hotspot boxes", () => {
-    expect(connectCard.links[1]?.href).toBe("https://tinyurl.com/Jotanaschool");
-    expect(connectCard.links[3]?.href).toBe("https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p");
-    expect(connectPosterLayout.main).toHaveLength(5);
-    expect(connectPosterLayout.main[0]).toEqual({ left: 4.4, top: 63.1, width: 91.2, height: 6.7 });
-  });
+  test("poster About opens the existing homepage", () => { expect(connectPosterNavigation[0].href).toBe("/"); });
+  test("poster registration keeps the approved form", () => { expect(connectPosterNavigation[1].href).toBe("https://tinyurl.com/Jotanaschool"); });
+  test("poster development opens existing Support", () => { expect(connectPosterNavigation[2].href).toBe("/support"); });
+  test("poster memory sharing preserves the approved message", () => { expect(connectPosterNavigation[3].href).toBe(connectCard.memories.href); });
+  test("poster location keeps the approved Maps link", () => { expect(connectPosterNavigation[4].href).toBe("https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A"); });
+  test("poster Community keeps the approved invite", () => { expect(connectPosterNavigation[5].href).toBe("https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p"); });
+  test("contact categories keep their exact international numbers", () => { expect(connectCard.contacts.map(contact => contact.international)).toEqual(["919081388830", "919081388831", "919081388832"]); });
 });
