@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Integrate final October 16 Connect posters unchanged, update six-row navigation and Part 2 hotspots, and verify all requested mobile widths without publishing.
+- [x] Integrate final October 16 Connect posters unchanged, update six-row navigation and Part 2 hotspots; 14 tests and 320/360/390/412/1280px browser checks passed without publishing. External provider availability remains separate from verified hotspot destinations.
 
 - [x] Apply owner-confirmed 1952–2026 / running 75th-year wording, uncropped memory framing, general WhatsApp tile 88830, neutral project captions, and safe contact/social targets; verify without publishing. Hostel artwork still contains “Donor Name Here”; owner replacement is required to remove it without losing building details.
 
