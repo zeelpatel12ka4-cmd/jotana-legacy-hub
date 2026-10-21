@@ -19,7 +19,7 @@ import itiPhoto from "@/assets/Dr._N_P_Patel_ITI.jpeg.asset.json";
 import polytechnicPhoto from "@/assets/Dr._Natubhai_P_Patel_Polytechnic.jpeg.asset.json";
 import mahavirPhoto from "@/assets/Mahavir_Chhatralay.jpeg.asset.json";
 import geniousPhoto from "@/assets/Genious_Child_English_Medium_School.png.asset.json";
-import campusSidePhoto from "@/assets/connect-campus.png.asset.json";
+import campusSidePhoto from "@/assets/connect-campus.webp.asset.json";
 import mandalLogo from "@/assets/sjkm-logo.jpeg.asset.json";
 import proposedHostelPhoto from "@/assets/proposed-student-hostel.webp.asset.json";
 import mahavirRenovationPhoto from "@/assets/Mahavir-Chhatralay-Rennovation.webp.asset.json";
