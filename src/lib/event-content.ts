@@ -335,7 +335,7 @@ export const supportProjects: SupportProject[] = [
       { label: "રસોડું", amount: 1100000, amountLabel: "₹11 લાખ" },
       { label: "ગેમ્સ રૂમ", amount: 1100000, amountLabel: "₹11 લાખ" },
       { label: "લાઇબ્રેરી", amount: 1100000, amountLabel: "₹11 લાખ" },
-      { label: "વ્યક્તિગત રૂમ દાતા", amount: 200000, amountLabel: "₹2 લાખ પ્રતિ રૂમ" },
+      { label: "વ્યક્તિગત રૂમ દાતા", amount: 500000, amountLabel: "₹5 લાખ પ્રતિ રૂમ" },
     ],
   },
   {
@@ -349,8 +349,6 @@ export const supportProjects: SupportProject[] = [
     description: "મહાવીર છાત્રાલયનું રિનોવેશન અને આધુનિકીકરણ કરવાનો સંકલ્પ; અંતિમ વ્યાપ અને વિગતો ટ્રસ્ટની પુષ્ટિને આધીન છે.",
     donors: [
       { label: "રિનોવેશન અને આધુનિકીકરણ", amount: 10000000, amountLabel: "₹1 કરોડ" },
-      { label: "વ્યક્તિગત રૂમ દાતા", amount: 200000, amountLabel: "₹2 લાખ પ્રતિ રૂમ" },
-      { label: "રિનોવેશન સહયોગ", amount: 1100000, amountLabel: "₹11 લાખ" },
     ],
   },
   {
