@@ -210,7 +210,7 @@ button { cursor: pointer; }
   .home-hub .home-campus { height: 240px; object-position: center top; }
   .home-hub .home-hero-shade { background: linear-gradient(0deg, var(--navy) 0%, var(--navy) 57%, color-mix(in oklab, var(--navy) 92%, transparent) 68%, transparent 89%); }
   .home-hub .home-hero > div:last-child { padding-top: 22px; padding-bottom: 30px; }
-  .home-hub .home-brand { max-width: 130px; }
+  .home-hub .home-brand { max-width: 172px; }
   .home-hub .home-connect span { display: none; }
   .home-hub .home-connect { width: 48px; padding: 0; }
   .home-hub .home-family-title::before, .home-hub .home-family-title::after { width: 1.5rem; }
