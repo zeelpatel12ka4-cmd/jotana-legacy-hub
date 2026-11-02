@@ -96,7 +96,7 @@ function Header() {
       <div className="mx-auto flex min-h-[88px] max-w-[1440px] items-center justify-between gap-4 px-4 py-2 md:min-h-24 md:gap-5 md:px-8">
         <a href="#top" className="flex min-w-0 items-center gap-3.5 md:gap-5" aria-label="અમૃત મહોત્સવ હોમ">
           <img src={homeContent.logo} alt="શ્રી જોટાણા કેળવણી મંડળનું સત્તાવાર ચિહ્ન" width={64} height={64} className="h-[60px] w-[60px] shrink-0 object-contain md:h-20 md:w-20" />
-          <span className="home-brand min-w-0"><strong className="block font-gujarati text-lg font-bold leading-6 text-navy md:text-xl md:leading-7">શ્રી જોટાણા કેળવણી મંડળ</strong><span className="hidden text-[13px] font-bold leading-5 text-navy sm:block">Shree Jotana Kelavani Mandal</span></span>
+          <span className="home-brand min-w-0"><strong className="block text-balance font-gujarati text-lg font-bold leading-6 text-navy md:text-xl md:leading-7">શ્રી જોટાણા કેળવણી મંડળ</strong><span className="hidden text-[13px] font-bold leading-5 text-navy sm:block">Shree Jotana Kelavani Mandal</span></span>
 
         </a>
         <nav className="hidden items-center gap-4 xl:flex" aria-label="મુખ્ય નેવિગેશન">{nav.map(([label, href]) => <a key={href} href={href} className="flex min-h-12 items-center whitespace-nowrap font-gujarati text-xs font-semibold text-navy transition-colors hover:text-gold-dark">{label}</a>)}</nav>
