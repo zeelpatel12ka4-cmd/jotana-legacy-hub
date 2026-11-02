@@ -14,11 +14,12 @@ describe("Support approved proposals", () => {
       ["જરૂરિયાતમંદ વિદ્યાર્થીઓને શૈક્ષણિક સહાય અને તમામ સંસ્થાઓનો વિકાસ", 2500000],
     ]);
   });
-  test("hostel donor proposals retain every specified figure", () => {
-    expect(supportProjects[0].donors.map(d => d.amount)).toEqual([20000000, 2500000, 1100000, 1100000, 1100000, 200000]);
+  test("hostel donor proposals retain every specified figure with the room plaque at five lakh", () => {
+    expect(supportProjects[0].donors.map(d => d.amount)).toEqual([20000000, 2500000, 1100000, 1100000, 1100000, 500000]);
+    expect(supportProjects[0].donors.at(-1)).toEqual({ label: "વ્યક્તિગત રૂમ દાતા", amount: 500000, amountLabel: "₹5 લાખ પ્રતિ રૂમ" });
   });
-  test("Mahavir donor proposals retain renovation, per-room and support figures", () => {
-    expect(supportProjects[1].donors.map(d => d.amount)).toEqual([10000000, 200000, 1100000]);
+  test("Mahavir donor proposals retain only the one crore renovation option", () => {
+    expect(supportProjects[1].donors).toEqual([{ label: "રિનોવેશન અને આધુનિકીકરણ", amount: 10000000, amountLabel: "₹1 કરોડ" }]);
   });
   test("every proposal shows its own previously approved project photo", () => {
     const files = supportProjects.map(p => p.image?.split("/").pop());
