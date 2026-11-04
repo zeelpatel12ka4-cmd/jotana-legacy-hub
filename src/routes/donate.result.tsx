@@ -6,7 +6,7 @@ import { donateContent } from "@/lib/event-content";
 import { getDonationStatus } from "@/lib/donation.functions";
 
 export const Route = createFileRoute("/donate/result")({
-  validateSearch: (s: Record<string, unknown>) => ({ txn: typeof s.txn === "string" ? s.txn : "" }),
+  validateSearch: (s: Record<string, unknown>) => ({ txn: typeof s["txn"] === "string" ? s["txn"] : "" }),
   head: () => ({
     meta: [
       { title: "સહયોગ સ્થિતિ | અમૃત મહોત્સવ 2026" },

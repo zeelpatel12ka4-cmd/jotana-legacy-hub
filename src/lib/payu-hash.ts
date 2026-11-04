@@ -19,7 +19,7 @@ export function requestHashString(f: HashFields & Udf, salt: string) {
 
 // sha512(SALT|status||||||udf5|udf4|udf3|udf2|udf1|email|firstname|productinfo|amount|txnid|key)
 // With additional_charges: sha512(additional_charges|SALT|status|...)
-export function responseHashString(f: HashFields & Udf & { status: string; additional_charges?: string }, salt: string) {
+export function responseHashString(f: HashFields & Udf & { status: string; additional_charges?: string | undefined }, salt: string) {
   const base = [salt, f.status, "", "", "", "", "", f.udf5 ?? "", f.udf4 ?? "", f.udf3 ?? "", f.udf2 ?? "", f.udf1 ?? "", f.email, f.firstname, f.productinfo, f.amount, f.txnid, f.key].join("|");
   return f.additional_charges ? `${f.additional_charges}|${base}` : base;
 }
