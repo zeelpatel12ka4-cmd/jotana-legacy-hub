@@ -14,7 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      donations: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          donor_email: string
+          donor_name: string
+          donor_phone: string
+          id: string
+          mode: string
+          payu_mihpayid: string | null
+          payu_payment_mode: string | null
+          payu_status: string | null
+          status: string
+          txnid: string
+          updated_at: string
+          verified_at: string | null
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          donor_email: string
+          donor_name: string
+          donor_phone: string
+          id?: string
+          mode?: string
+          payu_mihpayid?: string | null
+          payu_payment_mode?: string | null
+          payu_status?: string | null
+          status?: string
+          txnid: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          donor_email?: string
+          donor_name?: string
+          donor_phone?: string
+          id?: string
+          mode?: string
+          payu_mihpayid?: string | null
+          payu_payment_mode?: string | null
+          payu_status?: string | null
+          status?: string
+          txnid?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
