@@ -4,7 +4,7 @@ import { requestHashString, responseHashString, safeEqualHex, newTxnId } from ".
 const f = { key: "K", txnid: "T", amount: "10.00", productinfo: "P", firstname: "F", email: "e@x.in" };
 describe("PayU hash sequences (docs.payu.in)", () => {
   test("request: key|txnid|amount|productinfo|firstname|email|udf1-5||||||SALT", () => {
-    expect(requestHashString(f, "S")).toBe("K|T|10.00|P|F|e@x.in||||||||||||S");
+    expect(requestHashString(f, "S")).toBe("K|T|10.00|P|F|e@x.in|||||||||||S");
   });
   test("reverse: SALT|status||||||udf5..udf1|email|firstname|productinfo|amount|txnid|key", () => {
     expect(responseHashString({ ...f, status: "success" }, "S")).toBe("S|success|||||||||||e@x.in|F|P|10.00|T|K");

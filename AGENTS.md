@@ -22,3 +22,4 @@
 
 - Keep approved institutional photo mappings and gallery labels in event content; display real campus photos as institutional context, never as evidence of proposed buildings or historic events.
 - Scope homepage reference treatments under `.home-hub` and store its identity assets in shared event content so other routes keep their approved presentation.
+- PayU donations: hashing lives in `src/lib/payu-hash.ts`, initiation/status in `src/lib/donation.functions.ts`, and the verified return in `src/routes/api/public/payu/return.ts`; `donations` has RLS with no policies (server-only), because donor data must never be publicly readable and status is trusted only after reverse-hash checks.
