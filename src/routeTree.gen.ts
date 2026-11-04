@@ -12,6 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as DonateIndexRouteImport } from './routes/donate.index'
+import { Route as DonateResultRouteImport } from './routes/donate.result'
+import { Route as ApiPublicPayuReturnRouteImport } from './routes/api/public/payu/return'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +31,81 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DonateIndexRoute = DonateIndexRouteImport.update({
+  id: '/donate/',
+  path: '/donate/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonateResultRoute = DonateResultRouteImport.update({
+  id: '/donate/result',
+  path: '/donate/result',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPayuReturnRoute = ApiPublicPayuReturnRouteImport.update({
+  id: '/api/public/payu/return',
+  path: '/api/public/payu/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
+  '/donate/result': typeof DonateResultRoute
+  '/donate/': typeof DonateIndexRoute
+  '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
+  '/donate/result': typeof DonateResultRoute
+  '/donate': typeof DonateIndexRoute
+  '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
+  '/donate/result': typeof DonateResultRoute
+  '/donate/': typeof DonateIndexRoute
+  '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/connect' | '/support'
+  fullPaths:
+    | '/'
+    | '/connect'
+    | '/support'
+    | '/donate/result'
+    | '/donate/'
+    | '/api/public/payu/return'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/connect' | '/support'
-  id: '__root__' | '/' | '/connect' | '/support'
+  to:
+    | '/'
+    | '/connect'
+    | '/support'
+    | '/donate/result'
+    | '/donate'
+    | '/api/public/payu/return'
+  id:
+    | '__root__'
+    | '/'
+    | '/connect'
+    | '/support'
+    | '/donate/result'
+    | '/donate/'
+    | '/api/public/payu/return'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConnectRoute: typeof ConnectRoute
   SupportRoute: typeof SupportRoute
+  DonateResultRoute: typeof DonateResultRoute
+  DonateIndexRoute: typeof DonateIndexRoute
+  ApiPublicPayuReturnRoute: typeof ApiPublicPayuReturnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +131,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/donate/': {
+      id: '/donate/'
+      path: '/donate'
+      fullPath: '/donate/'
+      preLoaderRoute: typeof DonateIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donate/result': {
+      id: '/donate/result'
+      path: '/donate/result'
+      fullPath: '/donate/result'
+      preLoaderRoute: typeof DonateResultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payu/return': {
+      id: '/api/public/payu/return'
+      path: '/api/public/payu/return'
+      fullPath: '/api/public/payu/return'
+      preLoaderRoute: typeof ApiPublicPayuReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +159,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConnectRoute: ConnectRoute,
   SupportRoute: SupportRoute,
+  DonateResultRoute: DonateResultRoute,
+  DonateIndexRoute: DonateIndexRoute,
+  ApiPublicPayuReturnRoute: ApiPublicPayuReturnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
