@@ -49,3 +49,5 @@
 - [x] Verify corrected content and preserved links at mobile width
 
 - [x] Show exact two uploaded posters on /connect with accessible responsive hotspots; preserve verified links and check 360px, 390px and desktop.
+
+- [ ] PayU Test Mode hosted checkout on /support: Cloud DB, server hash, verified return/webhook, owner setup notes; no live keys, no publish.
