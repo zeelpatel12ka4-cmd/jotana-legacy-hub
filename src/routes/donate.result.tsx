@@ -1,0 +1,45 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { donateContent } from "@/lib/event-content";
+import { getDonationStatus } from "@/lib/donation.functions";
+
+export const Route = createFileRoute("/donate/result")({
+  validateSearch: (s: Record<string, unknown>) => ({ txn: typeof s.txn === "string" ? s.txn : "" }),
+  head: () => ({
+    meta: [
+      { title: "સહયોગ સ્થિતિ | અમૃત મહોત્સવ 2026" },
+      { name: "description", content: "PayU સહયોગ વ્યવહારની સ્થિતિ." },
+      { property: "og:title", content: "સહયોગ સ્થિતિ | અમૃત મહોત્સવ 2026" },
+      { property: "og:description", content: "PayU સહયોગ વ્યવહારની સ્થિતિ." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: ResultPage,
+});
+
+function ResultPage() {
+  const { txn } = Route.useSearch();
+  const fetchStatus = useServerFn(getDonationStatus);
+  const valid = /^SJKM[0-9a-f]{24}$/.test(txn);
+  const { data, isLoading } = useQuery({ queryKey: ["donation", txn], queryFn: () => fetchStatus({ data: { txnid: txn } }), enabled: valid });
+  const key = (!valid || (!isLoading && !data) ? "unknown" : data?.status ?? "initiated") as keyof typeof donateContent.resultTitle;
+
+  return (
+    <main className="min-h-screen bg-background px-5 py-12 font-gujarati text-foreground">
+      <div className="mx-auto max-w-xl text-center">
+        <p className="inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{donateContent.testBadge}</p>
+        {isLoading && valid ? <p className="mt-8">…</p> : <>
+          <h1 className="mt-6 text-3xl font-bold">{donateContent.resultTitle[key]}</h1>
+          <p className="mt-4 leading-7 text-muted-foreground">{donateContent.resultBody[key]}</p>
+          {data ? <p className="mt-4 text-sm">₹{data.amount.toLocaleString("en-IN")} · {data.txnid}</p> : null}
+        </>}
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          {key !== "success" && key !== "pending" ? <Button asChild className="min-h-12"><Link to="/donate">ફરી પ્રયાસ કરો</Link></Button> : null}
+          <Button asChild variant="outline" className="min-h-12"><Link to="/support">સહયોગ પેજ</Link></Button>
+        </div>
+      </div>
+    </main>
+  );
+}

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as ApiPublicPayuReturnRouteImport } from './routes/api/public/payu/return'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPayuReturnRoute = ApiPublicPayuReturnRouteImport.update({
+  id: '/api/public/payu/return',
+  path: '/api/public/payu/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
+  '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
+  '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
+  '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/connect' | '/support'
+  fullPaths: '/' | '/connect' | '/support' | '/api/public/payu/return'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/connect' | '/support'
-  id: '__root__' | '/' | '/connect' | '/support'
+  to: '/' | '/connect' | '/support' | '/api/public/payu/return'
+  id: '__root__' | '/' | '/connect' | '/support' | '/api/public/payu/return'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConnectRoute: typeof ConnectRoute
   SupportRoute: typeof SupportRoute
+  ApiPublicPayuReturnRoute: typeof ApiPublicPayuReturnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payu/return': {
+      id: '/api/public/payu/return'
+      path: '/api/public/payu/return'
+      fullPath: '/api/public/payu/return'
+      preLoaderRoute: typeof ApiPublicPayuReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConnectRoute: ConnectRoute,
   SupportRoute: SupportRoute,
+  ApiPublicPayuReturnRoute: ApiPublicPayuReturnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
