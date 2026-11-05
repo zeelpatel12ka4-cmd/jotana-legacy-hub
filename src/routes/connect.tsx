@@ -3,7 +3,7 @@ import { ArrowUpRight, BookOpen, Sprout, Phone, MessageCircle, Facebook, Instagr
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { connectCard, connectPosterLayout, connectPosterNavigation } from "@/lib/event-content";
-import posterPart1 from "@/assets/connect-final-part-1.png.asset.json";
+import posterPart1 from "@/assets/connect-poster-part-1.jpeg.asset.json";
 import posterPart2 from "@/assets/connect-final-part-2.png.asset.json";
 
 const canonicalUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
