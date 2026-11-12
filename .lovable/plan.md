@@ -1,34 +1,57 @@
-# PayU Hosted-Checkout Readiness Audit (read-only, no changes made)
+# Donation Portal Update — Plan (no changes made yet)
 
-## Findings (verified in code)
-- **Framework/runtime:** TanStack Start v1 (React 19, Vite 7), SSR. Server code runs on Cloudflare Workers (workerd), not Node. Routes are `/`, `/connect`, `/support` only.
-- **Database:** none. There is no Lovable Cloud, no `supabase/` folder, no `src/integrations/`, and no `.env` file. No secrets are configured in code.
-- **Payments/receipts:** none. `PAYMENT_LINK` in `src/lib/support-config.ts` is a placeholder and no route uses it. There are no server functions, no `src/routes/api/` routes, and no donation, payment or receipt records.
-- **Support page today:** enquiry only. Project buttons and the custom-amount form open WhatsApp on 90813 88831 with a prefilled message. The amount is checked in the browser (`src/lib/support-enquiry.ts`, zod). No money is taken.
-- **Server patterns available:** `createServerFn` for in-app calls. Server routes under `src/routes/api/public/*` for outside callers such as PayU's return and webhook.
-- **CSRF:** `src/start.ts` already applies CSRF middleware to server functions only. Server routes are not covered, which is correct for PayU's cross-site POSTs. The handler itself must check PayU's response hash.
+## What already exists (checked)
+- Pages: `/` home, `/connect` Smart QR, `/support` Future Development, `/donate` (online form, Test Mode), `/donate/result` (verified status).
+- PayU Test Mode: secure server start, hashes, private transaction IDs, verified return at `/api/public/payu/return`. No webhook, no live mode, no receipts, no 80G.
+- Database: one table, `donations` (online only). Row security is on with zero policies, so only server code can read or write it. No admin sign-in, no roles, no offline interest table.
+- `/support` already has a "Donate online" button to `/donate`, plus the WhatsApp custom-amount enquiry.
+- Categories come from existing approved content: "general education support" + the seven project titles.
 
-## Needed for PayU hosted checkout
-1. **Turn on Lovable Cloud** for the database. Store `PAYU_KEY` and `PAYU_SALT` (test and live) as secrets. Never put them in browser code.
-2. **Tables**
-   - `donations`: id, txnid (unique), amount_paise, project/category, donor name/email/phone, PAN (optional, for 80G), status (initiated/success/failure/pending), payu_mihpayid, mode, raw_response jsonb, timestamps.
-   - `donation_events`: an append-only log of every callback and webhook, to check for duplicates.
-   - `receipts`: receipt_no (sequential), donation_id, issued_at, and 80G details if the trust confirms eligibility.
-   - Turn on RLS. The public cannot read anything. Only the server writes, using the admin client.
-3. **Server pieces**
-   - `createServerFn` named `initiateDonation`: checks the amount and donor details, sets the amount on the server, creates the `txnid`, computes the SHA-512 request hash with Web Crypto (Worker-safe), saves the row as `initiated`, and returns the form fields. The browser then auto-posts them to PayU.
-   - `api/public/payu/return` (surl/furl): checks the reverse hash, updates the status if needed, then redirects to a thank-you or failed page. It never trusts what the browser sends without checking.
-   - `api/public/payu/webhook`: the reliable source of payment status. It checks the hash, skips duplicates by txnid, and records the event.
-   - Optional reconciliation: calls PayU's verify_payment API for rows left `pending`.
-4. **Frontend:** a donor-details form on `/support`, plus `/donate/success` and `/donate/failed` pages. WhatsApp enquiry stays as a fallback.
+## Missing
+- Two-route `/donate` landing (Online vs Cash/Cheque).
+- Cash/Cheque interest form, its storage and thank-you message.
+- Admin view separating offline interests from verified online donations.
+- Admin sign-in and role check.
 
-## Test vs production
-- Use PayU test credentials (`test.payu.in`) on the preview. Keep live keys and the `secure.payu.in` endpoint only on the published site, chosen by a server-side `PAYU_MODE` secret.
-- Run test transactions for success, failure, cancel, and a webhook replay before switching to live.
-- Register the webhook and return URLs in PayU on `https://sjkmjotana.org`. The site has a primary-domain redirect, so use the final domain to avoid broken POST redirects.
-- Get trustee approval on wording, receipts and 80G before going live. Publish only after the owner approves.
+## Donor journey
+```text
+/donate
+ ├─ Donate Online (Test Mode badge) -> existing form -> PayU test -> /donate/result
+ └─ Cash / Cheque interest -> form -> saved -> thank-you ("committee will contact you")
+WhatsApp 90813 88831 = small secondary "need help?" link
+```
+Wording rules: the offline thank-you must say "interest recorded, not a receipt, no money received". No amounts, bank details, trustee names or 80G claims are added.
 
-## Uncertainties
-- PayU merchant account status, the exact hash field order for this account's product, and the webhook format all need confirming against current PayU docs and the merchant dashboard.
-- 80G/12A eligibility, receipt numbering format, and refund policy are trustee decisions. They are not in the code.
-- Whether Worker-to-PayU outbound calls work for verify_payment has not been tested.
+## Offline form fields
+Name (required), mobile (required, 10-digit Indian), email (optional), purpose/category (existing list), expected amount (positive whole rupees, same limit as online), preferred method (Cash / Cheque), city/village (optional), message (optional, max 500). Checked in the browser and again on the server.
+
+## Security and privacy
+- New table `donation_interests`: row security on, no public policies, grants only to the server role. Donors cannot read anything back; only server code inserts.
+- Basic abuse limits: server validation, length caps, and a hidden honeypot field. A heavier rate limit can come later if spam appears.
+- Admin: email sign-in plus a separate `user_roles` table with an `admin` role, checked on the server. Admin pages sit behind sign-in. They show two separate lists and totals: "Verified online donations" (only `status = success` after the hash check) and "Offline interests (not received)". The totals are never added together.
+- Interest status choices for the committee: new / contacted / closed. "Received" is not offered, so an interest can never count as a donation.
+
+## Affected pages and buttons
+- `/donate`: becomes the two-route landing. The online form stays the same (inline section or `/donate/online`; inline keeps it minimal).
+- `/support`: the existing "Donate online" button text changes to point to the general donation portal. Nothing else changes.
+- Home and `/connect`: unchanged. A link would only be added if you ask for one.
+- New: `/admin/donations` (signed-in admins only).
+
+## Phases (lowest credits first)
+1. Offline interest: migration for `donation_interests`, a server function to save it, the form plus thank-you on `/donate`, copy in `event-content.ts`, validation tests.
+2. Landing restructure: two-route cards, Test Mode badge, WhatsApp as secondary, `/support` button text.
+3. Admin: auth (email + Google), `user_roles` + `has_role`, admin page with separate online/offline lists. You tell me which email becomes the first admin.
+4. QA: tests (validation, cannot mark as received, separate totals), mobile 360/390/412 and desktop checks, one PayU sandbox run by the owner on the published test site only after trustee approval.
+
+## Testing steps
+- Run validation tests for blank, zero, decimal, bad mobile, and missing method.
+- Submit an offline interest, confirm the thank-you, and check that the row exists and is not readable from the browser.
+- Admin page: a non-admin is blocked; an admin sees the two separate sections.
+- PayU stays Test Mode. Live keys and the live endpoint are not touched.
+
+## Open questions
+- Should the admin page be in phase 3 now, or later (committee could get a data export instead)?
+- Which email should be the first admin?
+- Should the offline thank-you show a committee contact number (88831)?
+
+No publishing until trustee approval.
