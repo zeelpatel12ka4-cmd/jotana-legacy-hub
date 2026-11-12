@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
+import { OfflineCollections } from "@/components/offline-collections";
 import { FOLLOW_UP_STATUSES } from "@/lib/admin-donations";
 import { claimInitialAdmin, getAdminDashboard, updateInterestStatus } from "@/lib/admin.functions";
 
@@ -65,7 +66,7 @@ function AdminPage() {
   return shell(<>
     <p className="mt-3 inline-block rounded-md border border-destructive px-3 py-2 text-sm font-bold text-destructive">PayU is in TEST MODE — test payments are not real money</p>
     <Tabs defaultValue="online" className="mt-6 min-w-0">
-      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-2"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Verified online donations</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger></TabsList>
+      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Verified online donations</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger><TabsTrigger value="collections" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Offline collections</TabsTrigger></TabsList>
       <TabsContent value="online" className="min-w-0">
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Received (verified, live mode)</p><p className="text-2xl font-bold">{inr(d.onlineSummary.receivedTotal)}</p><p className="text-xs">{d.onlineSummary.receivedCount} payments</p></div>
@@ -120,6 +121,7 @@ function AdminPage() {
               <td className="p-2">{statusControl(r)}</td></tr>))}</tbody></table></div>
         {mut.isError ? <p role="alert" className="mt-2 text-sm text-destructive">Status could not be updated.</p> : null}
       </TabsContent>
+      <TabsContent value="collections" className="min-w-0"><OfflineCollections interests={d.interests} summary={d.offlineSummary} /></TabsContent>
     </Tabs>
   </>);
 }

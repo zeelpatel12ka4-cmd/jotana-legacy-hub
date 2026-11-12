@@ -26,3 +26,24 @@ describe("admin donation rules", () => {
     expect(followUpUpdateInput.safeParse({ id: "x", status: "new" }).success).toBe(false);
   });
 });
+
+import { recordCollectionInput, summarizeCollections, collectionActionInput } from "./admin-donations";
+describe("offline collections", () => {
+  test("only verified collections count; outstanding floors at zero and excess is shown", () => {
+    const rows = [{ interest_id: id, amount: "400", status: "verified" }, { interest_id: id, amount: 300, status: "verified" },
+      { interest_id: id, amount: 200, status: "pending" }, { interest_id: id, amount: 900, status: "reversed" }];
+    expect(summarizeCollections(1000, rows)).toEqual({ expected: 1000, received: 700, pending: 200, outstanding: 300, excess: 0 });
+    expect(summarizeCollections(500, rows)).toEqual({ expected: 500, received: 700, pending: 200, outstanding: 0, excess: 200 });
+  });
+  test("collection amount must be positive and date not in future", () => {
+    const base = { interestId: id, amount: 100, collectedOn: "2026-01-05", mode: "cash" };
+    expect(recordCollectionInput.safeParse(base).success).toBe(true);
+    for (const amount of [0, -5, 1.234]) expect(recordCollectionInput.safeParse({ ...base, amount }).success).toBe(false);
+    expect(recordCollectionInput.safeParse({ ...base, collectedOn: "2999-01-01" }).success).toBe(false);
+    expect(recordCollectionInput.safeParse({ ...base, mode: "upi" }).success).toBe(false);
+  });
+  test("reversal requires a reason", () => {
+    expect(collectionActionInput.safeParse({ id, action: "reverse", reason: "" }).success).toBe(false);
+    expect(collectionActionInput.safeParse({ id, action: "verify" }).success).toBe(true);
+  });
+});

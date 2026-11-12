@@ -113,6 +113,74 @@ export type Database = {
         }
         Relationships: []
       }
+      offline_collections: {
+        Row: {
+          amount: number
+          collected_on: string
+          created_at: string
+          id: string
+          interest_id: string
+          mode: string
+          notes: string | null
+          recorded_by: string
+          recorded_by_email: string | null
+          reference: string | null
+          reversal_reason: string | null
+          reversed_at: string | null
+          reversed_by: string | null
+          status: string
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          amount: number
+          collected_on: string
+          created_at?: string
+          id?: string
+          interest_id: string
+          mode: string
+          notes?: string | null
+          recorded_by: string
+          recorded_by_email?: string | null
+          reference?: string | null
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          status?: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          amount?: number
+          collected_on?: string
+          created_at?: string
+          id?: string
+          interest_id?: string
+          mode?: string
+          notes?: string | null
+          recorded_by?: string
+          recorded_by_email?: string | null
+          reference?: string | null
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
+          status?: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offline_collections_interest_id_fkey"
+            columns: ["interest_id"]
+            isOneToOne: false
+            referencedRelation: "donation_interests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
