@@ -1,57 +1,36 @@
-# Donation Portal Update — Plan (no changes made yet)
+# Phase 4 — End-to-end donation testing (Test Mode only)
 
-## What already exists (checked)
-- Pages: `/` home, `/connect` Smart QR, `/support` Future Development, `/donate` (online form, Test Mode), `/donate/result` (verified status).
-- PayU Test Mode: secure server start, hashes, private transaction IDs, verified return at `/api/public/payu/return`. No webhook, no live mode, no receipts, no 80G.
-- Database: one table, `donations` (online only). Row security is on with zero policies, so only server code can read or write it. No admin sign-in, no roles, no offline interest table.
-- `/support` already has a "Donate online" button to `/donate`, plus the WhatsApp custom-amount enquiry.
-- Categories come from existing approved content: "general education support" + the seven project titles.
+## What inspection found (read-only)
+- PayU test key: **configured**. PayU test salt: **configured**. No live credentials exist.
+- `donations`: 3 rows, all `initiated` / `test`. These will never be updated or deleted.
+- `donation_interests`: 0 rows.
+- Checkout posts only to PayU's test address (`test.payu.in`), so no real money can move.
 
-## Missing
-- Two-route `/donate` landing (Online vs Cash/Cheque).
-- Cash/Cheque interest form, its storage and thank-you message.
-- Admin view separating offline interests from verified online donations.
-- Admin sign-in and role check.
+## 1. Cash/cheque interest test (reversible)
+1. Open `/donate` → Cash/Cheque. Submit through the real form:
+   name `TEST Phase4 <timestamp>`, phone `9999900000`, email `test-phase4@example.com`, category General, expected amount `1234`, method Cash, message `TEST – delete after run`.
+2. Confirm the thank-you screen.
+3. Read back the row by that exact name to capture its id (read-only query).
+4. Signed in as the admin account, open `/admin`: check the record shows under Interests and the "received" total stays ₹0 (expected ₹1,234 appears only under expected interests).
+5. Change status new → contacted → closed in the dashboard; confirm each via read-back.
+6. Delete only that row by its captured id, then confirm the table is back to 0 rows and the 3 donations are untouched.
 
-## Donor journey
-```text
-/donate
- ├─ Donate Online (Test Mode badge) -> existing form -> PayU test -> /donate/result
- └─ Cash / Cheque interest -> form -> saved -> thank-you ("committee will contact you")
-WhatsApp 90813 88831 = small secondary "need help?" link
-```
-Wording rules: the offline thank-you must say "interest recorded, not a receipt, no money received". No amounts, bank details, trustee names or 80G claims are added.
+## 2. PayU test transaction
+1. Record the 3 existing txn ids first.
+2. On `/donate` → Online, submit `TEST Phase` / `test-phase4@example.com` / `9999900000` / ₹10. This creates one new `initiated` row only.
+3. Stop at the PayU test checkout page and hand over to you: pay with PayU's official test card or test UPI (from PayU's "Test Cards" docs). No real charge.
+4. After you return to `/donate/result`, verify: the new row became `success` (or `failure`), the 3 old rows are unchanged, the dashboard lists it as a Test success and the live "received" total stays ₹0.
+5. The new test donation row is kept as an audit record unless you ask for removal.
 
-## Offline form fields
-Name (required), mobile (required, 10-digit Indian), email (optional), purpose/category (existing list), expected amount (positive whole rupees, same limit as online), preferred method (Cash / Cheque), city/village (optional), message (optional, max 500). Checked in the browser and again on the server.
+## Your involvement
+- Admin sign-in for dashboard steps (I'll use the minted admin session if available).
+- Entering the PayU test card/OTP on PayU's page.
 
-## Security and privacy
-- New table `donation_interests`: row security on, no public policies, grants only to the server role. Donors cannot read anything back; only server code inserts.
-- Basic abuse limits: server validation, length caps, and a hidden honeypot field. A heavier rate limit can come later if spam appears.
-- Admin: email sign-in plus a separate `user_roles` table with an `admin` role, checked on the server. Admin pages sit behind sign-in. They show two separate lists and totals: "Verified online donations" (only `status = success` after the hash check) and "Offline interests (not received)". The totals are never added together.
-- Interest status choices for the committee: new / contacted / closed. "Received" is not offered, so an interest can never count as a donation.
+## Gaps found by inspection
+- **Return address on preview:** the preview requires a Lovable login, so PayU's return to the preview may be blocked and the row stays `initiated`. The published site has no such wall but would need publishing, which is not allowed. If the preview return fails, that is the cause, not a hash bug.
+- No server-to-server status check with PayU: abandoned or blocked returns stay `initiated` forever (likely why the 3 existing rows are stuck).
+- Dashboard online list shows only `success` rows; failed/initiated attempts are not visible to the committee.
+- Totals logic is correct: received = live verified successes only; test successes and offline interests are separate.
+- Hash/field checks match PayU docs (incl. additional_charges); no critical gap seen.
 
-## Affected pages and buttons
-- `/donate`: becomes the two-route landing. The online form stays the same (inline section or `/donate/online`; inline keeps it minimal).
-- `/support`: the existing "Donate online" button text changes to point to the general donation portal. Nothing else changes.
-- Home and `/connect`: unchanged. A link would only be added if you ask for one.
-- New: `/admin/donations` (signed-in admins only).
-
-## Phases (lowest credits first)
-1. Offline interest: migration for `donation_interests`, a server function to save it, the form plus thank-you on `/donate`, copy in `event-content.ts`, validation tests.
-2. Landing restructure: two-route cards, Test Mode badge, WhatsApp as secondary, `/support` button text.
-3. Admin: auth (email + Google), `user_roles` + `has_role`, admin page with separate online/offline lists. You tell me which email becomes the first admin.
-4. QA: tests (validation, cannot mark as received, separate totals), mobile 360/390/412 and desktop checks, one PayU sandbox run by the owner on the published test site only after trustee approval.
-
-## Testing steps
-- Run validation tests for blank, zero, decimal, bad mobile, and missing method.
-- Submit an offline interest, confirm the thank-you, and check that the row exists and is not readable from the browser.
-- Admin page: a non-admin is blocked; an admin sees the two separate sections.
-- PayU stays Test Mode. Live keys and the live endpoint are not touched.
-
-## Open questions
-- Should the admin page be in phase 3 now, or later (committee could get a data export instead)?
-- Which email should be the first admin?
-- Should the offline thank-you show a committee contact number (88831)?
-
-No publishing until trustee approval.
+No code, secrets, data or publishing changes in this step.
