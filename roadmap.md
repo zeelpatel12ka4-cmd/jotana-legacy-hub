@@ -56,3 +56,4 @@
 
 - [x] Donation portal phase 1–2: /donate two-choice landing, cash/cheque interest form saved privately, /support CTA to /donate, WhatsApp secondary
 - [x] Admin view of online donations vs offline interests (role claim pending owner first Google sign-in)
+- [ ] Phase 4: offline test passed and cleaned up; PayU test checkout reached — waiting on owner to complete one PayU test payment
