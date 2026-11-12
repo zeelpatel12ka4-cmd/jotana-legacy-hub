@@ -51,3 +51,6 @@
 - [x] Show exact two uploaded posters on /connect with accessible responsive hotspots; preserve verified links and check 360px, 390px and desktop.
 
 - [x] PayU Test Mode hosted checkout (waiting on owner test key/salt) on /support: Cloud DB, server hash, verified return/webhook, owner setup notes; no live keys, no publish.
+
+- [x] Donation portal phase 1–2: /donate two-choice landing, cash/cheque interest form saved privately, /support CTA to /donate, WhatsApp secondary
+- [ ] Admin view of online donations vs offline interests (waiting on owner: first admin email/role)

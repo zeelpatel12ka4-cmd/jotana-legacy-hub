@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      donation_interests: {
+        Row: {
+          category: string
+          city: string | null
+          created_at: string
+          donor_email: string | null
+          donor_name: string
+          donor_phone: string
+          expected_amount: number
+          follow_up_status: string
+          id: string
+          message: string | null
+          preferred_method: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          city?: string | null
+          created_at?: string
+          donor_email?: string | null
+          donor_name: string
+          donor_phone: string
+          expected_amount: number
+          follow_up_status?: string
+          id?: string
+          message?: string | null
+          preferred_method: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          city?: string | null
+          created_at?: string
+          donor_email?: string | null
+          donor_name?: string
+          donor_phone?: string
+          expected_amount?: number
+          follow_up_status?: string
+          id?: string
+          message?: string | null
+          preferred_method?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       donations: {
         Row: {
           amount: number

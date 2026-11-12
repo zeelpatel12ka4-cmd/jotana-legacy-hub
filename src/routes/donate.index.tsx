@@ -1,29 +1,59 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Banknote, CreditCard, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { donateContent, supportContent, supportProjects } from "@/lib/event-content";
+import { donateContent, supportContent, supportInquiry, supportProjects } from "@/lib/event-content";
+import { donationInterestInput } from "@/lib/donation-interest";
+import { submitDonationInterest } from "@/lib/donation-interest.functions";
 import { donationInput, initiateDonation } from "@/lib/donation.functions";
 
 export const Route = createFileRoute("/donate/")({
   head: () => ({
     meta: [
-      { title: "ઓનલાઇન સહયોગ | અમૃત મહોત્સવ 2026 | શ્રી જોટાણા કેળવણી મંડળ" },
-      { name: "description", content: "શ્રી જોટાણા કેળવણી મંડળના શૈક્ષણિક વિકાસ સંકલ્પો માટે PayU દ્વારા ઓનલાઇન સહયોગ." },
-      { property: "og:title", content: "ઓનલાઇન સહયોગ | અમૃત મહોત્સવ 2026" },
-      { property: "og:description", content: "PayU દ્વારા સુરક્ષિત ઓનલાઇન સહયોગ." },
+      { title: "સહયોગ આપો | અમૃત મહોત્સવ 2026 | શ્રી જોટાણા કેળવણી મંડળ" },
+      { name: "description", content: "શ્રી જોટાણા કેળવણી મંડળના શૈક્ષણિક વિકાસ સંકલ્પો માટે ઓનલાઇન (PayU Test Mode) અથવા રોકડ/ચેક સહયોગની ઇચ્છા નોંધણી." },
+      { property: "og:title", content: "સહયોગ આપો | અમૃત મહોત્સવ 2026" },
+      { property: "og:description", content: "ઓનલાઇન અથવા રોકડ/ચેક દ્વારા સહયોગ." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
   component: DonatePage,
 });
 
+const categoriesList = () => [supportContent.generalCategory, ...supportProjects.map(p => p.title)];
+
 function DonatePage() {
+  const [choice, setChoice] = useState<"online" | "offline" | null>(null);
+  const card = "flex min-h-28 w-full items-start gap-4 rounded-lg border-2 p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  return (
+    <main className="min-h-screen bg-background px-5 py-10 font-gujarati text-foreground">
+      <div className="mx-auto max-w-xl">
+        <Link to="/support" className="inline-flex min-h-12 items-center gap-2 text-sm font-bold"><ArrowLeft className="h-4 w-4" />સહયોગ પેજ પર પાછા જાઓ</Link>
+        <h1 className="mt-4 text-3xl font-bold">{donateContent.landingTitle}</h1>
+        <p className="mt-3 leading-7 text-muted-foreground">{donateContent.landingIntro}</p>
+        <div className="mt-6 grid gap-4" role="group" aria-label={donateContent.landingTitle}>
+          <button type="button" aria-pressed={choice === "online"} onClick={() => setChoice("online")} className={`${card} ${choice === "online" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
+            <CreditCard className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" /><span><span className="block text-lg font-bold">{donateContent.onlineChoiceTitle}</span><span className="mt-1 inline-block rounded-md border border-destructive px-2 py-0.5 text-xs font-bold text-destructive">{donateContent.testBadge}</span><span className="mt-2 block text-sm leading-6 text-muted-foreground">{donateContent.onlineChoiceBody}</span></span>
+          </button>
+          <button type="button" aria-pressed={choice === "offline"} onClick={() => setChoice("offline")} className={`${card} ${choice === "offline" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
+            <Banknote className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" /><span><span className="block text-lg font-bold">{donateContent.offlineChoiceTitle}</span><span className="mt-2 block text-sm leading-6 text-muted-foreground">{donateContent.offlineChoiceBody}</span></span>
+          </button>
+        </div>
+        {choice === "online" ? <OnlineForm /> : choice === "offline" ? <OfflineForm /> : null}
+        <p className="mt-10 text-center text-sm"><a href={supportInquiry.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4"><MessageCircle className="h-4 w-4" aria-hidden="true" />{donateContent.helpLabel}</a></p>
+      </div>
+    </main>
+  );
+}
+
+function OnlineForm() {
   const start = useServerFn(initiateDonation);
-  const categories = [supportContent.generalCategory, ...supportProjects.map(p => p.title)];
+  const categories = categoriesList();
   const [form, setForm] = useState({ amount: "", category: categories[0], name: "", email: "", phone: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,11 +75,10 @@ function DonatePage() {
 
   const field = "mt-2 min-h-12 w-full";
   return (
-    <main className="min-h-screen bg-background px-5 py-10 font-gujarati text-foreground">
-      <div className="mx-auto max-w-xl">
-        <Link to="/support" className="inline-flex min-h-12 items-center gap-2 text-sm font-bold"><ArrowLeft className="h-4 w-4" />સહયોગ પેજ પર પાછા જાઓ</Link>
-        <p className="mt-4 inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{donateContent.testBadge}</p>
-        <h1 className="mt-4 text-3xl font-bold">{donateContent.title}</h1>
+    <section aria-labelledby="online-title" className="mt-10 border-t pt-8">
+      <div>
+        <p className="inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{donateContent.testBadge}</p>
+        <h2 id="online-title" className="mt-4 text-2xl font-bold">{donateContent.title}</h2>
         <p className="mt-3 leading-7 text-muted-foreground">{donateContent.intro}</p>
         <form noValidate onSubmit={submit} className="mt-8 space-y-5">
           <div><Label htmlFor="d-amount">{supportContent.amountLabel}</Label><Input id="d-amount" inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} className={field} /></div>
@@ -62,6 +91,60 @@ function DonatePage() {
           <Button type="submit" size="lg" disabled={busy} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.redirecting : donateContent.submit}</Button>
         </form>
       </div>
-    </main>
+    </section>
+  );
+}
+
+function OfflineForm() {
+  const send = useServerFn(submitDonationInterest);
+  const categories = categoriesList();
+  const [form, setForm] = useState({ name: "", phone: "", email: "", category: categories[0], amount: "", method: "" as "" | "cash" | "cheque", city: "", message: "", website: "" });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setForm({ ...form, [k]: e.target.value }); setError(""); };
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!donationInterestInput.safeParse(form).success) { setError(donateContent.offlineInvalid); return; }
+    setBusy(true);
+    try {
+      const res = await send({ data: form });
+      if (res.ok) setDone(true); else setError(donateContent.offlineServerError);
+    } catch { setError(donateContent.offlineServerError); }
+    setBusy(false);
+  }
+
+  if (done) return (
+    <section role="status" aria-live="polite" className="mt-10 rounded-lg border-2 border-primary bg-primary/5 p-6">
+      <h2 className="text-2xl font-bold">{donateContent.offlineThanksTitle}</h2>
+      <p className="mt-3 leading-7">{donateContent.offlineThanksBody}</p>
+    </section>
+  );
+
+  const field = "mt-2 min-h-12 w-full";
+  const box = `${field} rounded-md border border-input bg-background px-3`;
+  return (
+    <section aria-labelledby="offline-title" className="mt-10 border-t pt-8">
+      <h2 id="offline-title" className="text-2xl font-bold">{donateContent.offlineTitle}</h2>
+      <p className="mt-3 rounded-md border border-destructive p-3 text-sm font-bold leading-6 text-destructive">{donateContent.offlineNotice}</p>
+      <form noValidate onSubmit={submit} className="mt-6 space-y-5">
+        <div className="hidden" aria-hidden="true"><label htmlFor="o-website">Website</label><input id="o-website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} /></div>
+        <div><Label htmlFor="o-name">{donateContent.offlineNameLabel} *</Label><Input id="o-name" autoComplete="name" maxLength={80} value={form.name} onChange={set("name")} className={field} /></div>
+        <div><Label htmlFor="o-phone">{donateContent.phoneLabel} *</Label><Input id="o-phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} className={field} /></div>
+        <div><Label htmlFor="o-email">{donateContent.offlineEmailLabel}</Label><Input id="o-email" type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} className={field} /></div>
+        <div><Label htmlFor="o-cat">{supportContent.categoryLabel} *</Label>
+          <select id="o-cat" value={form.category} onChange={set("category")} className={box}>{categories.map(c => <option key={c}>{c}</option>)}</select></div>
+        <div><Label htmlFor="o-amount">{donateContent.expectedAmountLabel} *</Label><Input id="o-amount" inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} className={field} /></div>
+        <fieldset><legend className="text-sm font-medium">{donateContent.methodLabel} *</legend>
+          <div className="mt-2 grid grid-cols-2 gap-3">{(["cash", "cheque"] as const).map(m => (
+            <label key={m} className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-md border px-3 ${form.method === m ? "border-primary bg-primary/5" : "border-input"}`}>
+              <input type="radio" name="o-method" value={m} checked={form.method === m} onChange={() => { setForm({ ...form, method: m }); setError(""); }} />{m === "cash" ? donateContent.methodCash : donateContent.methodCheque}</label>))}</div></fieldset>
+        <div><Label htmlFor="o-city">{donateContent.cityLabel}</Label><Input id="o-city" maxLength={80} value={form.city} onChange={set("city")} className={field} /></div>
+        <div><Label htmlFor="o-msg">{donateContent.messageLabel}</Label><textarea id="o-msg" rows={4} maxLength={500} value={form.message} onChange={set("message")} className={`${box} py-2`} /></div>
+        {error ? <p role="alert" className="text-sm font-bold text-destructive">{error}</p> : null}
+        <Button type="submit" size="lg" disabled={busy} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.offlineSending : donateContent.offlineSubmit}</Button>
+      </form>
+    </section>
   );
 }
