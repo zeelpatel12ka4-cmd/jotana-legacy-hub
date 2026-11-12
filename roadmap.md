@@ -53,4 +53,4 @@
 - [x] PayU Test Mode hosted checkout (waiting on owner test key/salt) on /support: Cloud DB, server hash, verified return/webhook, owner setup notes; no live keys, no publish.
 
 - [x] Donation portal phase 1–2: /donate two-choice landing, cash/cheque interest form saved privately, /support CTA to /donate, WhatsApp secondary
-- [ ] Admin view of online donations vs offline interests (waiting on owner: first admin email/role)
+- [x] Admin view of online donations vs offline interests (role claim pending owner first Google sign-in)
