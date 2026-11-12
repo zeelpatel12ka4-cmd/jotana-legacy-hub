@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Make committee records readable as mobile cards while preserving desktop tables and all donation/access rules; 54 tests, clean preview build, authenticated empty-state and browser-only sample-record checks at 360/390/412/1280px passed without publishing or donor-data writes.
+
 - [x] Apply approved Support-only proposal/donor corrections, genuine institutional context photos, project WhatsApp enquiries, same-page scroll and validated custom amount; 38 tests and 360/390/412/1280px checks passed without publishing. New hostel, Sanskar centre and educational support are text-only; all figures remain pending trustee confirmation. Industry 4.0 remains separate outside Support, unchanged by scope.
 
 - [x] Integrate final October 16 Connect posters unchanged, update six-row navigation and Part 2 hotspots; 14 tests and 320/360/390/412/1280px browser checks passed without publishing. External provider availability remains separate from verified hotspot destinations.

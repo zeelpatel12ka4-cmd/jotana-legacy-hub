@@ -20,6 +20,10 @@ export const Route = createFileRoute("/_authenticated/admin")({
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const date = (s: string | null) => (s ? new Date(s).toLocaleString("en-IN") : "—");
 
+function RecordField({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="min-w-0"><dt className="text-sm font-medium text-muted-foreground">{label}</dt><dd className="mt-1 min-w-0 whitespace-pre-wrap text-base leading-relaxed [overflow-wrap:anywhere]">{children}</dd></div>;
+}
+
 function AdminPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -37,10 +41,10 @@ function AdminPage() {
   useEffect(() => { if (access.isError) navigate({ to: "/auth", replace: true }); }, [access.isError, navigate]);
 
   const shell = (body: React.ReactNode) => (
-    <main className="min-h-screen bg-background px-4 py-8 text-foreground">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">Donation records</h1>
-          <Button variant="outline" className="min-h-11" onClick={signOut}>Sign out</Button></div>
+    <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:py-8">
+      <div className="mx-auto min-w-0 max-w-6xl">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between"><h1 className="min-w-0 text-xl font-bold sm:text-2xl">Donation records</h1>
+          <Button variant="outline" className="min-h-12 shrink-0" onClick={signOut}>Sign out</Button></div>
         {body}
       </div>
     </main>
@@ -50,32 +54,70 @@ function AdminPage() {
   if (dash.isLoading) return shell(<p className="mt-8">Loading…</p>);
   if (dash.isError || !dash.data) return shell(<p role="alert" className="mt-8 text-destructive">Records could not be loaded.</p>);
   const d = dash.data;
+  const statusControl = (r: (typeof d.interests)[number]) => (
+    <select aria-label={`Follow-up status for ${r.donor_name}`} value={r.follow_up_status} disabled={mut.isPending}
+      onChange={e => mut.mutate({ id: r.id, status: e.target.value as (typeof FOLLOW_UP_STATUSES)[number] })}
+      className="min-h-12 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 lg:w-auto">
+      {FOLLOW_UP_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+    </select>
+  );
 
   return shell(<>
-    <p className="mt-3 inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">PayU is in TEST MODE — test payments are not real money</p>
-    <Tabs defaultValue="online" className="mt-6">
-      <TabsList className="h-auto flex-wrap"><TabsTrigger value="online" className="min-h-11">Verified online donations</TabsTrigger><TabsTrigger value="offline" className="min-h-11">Cash/Cheque interests (not received)</TabsTrigger></TabsList>
-      <TabsContent value="online">
+    <p className="mt-3 inline-block rounded-md border border-destructive px-3 py-2 text-sm font-bold text-destructive">PayU is in TEST MODE — test payments are not real money</p>
+    <Tabs defaultValue="online" className="mt-6 min-w-0">
+      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-2"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Verified online donations</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger></TabsList>
+      <TabsContent value="online" className="min-w-0">
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Received (verified, live mode)</p><p className="text-2xl font-bold">{inr(d.onlineSummary.receivedTotal)}</p><p className="text-xs">{d.onlineSummary.receivedCount} payments</p></div>
           <div className="rounded-lg border border-dashed p-4"><p className="text-sm text-muted-foreground">Test Mode successes — not real money</p><p className="text-2xl font-bold">{inr(d.onlineSummary.testSuccessTotal)}</p><p className="text-xs">{d.onlineSummary.testSuccessCount} test payments</p></div>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Only payments PayU marked success and our server verified by hash are listed. Pending and failed attempts are excluded.</p>
-        <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead><tr className="border-b">{["Verified", "Donor", "Contact", "Category", "Amount", "Mode", "PayU ID / Txn"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Only payments PayU marked success and our server verified by hash are listed. Pending and failed attempts are excluded.</p>
+        <div className="mt-4 grid min-w-0 gap-4 lg:hidden">
+          {d.online.length === 0 ? <p className="py-4 text-muted-foreground">No verified online donations yet.</p> : d.online.map(r => (
+            <article key={r.txnid} aria-label={`Online donation from ${r.donor_name}`} className="min-w-0 rounded-lg border bg-card p-4 text-card-foreground">
+              <dl className="grid min-w-0 gap-4">
+                <RecordField label="Verification date">{date(r.verified_at)}</RecordField>
+                <RecordField label="Donor">{r.donor_name}</RecordField>
+                <RecordField label="Contact">{r.donor_phone}<br />{r.donor_email}</RecordField>
+                <RecordField label="Category">{r.category}</RecordField>
+                <RecordField label="Amount"><strong>{inr(r.amount)}</strong></RecordField>
+                <RecordField label="Mode">{r.mode === "live" ? "Live" : "TEST — not real money"}</RecordField>
+                <RecordField label="PayU ID">{r.payu_mihpayid ?? "—"}</RecordField>
+                <RecordField label="Transaction ID">{r.txnid}</RecordField>
+              </dl>
+            </article>
+          ))}
+        </div>
+        <div className="mt-4 hidden min-w-0 overflow-x-auto lg:block"><table className="w-full min-w-[720px] text-left text-sm"><thead><tr className="border-b">{["Verified", "Donor", "Contact", "Category", "Amount", "Mode", "PayU ID / Txn"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
           <tbody>{d.online.length === 0 ? <tr><td colSpan={7} className="p-4 text-muted-foreground">No verified online donations yet.</td></tr> : d.online.map(r => (
             <tr key={r.txnid} className="border-b align-top"><td className="p-2">{date(r.verified_at)}</td><td className="p-2">{r.donor_name}</td><td className="p-2">{r.donor_phone}<br />{r.donor_email}</td><td className="p-2">{r.category}</td>
               <td className="p-2 font-bold">{inr(r.amount)}</td><td className="p-2">{r.mode === "live" ? "Live" : "TEST"}</td><td className="p-2 break-all">{r.payu_mihpayid ?? "—"}<br />{r.txnid}</td></tr>))}</tbody></table></div>
       </TabsContent>
-      <TabsContent value="offline">
+      <TabsContent value="offline" className="min-w-0">
         <p role="note" className="mt-4 rounded-md border border-destructive p-3 text-sm font-bold text-destructive">Interest only — not money received. These expected amounts are never included in received totals and are not receipts.</p>
         <div className="mt-4 rounded-lg border border-dashed p-4"><p className="text-sm text-muted-foreground">Expected (pledged interest, not received)</p><p className="text-2xl font-bold">{inr(d.interestSummary.expectedTotal)}</p><p className="text-xs">{d.interestSummary.count} interests</p></div>
-        <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[820px] text-left text-sm"><thead><tr className="border-b">{["Submitted", "Donor", "Contact", "Category", "Expected amount", "Method", "City / message", "Follow-up"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
+        <div className="mt-4 grid min-w-0 gap-4 lg:hidden">
+          {d.interests.length === 0 ? <p className="py-4 text-muted-foreground">No interests yet.</p> : d.interests.map(r => (
+            <article key={r.id} aria-label={`Cash or cheque interest from ${r.donor_name}`} className="min-w-0 rounded-lg border bg-card p-4 text-card-foreground">
+              <dl className="grid min-w-0 gap-4">
+                <RecordField label="Submitted">{date(r.created_at)}</RecordField>
+                <RecordField label="Donor">{r.donor_name}</RecordField>
+                <RecordField label="Contact">{r.donor_phone}<br />{r.donor_email || "—"}</RecordField>
+                <RecordField label="Category">{r.category}</RecordField>
+                <RecordField label="Expected amount"><strong>{inr(r.expected_amount)}</strong> <span className="text-sm text-muted-foreground">(not received)</span></RecordField>
+                <RecordField label="Method">{r.preferred_method === "cash" ? "Cash" : "Cheque"}</RecordField>
+                <RecordField label="City">{r.city || "—"}</RecordField>
+                <RecordField label="Message">{r.message || "—"}</RecordField>
+                <RecordField label="Follow-up status">{statusControl(r)}</RecordField>
+              </dl>
+            </article>
+          ))}
+        </div>
+        <div className="mt-4 hidden min-w-0 overflow-x-auto lg:block"><table className="w-full min-w-[820px] text-left text-sm"><thead><tr className="border-b">{["Submitted", "Donor", "Contact", "Category", "Expected amount", "Method", "City / message", "Follow-up"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
           <tbody>{d.interests.length === 0 ? <tr><td colSpan={8} className="p-4 text-muted-foreground">No interests yet.</td></tr> : d.interests.map(r => (
             <tr key={r.id} className="border-b align-top"><td className="p-2">{date(r.created_at)}</td><td className="p-2">{r.donor_name}</td><td className="p-2">{r.donor_phone}<br />{r.donor_email ?? ""}</td><td className="p-2">{r.category}</td>
               <td className="p-2">{inr(r.expected_amount)} <span className="text-xs text-muted-foreground">(expected)</span></td><td className="p-2">{r.preferred_method === "cash" ? "Cash" : "Cheque"}</td><td className="p-2">{r.city ?? ""}{r.message ? <><br /><span className="text-muted-foreground">{r.message}</span></> : null}</td>
-              <td className="p-2"><select aria-label={`Follow-up status for ${r.donor_name}`} value={r.follow_up_status} disabled={mut.isPending}
-                onChange={e => mut.mutate({ id: r.id, status: e.target.value as (typeof FOLLOW_UP_STATUSES)[number] })} className="min-h-11 rounded-md border border-input bg-background px-2">
-                {FOLLOW_UP_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}</select></td></tr>))}</tbody></table></div>
+              <td className="p-2">{statusControl(r)}</td></tr>))}</tbody></table></div>
         {mut.isError ? <p role="alert" className="mt-2 text-sm text-destructive">Status could not be updated.</p> : null}
       </TabsContent>
     </Tabs>
