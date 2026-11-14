@@ -1,1 +1,2 @@
-export const PAYMENT_LINK = "PASTE_FINAL_PAYMENT_LINK_HERE";
+// Contribution intent always enters the existing portal; project-to-purpose mappings are not inferred.
+export const DONATION_PATH = "/donate" as const;

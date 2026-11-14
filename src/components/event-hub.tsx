@@ -39,7 +39,6 @@ import {
   homeContent,
   generalInquiryMessage,
   institutionalPhotos,
-  developmentProjects,
   developmentSection,
   educationEcosystem,
   event,
@@ -52,8 +51,11 @@ import {
   reunion,
   sjkmStory,
   supportInquiry,
+  supportContent,
   visionInitiatives,
 } from "@/lib/event-content";
+
+import { DONATION_PATH } from "@/lib/support-config";
 
 const placeholder = () => toast("લિંક ટૂંક સમયમાં જોડાશે");
 const whatsappMessage = encodeURIComponent(generalInquiryMessage);
@@ -200,7 +202,7 @@ function Reunion() {
 }
 
 function Development() {
-  return <section id="future" className="bg-surface-warm py-12 font-gujarati md:py-16"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow={developmentSection.eyebrow} title={developmentSection.title} intro={homeContent.developmentIntro} /><Button asChild size="lg" className="mt-6"><Link to="/support">{homeContent.developmentCta}<ArrowRight /></Link></Button><Button asChild variant="outline" className="ml-3 mt-6 min-h-12"><a href={supportInquiry.href} target="_blank" rel="noreferrer">{supportInquiry.cta}<MessageCircle /></a></Button></Reveal></div></section>;
+  return <section id="future" className="bg-surface-warm py-12 font-gujarati md:py-16"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow={developmentSection.eyebrow} title={developmentSection.title} intro={homeContent.developmentIntro} /><Button asChild size="lg" className="mt-6"><Link to="/support">{homeContent.developmentCta}<ArrowRight /></Link></Button><Button asChild variant="outline" className="ml-3 mt-6 min-h-12"><Link to={DONATION_PATH}>{supportContent.projectCta}<HeartHandshake /></Link></Button></Reveal></div></section>;
 }
 
 function FutureVision() {

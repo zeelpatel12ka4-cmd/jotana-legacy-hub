@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Final launch review: all contribution CTAs resolve to /donate; 65 tests and automatic build passed; seven public/admin views checked at 360/390/412/1280px, including 40 actual CTA clicks and signed-in filtering/collection purpose display. Records unchanged (6 initiated TEST payments, 1 interest, 0 collections); callback still blocked by preview HTTP 401. No publishing.
 
 - [x] Committee demonstration: approved purposes, inherited collection purpose, segregated test accounting and authoritative TEST PayU verification; 64 tests and automatic build passed, signed-in admin and donor forms checked at 360/390/412/1280px without writes or publishing. Full PayU return remains unverified: preview callback hosting returns 401; no payment was created or completed.
 

@@ -126,7 +126,7 @@ export const generalInquiryMessage = "જય હિંદ! અમૃત મહ�
 
 export const supportInquiry = {
   href: `https://wa.me/${event.primaryWhatsapp}?text=${encodeURIComponent("નમસ્તે, હું અમૃત મહોત્સવ 2026ના વિકાસ સંકલ્પોમાં સહયોગ આપવા ઇચ્છું છું. કૃપા કરીને મને વધુ માહિતી આપશો.")}`,
-  cta: "સહયોગ વિશે વાત કરો",
+  cta: "WhatsApp પર માહિતી માટે સંપર્ક કરો",
 };
 
 export const legacyIntro = [
@@ -295,13 +295,13 @@ export const supportContent = {
   donorHeading: "પ્રસ્તાવિત દાતા / સહયોગ શ્રેણીઓ",
   donorNotice: "તમામ રકમો અને વિગતો ટ્રસ્ટની પુષ્ટિને આધીન છે; નામકરણ અંગે કોઈ અધિકારનું વચન આપવામાં આવતું નથી.",
   projectCta: "સહયોગ આપો",
-  projectsCta: "મોટા પ્રોજેક્ટ સાથે જોડાઓ",
+  projectsCta: "વિકાસ સંકલ્પો જુઓ",
   generalCategory: "સામાન્ય શૈક્ષણિક સહયોગ",
   amountLabel: "સહયોગ રકમ (પૂર્ણ રૂપિયા)",
   categoryLabel: "સહયોગ શ્રેણી",
   amountError: "કૃપા કરીને શૂન્યથી મોટી, સુરક્ષિત મર્યાદામાં પૂર્ણ રૂપિયાની માન્ય રકમ દાખલ કરો. દશાંશ માન્ય નથી.",
   categoryError: "કૃપા કરીને માન્ય સહયોગ શ્રેણી પસંદ કરો.",
-  submitCta: "WhatsApp પર આગળ વધો",
+  submitCta: "પૂછપરછ માટે WhatsApp પર સંપર્ક કરો",
   enquiryNotice: "આ માત્ર સહયોગ અંગે પૂછપરછ છે, ચુકવણી નથી. WhatsApp સંદેશ આપમેળે મોકલાતો નથી. અધિકૃત સહયોગ વિગતો સત્તાવાર જાહેરાત પછી ઉપલબ્ધ થશે.",
 };
 
