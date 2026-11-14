@@ -1,0 +1,37 @@
+import { z } from "zod";
+import { donationPurposes } from "./event-content";
+import { PAYU_PRODUCT_INFO } from "./payu-hash";
+
+export const PAYU_TEST_VERIFY_ENDPOINT = "https://test.payu.in/merchant/postservice?form=2";
+export const verifyPaymentHashString = (key: string, txnid: string, salt: string) => `${key}|verify_payment|${txnid}|${salt}`;
+export type StoredOrder = { txnid: string; amount: number; donor_name: string; donor_email: string; category: string; mode: string };
+export function matchesCallbackOrder(fields: Record<string, string | undefined>, row: StoredOrder, key: string) {
+  const purpose = donationPurposes.some(p => p === row.category) ? row.category : "";
+  return row.mode === "test" && fields["key"] === key && fields["txnid"] === row.txnid
+    && /^\d+(\.\d{1,2})?$/.test(fields["amount"] ?? "") && Number(fields["amount"]) === row.amount
+    && fields["productinfo"] === PAYU_PRODUCT_INFO && fields["firstname"] === row.donor_name
+    && fields["email"] === row.donor_email && (fields["udf1"] ?? "") === purpose
+    && ["udf2", "udf3", "udf4", "udf5"].every(k => !fields[k]);
+}
+
+const transaction = z.object({
+  txnid: z.string(), amt: z.union([z.string().regex(/^\d+(\.\d{1,2})?$/), z.number().finite().positive()]),
+  productinfo: z.string(), firstname: z.string(), email: z.string().optional(), udf1: z.string().optional(),
+  mihpayid: z.union([z.string().min(1), z.number().positive()]).transform(String),
+  status: z.string(), unmappedstatus: z.string(), mode: z.string().optional(),
+});
+const response = z.object({ status: z.literal(1), transaction_details: z.record(z.unknown()) });
+
+// Missing, malformed, mismatched, authorized-only or unavailable responses never establish success.
+export function verifiedTestPayment(payload: unknown, row: StoredOrder, callbackPayuId: string) {
+  const parsed = response.safeParse(payload);
+  if (!parsed.success || row.mode !== "test") return null;
+  const result = transaction.safeParse(parsed.data.transaction_details[row.txnid]);
+  if (!result.success) return null;
+  const t = result.data;
+  if (t.txnid !== row.txnid || Number(t.amt) !== row.amount || t.productinfo !== PAYU_PRODUCT_INFO
+    || t.firstname !== row.donor_name || (t.email !== undefined && t.email !== row.donor_email)
+    || (t.udf1 !== undefined && t.udf1 !== (donationPurposes.some(p => p === row.category) ? row.category : ""))
+    || t.mihpayid !== callbackPayuId || t.status !== "success" || t.unmappedstatus !== "captured") return null;
+  return { id: t.mihpayid, mode: t.mode ?? null };
+}

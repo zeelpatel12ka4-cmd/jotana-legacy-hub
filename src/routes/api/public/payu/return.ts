@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PAYU_PRODUCT_INFO, responseHashString, safeEqualHex, sha512Hex } from "@/lib/payu-hash";
+import { responseHashString, safeEqualHex, sha512Hex } from "@/lib/payu-hash";
+import { matchesCallbackOrder, PAYU_TEST_VERIFY_ENDPOINT, verifiedTestPayment, verifyPaymentHashString } from "@/lib/payu-verification";
 
 // PayU posts the donor's browser here (surl/furl). Status is trusted only after reverse-hash
 // verification and a match against the stored transaction.
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/api/public/payu/return")({
         const salt = process.env["PAYU_TEST_SALT"];
         if (!key || !salt) return back();
 
+        if (Number(request.headers.get("content-length") ?? 0) > 32768) return back();
         let form: FormData;
         try { form = await request.formData(); } catch { return back(); }
         const get = (n: string) => { const v = form.get(n); return typeof v === "string" ? v : ""; };
@@ -20,26 +22,38 @@ export const Route = createFileRoute("/api/public/payu/return")({
         if (!/^SJKM[0-9a-f]{24}$/.test(txnid)) return back();
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: row } = await supabaseAdmin.from("donations").select("amount, donor_name, donor_email, status").eq("txnid", txnid).maybeSingle();
-        if (!row) return back();
+        const { data: row } = await supabaseAdmin.from("donations").select("txnid, amount, donor_name, donor_email, category, status, mode").eq("txnid", txnid).maybeSingle();
+        if (!row || row.mode !== "test") return back();
 
         const status = get("status");
         const fields = { key, txnid, amount: get("amount"), productinfo: get("productinfo"), firstname: get("firstname"), email: get("email"),
           udf1: get("udf1"), udf2: get("udf2"), udf3: get("udf3"), udf4: get("udf4"), udf5: get("udf5"), status, additional_charges: get("additional_charges") || undefined };
         const expected = await sha512Hex(responseHashString(fields, salt));
-        const matchesStored = get("key") === key && Number(fields.amount) === Number(row.amount) && fields.productinfo === PAYU_PRODUCT_INFO
-          && fields.firstname === row.donor_name && fields.email === row.donor_email;
+        const order = { ...row, amount: Number(row.amount) };
+        const matchesStored = matchesCallbackOrder({ ...fields, key: get("key") }, order, key);
         if (!safeEqualHex(get("hash"), expected) || !matchesStored) {
           console.error("PayU return rejected: hash or field mismatch", txnid);
           return back(txnid);
         }
 
-        // Idempotent: never downgrade a verified success.
+        // A signed browser return alone never establishes success. Reconcile directly with PayU TEST.
         if (row.status !== "success") {
-          const next = status === "success" ? "success" : status === "failure" ? "failure" : "pending";
-          await supabaseAdmin.from("donations").update({ status: next, payu_status: status, payu_mihpayid: get("mihpayid") || null,
-            payu_payment_mode: get("mode") || null, verified_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+          let verified: ReturnType<typeof verifiedTestPayment> = null;
+          try {
+            const hash = await sha512Hex(verifyPaymentHashString(key, txnid, salt));
+            const res = await fetch(PAYU_TEST_VERIFY_ENDPOINT, {
+              method: "POST", redirect: "error", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: new URLSearchParams({ key, command: "verify_payment", var1: txnid, hash }),
+              signal: AbortSignal.timeout(10000),
+            });
+            if (res.ok) verified = verifiedTestPayment(await res.json(), order, get("mihpayid"));
+          } catch { /* No provider body, key, salt or hash is ever logged. Keep pending. */ }
+          const now = new Date().toISOString();
+          const { error } = await supabaseAdmin.from("donations").update({ status: verified ? "success" : "pending", payu_status: status,
+            payu_mihpayid: verified?.id ?? (get("mihpayid") || null), payu_payment_mode: verified?.mode ?? null,
+            verified_at: verified ? now : null, updated_at: now })
             .eq("txnid", txnid).neq("status", "success");
+          if (error) console.error("PayU verified status could not be saved");
         }
         return back(txnid);
       },

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Committee demonstration: approved purposes, inherited collection purpose, segregated test accounting and authoritative TEST PayU verification; 64 tests and automatic build passed, signed-in admin and donor forms checked at 360/390/412/1280px without writes or publishing. Full PayU return remains unverified: preview callback hosting returns 401; no payment was created or completed.
+
 - [x] Make committee records readable as mobile cards while preserving desktop tables and all donation/access rules; 54 tests, clean preview build, authenticated empty-state and browser-only sample-record checks at 360/390/412/1280px passed without publishing or donor-data writes.
 
 - [x] Apply approved Support-only proposal/donor corrections, genuine institutional context photos, project WhatsApp enquiries, same-page scroll and validated custom amount; 38 tests and 360/390/412/1280px checks passed without publishing. New hostel, Sanskar centre and educational support are text-only; all figures remain pending trustee confirmation. Industry 4.0 remains separate outside Support, unchanged by scope.

@@ -4,16 +4,16 @@ import { z } from "zod";
 export const FOLLOW_UP_STATUSES = ["new", "contacted", "closed"] as const;
 export const followUpUpdateInput = z.object({ id: z.string().uuid(), status: z.enum(FOLLOW_UP_STATUSES) });
 
-export type OnlineRow = { status: string; mode: string; amount: number | string };
+export type OnlineRow = { status: string; mode: string; amount: number | string; verified_at?: string | null };
 export type InterestRow = { expected_amount: number | string };
 
 // Received total counts only PayU-verified successes in live mode. Test-mode successes are reported separately
 // and offline interests are never part of any received figure.
 export function summarizeOnline(rows: OnlineRow[]) {
-  const verified = rows.filter(r => r.status === "success");
+  const verified = rows.filter(r => r.status === "success" && Boolean(r.verified_at));
   const sum = (xs: OnlineRow[]) => xs.reduce((t, r) => t + Number(r.amount), 0);
   const live = verified.filter(r => r.mode === "live");
-  const test = verified.filter(r => r.mode !== "live");
+  const test = verified.filter(r => r.mode === "test");
   return { receivedTotal: sum(live), receivedCount: live.length, testSuccessTotal: sum(test), testSuccessCount: test.length };
 }
 

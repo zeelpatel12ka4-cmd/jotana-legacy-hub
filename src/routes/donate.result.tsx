@@ -13,6 +13,8 @@ export const Route = createFileRoute("/donate/result")({
       { name: "description", content: "PayU સહયોગ વ્યવહારની સ્થિતિ." },
       { property: "og:title", content: "સહયોગ સ્થિતિ | અમૃત મહોત્સવ 2026" },
       { property: "og:description", content: "PayU સહયોગ વ્યવહારની સ્થિતિ." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

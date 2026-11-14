@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { OfflineCollections } from "@/components/offline-collections";
-import { FOLLOW_UP_STATUSES } from "@/lib/admin-donations";
+import { FOLLOW_UP_STATUSES, summarizeCollections, summarizeInterests, summarizeOnline } from "@/lib/admin-donations";
+import { donationPurposes } from "@/lib/event-content";
 import { claimInitialAdmin, getAdminDashboard, updateInterestStatus } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -27,6 +28,7 @@ function RecordField({ label, children }: { label: string; children: React.React
 
 function AdminPage() {
   const navigate = useNavigate();
+  const [purpose, setPurpose] = useState("");
   const qc = useQueryClient();
   const claim = useServerFn(claimInitialAdmin);
   const load = useServerFn(getAdminDashboard);
@@ -54,7 +56,13 @@ function AdminPage() {
   if (!access.data?.isAdmin) return shell(<p role="alert" className="mt-8 rounded-md border border-destructive p-4 text-destructive">This account is not authorised to view donation records.</p>);
   if (dash.isLoading) return shell(<p className="mt-8">Loading…</p>);
   if (dash.isError || !dash.data) return shell(<p role="alert" className="mt-8 text-destructive">Records could not be loaded.</p>);
-  const d = dash.data;
+  const online = dash.data.online.filter(r => !purpose || r.category === purpose);
+  const interests = dash.data.interests.filter(r => !purpose || r.category === purpose);
+  const offlineSummary = summarizeCollections(interests.reduce((t, r) => t + r.expected_amount, 0), interests.flatMap(r => r.collections));
+  offlineSummary.outstanding = interests.reduce((t, r) => t + r.collection.outstanding, 0);
+  offlineSummary.excess = interests.reduce((t, r) => t + r.collection.excess, 0);
+  const d = { ...dash.data, online, interests, onlineSummary: summarizeOnline(online), interestSummary: summarizeInterests(interests), offlineSummary };
+  const purposes = [...donationPurposes, ...new Set([...dash.data.online, ...dash.data.interests].map(r => r.category).filter(c => !donationPurposes.some(p => p === c)))];
   const statusControl = (r: (typeof d.interests)[number]) => (
     <select aria-label={`Follow-up status for ${r.donor_name}`} value={r.follow_up_status} disabled={mut.isPending}
       onChange={e => mut.mutate({ id: r.id, status: e.target.value as (typeof FOLLOW_UP_STATUSES)[number] })}
@@ -65,14 +73,19 @@ function AdminPage() {
 
   return shell(<>
     <p className="mt-3 inline-block rounded-md border border-destructive px-3 py-2 text-sm font-bold text-destructive">PayU is in TEST MODE — test payments are not real money</p>
+    <label className="mt-4 grid gap-2 text-sm font-medium">Purpose filter
+      <select value={purpose} onChange={e => setPurpose(e.target.value)} className="min-h-12 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm sm:max-w-md">
+        <option value="">All purposes (including historical categories)</option>{purposes.map(p => <option key={p} value={p}>{p}</option>)}
+      </select>
+    </label>
     <Tabs defaultValue="online" className="mt-6 min-w-0">
-      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Verified online donations</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger><TabsTrigger value="collections" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Offline collections</TabsTrigger></TabsList>
+      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Online records · TEST MODE</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger><TabsTrigger value="collections" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Offline collections</TabsTrigger></TabsList>
       <TabsContent value="online" className="min-w-0">
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Received (verified, live mode)</p><p className="text-2xl font-bold">{inr(d.onlineSummary.receivedTotal)}</p><p className="text-xs">{d.onlineSummary.receivedCount} payments</p></div>
           <div className="rounded-lg border border-dashed p-4"><p className="text-sm text-muted-foreground">Test Mode successes — not real money</p><p className="text-2xl font-bold">{inr(d.onlineSummary.testSuccessTotal)}</p><p className="text-xs">{d.onlineSummary.testSuccessCount} test payments</p></div>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Only payments PayU marked success and our server verified by hash are listed. Pending and failed attempts are excluded.</p>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">All online attempts are listed. Only verified live successes count as real received funds. TEST records, including successful tests, are never real donations. Totals cover the displayed records (latest 500 online / interests and 2,000 collections), with the selected purpose filter.</p>
         <div className="mt-4 grid min-w-0 gap-4 lg:hidden">
           {d.online.length === 0 ? <p className="py-4 text-muted-foreground">No verified online donations yet.</p> : d.online.map(r => (
             <article key={r.txnid} aria-label={`Online donation from ${r.donor_name}`} className="min-w-0 rounded-lg border bg-card p-4 text-card-foreground">
@@ -80,7 +93,8 @@ function AdminPage() {
                 <RecordField label="Verification date">{date(r.verified_at)}</RecordField>
                 <RecordField label="Donor">{r.donor_name}</RecordField>
                 <RecordField label="Contact">{r.donor_phone}<br />{r.donor_email}</RecordField>
-                <RecordField label="Category">{r.category}</RecordField>
+                 <RecordField label="Purpose">{r.category}</RecordField>
+                 <RecordField label="Transaction status">{r.status}{r.mode === "test" ? " — TEST, not received funds" : ""}</RecordField>
                 <RecordField label="Amount"><strong>{inr(r.amount)}</strong></RecordField>
                 <RecordField label="Mode">{r.mode === "live" ? "Live" : "TEST — not real money"}</RecordField>
                 <RecordField label="PayU ID">{r.payu_mihpayid ?? "—"}</RecordField>
@@ -89,9 +103,9 @@ function AdminPage() {
             </article>
           ))}
         </div>
-        <div className="mt-4 hidden min-w-0 overflow-x-auto lg:block"><table className="w-full min-w-[720px] text-left text-sm"><thead><tr className="border-b">{["Verified", "Donor", "Contact", "Category", "Amount", "Mode", "PayU ID / Txn"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
+         <div className="mt-4 hidden min-w-0 overflow-x-auto lg:block"><table className="w-full min-w-[720px] text-left text-sm"><thead><tr className="border-b">{["Verified / status", "Donor", "Contact", "Purpose", "Amount", "Mode", "PayU ID / Txn"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
           <tbody>{d.online.length === 0 ? <tr><td colSpan={7} className="p-4 text-muted-foreground">No verified online donations yet.</td></tr> : d.online.map(r => (
-            <tr key={r.txnid} className="border-b align-top"><td className="p-2">{date(r.verified_at)}</td><td className="p-2">{r.donor_name}</td><td className="p-2">{r.donor_phone}<br />{r.donor_email}</td><td className="p-2">{r.category}</td>
+             <tr key={r.txnid} className="border-b align-top"><td className="p-2">{date(r.verified_at)}<br />{r.status}</td><td className="p-2">{r.donor_name}</td><td className="p-2">{r.donor_phone}<br />{r.donor_email}</td><td className="p-2">{r.category}</td>
               <td className="p-2 font-bold">{inr(r.amount)}</td><td className="p-2">{r.mode === "live" ? "Live" : "TEST"}</td><td className="p-2 break-all">{r.payu_mihpayid ?? "—"}<br />{r.txnid}</td></tr>))}</tbody></table></div>
       </TabsContent>
       <TabsContent value="offline" className="min-w-0">
@@ -104,7 +118,7 @@ function AdminPage() {
                 <RecordField label="Submitted">{date(r.created_at)}</RecordField>
                 <RecordField label="Donor">{r.donor_name}</RecordField>
                 <RecordField label="Contact">{r.donor_phone}<br />{r.donor_email || "—"}</RecordField>
-                <RecordField label="Category">{r.category}</RecordField>
+                 <RecordField label="Purpose">{r.category}</RecordField>
                 <RecordField label="Expected amount"><strong>{inr(r.expected_amount)}</strong> <span className="text-sm text-muted-foreground">(not received)</span></RecordField>
                 <RecordField label="Method">{r.preferred_method === "cash" ? "Cash" : "Cheque"}</RecordField>
                 <RecordField label="City">{r.city || "—"}</RecordField>
@@ -114,7 +128,7 @@ function AdminPage() {
             </article>
           ))}
         </div>
-        <div className="mt-4 hidden min-w-0 overflow-x-auto lg:block"><table className="w-full min-w-[820px] text-left text-sm"><thead><tr className="border-b">{["Submitted", "Donor", "Contact", "Category", "Expected amount", "Method", "City / message", "Follow-up"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
+         <div className="mt-4 hidden min-w-0 overflow-x-auto lg:block"><table className="w-full min-w-[820px] text-left text-sm"><thead><tr className="border-b">{["Submitted", "Donor", "Contact", "Purpose", "Expected amount", "Method", "City / message", "Follow-up"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
           <tbody>{d.interests.length === 0 ? <tr><td colSpan={8} className="p-4 text-muted-foreground">No interests yet.</td></tr> : d.interests.map(r => (
             <tr key={r.id} className="border-b align-top"><td className="p-2">{date(r.created_at)}</td><td className="p-2">{r.donor_name}</td><td className="p-2">{r.donor_phone}<br />{r.donor_email ?? ""}</td><td className="p-2">{r.category}</td>
               <td className="p-2">{inr(r.expected_amount)} <span className="text-xs text-muted-foreground">(expected)</span></td><td className="p-2">{r.preferred_method === "cash" ? "Cash" : "Cheque"}</td><td className="p-2">{r.city ?? ""}{r.message ? <><br /><span className="text-muted-foreground">{r.message}</span></> : null}</td>

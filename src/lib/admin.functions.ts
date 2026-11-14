@@ -24,7 +24,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [online, interests, collections] = await Promise.all([
       supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at")
-        .eq("status", "success").order("verified_at", { ascending: false }).limit(500),
+        .order("created_at", { ascending: false }).limit(500),
       supabaseAdmin.from("donation_interests").select("id, donor_name, donor_phone, donor_email, category, expected_amount, preferred_method, city, message, follow_up_status, created_at")
         .order("created_at", { ascending: false }).limit(500),
       supabaseAdmin.from("offline_collections").select("id, interest_id, amount, collected_on, mode, reference, notes, status, recorded_by_email, verified_at, reversed_at, reversal_reason, created_at")

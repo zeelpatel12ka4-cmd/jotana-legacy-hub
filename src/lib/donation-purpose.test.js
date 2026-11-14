@@ -1,0 +1,28 @@
+import { describe, expect, test } from "bun:test";
+import { donationPurposes } from "./event-content";
+import { donationInput } from "./donation-input";
+import { donationInterestInput } from "./donation-interest";
+import { recordCollectionInput } from "./admin-donations";
+
+describe("approved donation purposes", () => {
+  test("exact order with General Donation as new-form default", () => {
+    expect([...donationPurposes]).toEqual(["General Donation", "Boys Hostel", "Girls Hostel", "AI & Robotics Lab", "Industry 4.0 Manufacturing Lab", "Digital Smart Classrooms", "Innovation & Incubation Centre", "Student Scholarship Fund", "Green Campus Initiative", "School Bus / Transport Support", "Other Educational Development"]);
+    expect(donationPurposes[0]).toBe("General Donation");
+  });
+  test("both new-submission schemas preserve every approved purpose", () => {
+    const base = { name: "Test Donor", email: "test@example.com", phone: "9999900000", amount: "1234", method: "cash" };
+    for (const category of donationPurposes) {
+      expect(donationInput.parse({ ...base, category }).category).toBe(category);
+      expect(donationInterestInput.parse({ ...base, category }).category).toBe(category);
+    }
+    for (const category of [undefined, "", "General", "Unapproved Purpose"]) {
+      expect(donationInput.safeParse({ ...base, category }).success).toBe(false);
+      expect(donationInterestInput.safeParse({ ...base, category }).success).toBe(false);
+    }
+  });
+  test("collections accept only the originating interest, never an independent purpose", () => {
+    const result = recordCollectionInput.parse({ interestId: "00000000-0000-4000-8000-000000000001", amount: 10, collectedOn: "2026-01-01", mode: "cash", category: "Girls Hostel" });
+    expect(result.interestId).toBe("00000000-0000-4000-8000-000000000001");
+    expect(Object.hasOwn(result, "category")).toBe(false);
+  });
+});

@@ -1,15 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { MAX_DONATION_RUPEES, PAYU_PRODUCT_INFO, PAYU_TEST_ENDPOINT, newTxnId, requestHashString, sha512Hex } from "./payu-hash";
-
-export const donationInput = z.object({
-  amount: z.string().regex(/^[0-9]{1,9}$/).refine(v => Number(v) >= 1 && Number(v) <= MAX_DONATION_RUPEES),
-  category: z.string().trim().min(1).max(120),
-  name: z.string().trim().regex(/^[A-Za-z][A-Za-z .]{1,59}$/),
-  email: z.string().trim().email().max(120),
-  phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),
-});
+import { PAYU_PRODUCT_INFO, PAYU_TEST_ENDPOINT, newTxnId, requestHashString, sha512Hex } from "./payu-hash";
+import { donationInput } from "./donation-input";
 
 // Starts a Test Mode PayU transaction. Amount and hash are fixed server-side.
 export const initiateDonation = createServerFn({ method: "POST" })
@@ -23,7 +16,7 @@ export const initiateDonation = createServerFn({ method: "POST" })
     const txnid = newTxnId();
     const amount = `${Number(data.amount)}.00`;
     const fields = { key, txnid, amount, productinfo: PAYU_PRODUCT_INFO, firstname: data.name, email: data.email, phone: data.phone,
-      surl: `${origin}/api/public/payu/return`, furl: `${origin}/api/public/payu/return` };
+      udf1: data.category, surl: `${origin}/api/public/payu/return`, furl: `${origin}/api/public/payu/return` };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("donations").insert({

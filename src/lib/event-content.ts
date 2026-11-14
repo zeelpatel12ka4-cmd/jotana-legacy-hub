@@ -305,7 +305,15 @@ export const supportContent = {
   enquiryNotice: "આ માત્ર સહયોગ અંગે પૂછપરછ છે, ચુકવણી નથી. WhatsApp સંદેશ આપમેળે મોકલાતો નથી. અધિકૃત સહયોગ વિગતો સત્તાવાર જાહેરાત પછી ઉપલબ્ધ થશે.",
 };
 
+export const donationPurposes = [
+  "General Donation", "Boys Hostel", "Girls Hostel", "AI & Robotics Lab",
+  "Industry 4.0 Manufacturing Lab", "Digital Smart Classrooms", "Innovation & Incubation Centre",
+  "Student Scholarship Fund", "Green Campus Initiative", "School Bus / Transport Support",
+  "Other Educational Development",
+] as const;
+
 export const donateContent = {
+  purposeLabel: "સહયોગનો હેતુ / Purpose",
   landingTitle: "સહયોગ આપો",
   landingIntro: "શ્રી જોટાણા કેળવણી મંડળના શૈક્ષણિક વિકાસ સંકલ્પોમાં સહયોગ આપવા નીચેમાંથી એક રીત પસંદ કરો.",
   onlineChoiceTitle: "ઓનલાઇન સહયોગ (PayU)",
@@ -332,22 +340,22 @@ export const donateContent = {
   supportCta: "સહયોગ આપો — ઓનલાઇન અથવા રોકડ/ચેક",
   testBadge: "TEST MODE — કોઈ વાસ્તવિક ચુકવણી થતી નથી",
   title: "ઓનલાઇન સહયોગ (PayU)",
-  intro: "તમારી વિગતો ભરો. પછી તમને PayU ના સુરક્ષિત ચુકવણી પેજ પર મોકલવામાં આવશે. ચુકવણી PayU દ્વારા ચકાસાયા પછી જ સફળ ગણાશે.",
+  intro: "તમારી વિગતો ભરો. પછી તમને PayU TEST પેજ પર મોકલવામાં આવશે. આ માત્ર પરીક્ષણ છે — કોઈ વાસ્તવિક દાન, રસીદ કે કર પ્રમાણપત્ર નથી.",
   nameLabel: "નામ (અંગ્રેજી અક્ષરોમાં)",
   emailLabel: "ઇમેઇલ",
   phoneLabel: "મોબાઇલ નંબર (10 અંક)",
-  submit: "PayU પર ચુકવણી માટે આગળ વધો",
+  submit: "PayU TEST પર આગળ વધો",
   invalid: "કૃપા કરીને બધી વિગતો સાચી રીતે ભરો: રકમ ₹1 થી ₹1,00,00,000 પૂર્ણ રૂપિયામાં, નામ અંગ્રેજી અક્ષરોમાં, માન્ય ઇમેઇલ અને 10 અંકનો મોબાઇલ નંબર.",
   notConfigured: "ઓનલાઇન ચુકવણી હજી ગોઠવાઈ નથી. કૃપા કરીને WhatsApp દ્વારા સંપર્ક કરો.",
   serverError: "હાલ ચુકવણી શરૂ થઈ શકી નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.",
   redirecting: "PayU પર મોકલી રહ્યા છીએ…",
   linkCta: "સહયોગ આપો — ઓનલાઇન અથવા રોકડ/ચેક",
-  resultTitle: { success: "આભાર! ચુકવણી ચકાસાઈ ગઈ છે", failure: "ચુકવણી સફળ થઈ નથી", pending: "ચુકવણી પ્રક્રિયામાં છે", initiated: "ચુકવણી પૂર્ણ થઈ નથી", unknown: "વ્યવહાર મળ્યો નથી" },
+  resultTitle: { success: "PayU TEST વ્યવહાર ચકાસાયો", failure: "TEST વ્યવહાર સફળ થયો નથી", pending: "TEST વ્યવહારની ચકાસણી બાકી છે", initiated: "TEST વ્યવહાર પૂર્ણ થયો નથી", unknown: "વ્યવહાર મળ્યો નથી" },
   resultBody: {
-    success: "PayU દ્વારા તમારી ચુકવણીની પુષ્ટિ થઈ છે. રસીદ અંગે મંડળ તમારો સંપર્ક કરશે.",
-    failure: "કોઈ રકમ કપાઈ હોય તો તે બેંકના નિયમ મુજબ પરત થશે. તમે ફરી પ્રયાસ કરી શકો છો.",
-    pending: "બેંક તરફથી પુષ્ટિ બાકી છે. પુષ્ટિ પછી મંડળ તમારો સંપર્ક કરશે. ફરીથી ચુકવણી ન કરશો.",
-    initiated: "ચુકવણી પૂર્ણ થઈ નથી અથવા ચકાસી શકાઈ નથી. તમે ફરી પ્રયાસ કરી શકો છો.",
+    success: "PayU TEST દ્વારા પરીક્ષણની પુષ્ટિ થઈ છે. આ વાસ્તવિક દાન નથી; પ્રાપ્ત ભંડોળમાં ગણાતું નથી. કોઈ રસીદ કે કર પ્રમાણપત્ર આપવામાં આવતું નથી.",
+    failure: "આ માત્ર PayU TEST વ્યવહાર છે. કોઈ વાસ્તવિક દાન મળ્યું નથી. તમે ફરી પરીક્ષણ કરી શકો છો.",
+    pending: "PayU તરફથી અધિકૃત TEST ચકાસણી બાકી છે. આ વાસ્તવિક દાન કે પ્રાપ્ત ભંડોળ નથી.",
+    initiated: "TEST વ્યવહાર પૂર્ણ થયો નથી અથવા ચકાસી શકાયો નથી. આ વાસ્તવિક દાન કે પ્રાપ્ત ભંડોળ નથી.",
     unknown: "આ વ્યવહારની વિગતો ઉપલબ્ધ નથી. મદદ માટે WhatsApp પર સંપર્ક કરો.",
   },
 };

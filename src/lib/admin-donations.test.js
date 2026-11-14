@@ -9,9 +9,11 @@ describe("admin donation rules", () => {
   });
   test("received total counts only verified live successes", () => {
     const s = summarizeOnline([
-      { status: "success", mode: "live", amount: "500" }, { status: "pending", mode: "live", amount: 900 },
+      { status: "success", mode: "live", amount: "500", verified_at: "2026-11-14T10:00:00Z" }, { status: "pending", mode: "live", amount: 900 },
       { status: "failure", mode: "live", amount: 700 }, { status: "initiated", mode: "live", amount: 300 },
-      { status: "success", mode: "test", amount: 1000 },
+      { status: "success", mode: "test", amount: 1000, verified_at: "2026-11-14T10:00:00Z" },
+      { status: "success", mode: "live", amount: 2000, verified_at: null },
+      { status: "success", mode: "unknown", amount: 3000, verified_at: "2026-11-14T10:00:00Z" },
     ]);
     expect(s).toEqual({ receivedTotal: 500, receivedCount: 1, testSuccessTotal: 1000, testSuccessCount: 1 });
   });

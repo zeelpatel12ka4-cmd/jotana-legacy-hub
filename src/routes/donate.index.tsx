@@ -5,10 +5,11 @@ import { ArrowLeft, Banknote, CreditCard, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { donateContent, supportContent, supportInquiry, supportProjects } from "@/lib/event-content";
+import { donateContent, donationPurposes, supportContent, supportInquiry } from "@/lib/event-content";
 import { donationInterestInput } from "@/lib/donation-interest";
 import { submitDonationInterest } from "@/lib/donation-interest.functions";
-import { donationInput, initiateDonation } from "@/lib/donation.functions";
+import { initiateDonation } from "@/lib/donation.functions";
+import { donationInput } from "@/lib/donation-input";
 
 export const Route = createFileRoute("/donate/")({
   head: () => ({
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/donate/")({
   component: DonatePage,
 });
 
-const categoriesList = () => [supportContent.generalCategory, ...supportProjects.map(p => p.title)];
+const categoriesList = () => donationPurposes;
 
 function DonatePage() {
   const [choice, setChoice] = useState<"online" | "offline" | null>(null);
@@ -54,7 +55,7 @@ function DonatePage() {
 function OnlineForm() {
   const start = useServerFn(initiateDonation);
   const categories = categoriesList();
-  const [form, setForm] = useState({ amount: "", category: categories[0], name: "", email: "", phone: "" });
+  const [form, setForm] = useState({ amount: "", category: categories[0] as string, name: "", email: "", phone: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => { setForm({ ...form, [k]: e.target.value }); setError(""); };
@@ -82,8 +83,8 @@ function OnlineForm() {
         <p className="mt-3 leading-7 text-muted-foreground">{donateContent.intro}</p>
         <form noValidate onSubmit={submit} className="mt-8 space-y-5">
           <div><Label htmlFor="d-amount">{supportContent.amountLabel}</Label><Input id="d-amount" inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} className={field} /></div>
-          <div><Label htmlFor="d-cat">{supportContent.categoryLabel}</Label>
-            <select id="d-cat" value={form.category} onChange={set("category")} className={`${field} rounded-md border border-input bg-background px-3`}>{categories.map(c => <option key={c}>{c}</option>)}</select></div>
+          <div><Label htmlFor="d-cat">{donateContent.purposeLabel} *</Label>
+            <select id="d-cat" required value={form.category} onChange={set("category")} className={`${field} rounded-md border border-input bg-background px-3 text-sm`}>{categories.map(c => <option key={c}>{c}</option>)}</select></div>
           <div><Label htmlFor="d-name">{donateContent.nameLabel}</Label><Input id="d-name" autoComplete="name" maxLength={60} value={form.name} onChange={set("name")} className={field} /></div>
           <div><Label htmlFor="d-email">{donateContent.emailLabel}</Label><Input id="d-email" type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} className={field} /></div>
           <div><Label htmlFor="d-phone">{donateContent.phoneLabel}</Label><Input id="d-phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} className={field} /></div>
@@ -98,7 +99,7 @@ function OnlineForm() {
 function OfflineForm() {
   const send = useServerFn(submitDonationInterest);
   const categories = categoriesList();
-  const [form, setForm] = useState({ name: "", phone: "", email: "", category: categories[0], amount: "", method: "" as "" | "cash" | "cheque", city: "", message: "", website: "" });
+  const [form, setForm] = useState({ name: "", phone: "", email: "", category: categories[0] as string, amount: "", method: "" as "" | "cash" | "cheque", city: "", message: "", website: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -133,8 +134,8 @@ function OfflineForm() {
         <div><Label htmlFor="o-name">{donateContent.offlineNameLabel} *</Label><Input id="o-name" autoComplete="name" maxLength={80} value={form.name} onChange={set("name")} className={field} /></div>
         <div><Label htmlFor="o-phone">{donateContent.phoneLabel} *</Label><Input id="o-phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} className={field} /></div>
         <div><Label htmlFor="o-email">{donateContent.offlineEmailLabel}</Label><Input id="o-email" type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} className={field} /></div>
-        <div><Label htmlFor="o-cat">{supportContent.categoryLabel} *</Label>
-          <select id="o-cat" value={form.category} onChange={set("category")} className={box}>{categories.map(c => <option key={c}>{c}</option>)}</select></div>
+        <div><Label htmlFor="o-cat">{donateContent.purposeLabel} *</Label>
+          <select id="o-cat" required value={form.category} onChange={set("category")} className={`${box} text-sm`}>{categories.map(c => <option key={c}>{c}</option>)}</select></div>
         <div><Label htmlFor="o-amount">{donateContent.expectedAmountLabel} *</Label><Input id="o-amount" inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} className={field} /></div>
         <fieldset><legend className="text-sm font-medium">{donateContent.methodLabel} *</legend>
           <div className="mt-2 grid grid-cols-2 gap-3">{(["cash", "cheque"] as const).map(m => (

@@ -60,7 +60,7 @@ function InterestCollections({ r }: { r: Interest }) {
     <article aria-label={`Offline collections for ${r.donor_name}`} className="min-w-0 rounded-lg border bg-card p-4 text-card-foreground">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-base font-bold [overflow-wrap:anywhere]">{r.donor_name}</h3>
-        <span className="text-sm text-muted-foreground">{r.donor_phone} · {r.category}</span>
+        <span className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{r.donor_phone} · Purpose: {r.category}</span>
       </div>
       <Figures s={r.collection} />
       {r.collections.length > 0 ? (
@@ -68,7 +68,8 @@ function InterestCollections({ r }: { r: Interest }) {
           {r.collections.map(c => (
             <li key={c.id} className={`rounded-md border p-3 text-sm ${c.status === "reversed" ? "opacity-60" : ""}`}>
               <div className="flex flex-wrap justify-between gap-2"><strong>{inr(c.amount)} · {c.mode === "cash" ? "Cash" : "Cheque"}</strong><span>{c.collected_on}</span></div>
-              <p className="mt-1">{statusLabel[c.status] ?? c.status}</p>
+               <p className="mt-1">{statusLabel[c.status] ?? c.status}</p>
+               <p className="[overflow-wrap:anywhere]">Purpose: {r.category}</p>
               {c.reference ? <p className="[overflow-wrap:anywhere]">Ref: {c.reference}</p> : null}
               {c.notes ? <p className="text-muted-foreground [overflow-wrap:anywhere]">{c.notes}</p> : null}
               {c.reversal_reason ? <p className="text-muted-foreground">Reversal: {c.reversal_reason}</p> : null}
@@ -85,6 +86,7 @@ function InterestCollections({ r }: { r: Interest }) {
       ) : <p className="mt-3 text-sm text-muted-foreground">No collections recorded.</p>}
       {open ? (
         <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
+           <p className="text-sm sm:col-span-2 [overflow-wrap:anywhere]">Purpose (linked interest): <strong>{r.category}</strong></p>
           <label className="grid gap-1 text-sm">Amount received (₹)<input name="amount" type="number" min="0.01" step="0.01" required inputMode="decimal" className={field} /></label>
           <label className="grid gap-1 text-sm">Collection date<input name="collectedOn" type="date" required max={new Date().toISOString().slice(0, 10)} className={field} /></label>
           <label className="grid gap-1 text-sm">Mode<select name="mode" defaultValue={r.preferred_method === "cheque" ? "cheque" : "cash"} className={field}><option value="cash">Cash</option><option value="cheque">Cheque</option></select></label>

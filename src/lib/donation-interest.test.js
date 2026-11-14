@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { donationInterestInput } from "./donation-interest";
 
-const ok = { name: "Ramesh Patel", phone: "9081388831", category: "સામાન્ય", amount: "5000", method: "cheque" };
+const ok = { name: "Ramesh Patel", phone: "9081388831", category: "General Donation", amount: "5000", method: "cheque" };
 const parse = (o) => donationInterestInput.safeParse({ ...ok, ...o }).success;
 
 describe("offline donation interest", () => {
