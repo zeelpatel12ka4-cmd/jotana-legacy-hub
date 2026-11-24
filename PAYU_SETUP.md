@@ -1,0 +1,28 @@
+# PayU Setup (SJKM donations)
+
+> **WARNING: Do not publish with Live enabled and do not set `PAYU_MODE=live` until the owner gives explicit written approval and the pending steps below are verified.**
+
+## Mode selection (server-only)
+- Default is **TEST**: `PAYU_MODE` unset, empty or `test` -> `https://test.payu.in/_payment`.
+- **Live** only when `PAYU_MODE=live` AND the request is HTTPS on an allowlisted host: `sjkmjotana.org`, `www.sjkmjotana.org`, `amrutparv.sjkmjotana.org`. Any other value or host -> checkout blocked.
+- Each donation row stores its mode; the return handler uses the row's mode (never the current setting) to pick credentials and the verify endpoint.
+
+## Secret names (values never in code, logs or chat)
+- TEST: `PAYU_TEST_KEY`, `PAYU_TEST_SALT`
+- Live: `PAYU_LIVE_KEY`, `PAYU_LIVE_SALT`
+- Switch: `PAYU_MODE` (currently unset = TEST)
+
+## Key vs salt
+- Merchant **key** is sent only in the standard browser-to-PayU Hosted Checkout form (PayU requirement).
+- **Salt** never leaves the server. Request hash, reverse-hash check and verify_payment hash are all computed server-side.
+
+## Callback
+- `surl`/`furl`: `https://<host>/api/public/payu/return` (POST).
+- Accepted only after reverse-hash match, stored-order match (key, txnid, amount, productinfo, name, email, purpose) and a server-to-server `verify_payment` showing `success` + `captured`. Otherwise the row stays `pending`. Browser return alone never proves receipt.
+- Received totals count only verified Live successes; TEST rows are segregated.
+
+## Pending manual steps (not yet verified)
+1. Confirm in PayU Dashboard that transaction charges are merchant-borne.
+2. Confirm production callback URL is publicly reachable (preview host returns 401 and cannot be used).
+3. Owner approval, then set `PAYU_MODE=live`, publish, and run one small real-payment check on `https://sjkmjotana.org/donate`.
+4. Rotate any credentials ever shared in chat.

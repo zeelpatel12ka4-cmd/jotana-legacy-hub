@@ -1,6 +1,7 @@
 # Roadmap
 - [x] Corrected PayU TEST verification fetch for Cloudflare Workers; all 65 existing tests and the managed build passed.
-- [ ] Complete Live checkout mode separation, production verification and owner setup notes after the owner confirms whether the standard browser-to-PayU merchant-key field is acceptable. Keep Live initiation disabled and do not publish until separately approved.
+- [x] Dormant, domain-gated Live checkout/verification code (TEST default, PAYU_MODE unset); PAYU_SETUP.md restored; tests, typecheck and build re-run.
+- [ ] Live launch: blocked on owner — confirm merchant-borne fees in PayU, verify production callback reachability, approve setting PAYU_MODE=live and publishing.
 - [x] Final launch review: all contribution CTAs resolve to /donate; 65 tests and automatic build passed; seven public/admin views checked at 360/390/412/1280px, including 40 actual CTA clicks and signed-in filtering/collection purpose display. Records unchanged (6 initiated TEST payments, 1 interest, 0 collections); callback still blocked by preview HTTP 401. No publishing.
 
 - [x] Committee demonstration: approved purposes, inherited collection purpose, segregated test accounting and authoritative TEST PayU verification; 64 tests and automatic build passed, signed-in admin and donor forms checked at 360/390/412/1280px without writes or publishing. Full PayU return remains unverified: preview callback hosting returns 401; no payment was created or completed.
