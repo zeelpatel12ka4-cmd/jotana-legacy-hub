@@ -6,16 +6,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { donateContent, donationPurposes, supportContent, supportInquiry } from "@/lib/event-content";
+import type { PayuModeSelection } from "@/lib/payu-hash";
 import { donationInterestInput } from "@/lib/donation-interest";
 import { submitDonationInterest } from "@/lib/donation-interest.functions";
-import { initiateDonation } from "@/lib/donation.functions";
+import { getPayuCheckoutMode, initiateDonation } from "@/lib/donation.functions";
 import { donationInput } from "@/lib/donation-input";
 
 export const Route = createFileRoute("/donate/")({
+  loader: () => getPayuCheckoutMode(),
   head: () => ({
     meta: [
       { title: "સહયોગ આપો | અમૃત મહોત્સવ 2026 | શ્રી જોટાણા કેળવણી મંડળ" },
-      { name: "description", content: "શ્રી જોટાણા કેળવણી મંડળના શૈક્ષણિક વિકાસ સંકલ્પો માટે ઓનલાઇન (PayU Test Mode) અથવા રોકડ/ચેક સહયોગની ઇચ્છા નોંધણી." },
+      { name: "description", content: "શ્રી જોટાણા કેળવણી મંડળના શૈક્ષણિક વિકાસ સંકલ્પો માટે ઓનલાઇન PayU અથવા રોકડ/ચેક સહયોગની ઇચ્છા નોંધણી." },
       { property: "og:title", content: "સહયોગ આપો | અમૃત મહોત્સવ 2026" },
       { property: "og:description", content: "ઓનલાઇન અથવા રોકડ/ચેક દ્વારા સહયોગ." },
       { property: "og:type", content: "website" },
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/donate/")({
 const categoriesList = () => donationPurposes;
 
 function DonatePage() {
+  const mode = Route.useLoaderData();
   const [choice, setChoice] = useState<"online" | "offline" | null>(null);
   const card = "flex min-h-28 w-full items-start gap-4 rounded-lg border-2 p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
@@ -38,21 +41,21 @@ function DonatePage() {
         <h1 className="mt-4 text-3xl font-bold">{donateContent.landingTitle}</h1>
         <p className="mt-3 leading-7 text-muted-foreground">{donateContent.landingIntro}</p>
         <div className="mt-6 grid gap-4" role="group" aria-label={donateContent.landingTitle}>
-          <button type="button" aria-pressed={choice === "online"} onClick={() => setChoice("online")} className={`${card} ${choice === "online" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
-            <CreditCard className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" /><span><span className="block text-lg font-bold">{donateContent.onlineChoiceTitle}</span><span className="mt-1 inline-block rounded-md border border-destructive px-2 py-0.5 text-xs font-bold text-destructive">{donateContent.testBadge}</span><span className="mt-2 block text-sm leading-6 text-muted-foreground">{donateContent.onlineChoiceBody}</span></span>
+          <button type="button" aria-pressed={choice === "online"} disabled={mode === "blocked"} onClick={() => setChoice("online")} className={`${card} ${choice === "online" ? "border-primary bg-primary/5" : "border-border bg-card"} disabled:cursor-not-allowed disabled:opacity-60`}>
+            <CreditCard className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" /><span><span className="block text-lg font-bold">{donateContent.onlineChoiceTitle}</span><span className="mt-1 inline-block rounded-md border border-destructive px-2 py-0.5 text-xs font-bold text-destructive">{mode === "live" ? donateContent.liveBadge : mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</span><span className="mt-2 block text-sm leading-6 text-muted-foreground">{mode === "live" ? donateContent.liveChoiceBody : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.onlineChoiceBody}</span></span>
           </button>
           <button type="button" aria-pressed={choice === "offline"} onClick={() => setChoice("offline")} className={`${card} ${choice === "offline" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
             <Banknote className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" /><span><span className="block text-lg font-bold">{donateContent.offlineChoiceTitle}</span><span className="mt-2 block text-sm leading-6 text-muted-foreground">{donateContent.offlineChoiceBody}</span></span>
           </button>
         </div>
-        {choice === "online" ? <OnlineForm /> : choice === "offline" ? <OfflineForm /> : null}
+        {choice === "online" ? <OnlineForm mode={mode} /> : choice === "offline" ? <OfflineForm /> : null}
         <p className="mt-10 text-center text-sm"><a href={supportInquiry.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4"><MessageCircle className="h-4 w-4" aria-hidden="true" />{donateContent.helpLabel}</a></p>
       </div>
     </main>
   );
 }
 
-function OnlineForm() {
+function OnlineForm({ mode }: { mode: PayuModeSelection }) {
   const start = useServerFn(initiateDonation);
   const categories = categoriesList();
   const [form, setForm] = useState({ amount: "", category: categories[0] as string, name: "", email: "", phone: "" });
@@ -66,7 +69,7 @@ function OnlineForm() {
     setBusy(true);
     try {
       const res = await start({ data: form });
-      if ("error" in res) { setError(res.error === "not_configured" ? donateContent.notConfigured : donateContent.serverError); setBusy(false); return; }
+      if ("error" in res) { setError(res.error === "not_configured" ? donateContent.notConfigured : res.error === "mode_unavailable" ? donateContent.checkoutUnavailable : donateContent.serverError); setBusy(false); return; }
       const f = document.createElement("form");
       f.method = "POST"; f.action = res.action;
       for (const [k, v] of Object.entries(res.fields)) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); }
@@ -78,9 +81,9 @@ function OnlineForm() {
   return (
     <section aria-labelledby="online-title" className="mt-10 border-t pt-8">
       <div>
-        <p className="inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{donateContent.testBadge}</p>
+        <p className="inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{mode === "live" ? donateContent.liveBadge : mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</p>
         <h2 id="online-title" className="mt-4 text-2xl font-bold">{donateContent.title}</h2>
-        <p className="mt-3 leading-7 text-muted-foreground">{donateContent.intro}</p>
+        <p className="mt-3 leading-7 text-muted-foreground">{mode === "live" ? donateContent.liveIntro : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.intro}</p>
         <form noValidate onSubmit={submit} className="mt-8 space-y-5">
           <div><Label htmlFor="d-amount">{supportContent.amountLabel}</Label><Input id="d-amount" inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} className={field} /></div>
           <div><Label htmlFor="d-cat">{donateContent.purposeLabel} *</Label>
@@ -89,7 +92,7 @@ function OnlineForm() {
           <div><Label htmlFor="d-email">{donateContent.emailLabel}</Label><Input id="d-email" type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} className={field} /></div>
           <div><Label htmlFor="d-phone">{donateContent.phoneLabel}</Label><Input id="d-phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} className={field} /></div>
           {error ? <p role="alert" className="text-sm font-bold text-destructive">{error}</p> : null}
-          <Button type="submit" size="lg" disabled={busy} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.redirecting : donateContent.submit}</Button>
+          <Button type="submit" size="lg" disabled={busy || mode === "blocked"} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.redirecting : mode === "live" ? donateContent.liveSubmit : donateContent.submit}</Button>
         </form>
       </div>
     </section>

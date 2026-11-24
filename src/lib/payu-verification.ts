@@ -1,13 +1,16 @@
 import { z } from "zod";
 import { donationPurposes } from "./event-content";
-import { PAYU_PRODUCT_INFO } from "./payu-hash";
+import { PAYU_PRODUCT_INFO, type PayuMode } from "./payu-hash";
 
 export const PAYU_TEST_VERIFY_ENDPOINT = "https://test.payu.in/merchant/postservice?form=2";
+export const PAYU_LIVE_VERIFY_ENDPOINT = "https://info.payu.in/merchant/postservice.php?form=2";
 export const verifyPaymentHashString = (key: string, txnid: string, salt: string) => `${key}|verify_payment|${txnid}|${salt}`;
+export const getPayuVerificationEndpoint = (mode: PayuMode) => mode === "live" ? PAYU_LIVE_VERIFY_ENDPOINT : PAYU_TEST_VERIFY_ENDPOINT;
 export type StoredOrder = { txnid: string; amount: number; donor_name: string; donor_email: string; category: string; mode: string };
 export function matchesCallbackOrder(fields: Record<string, string | undefined>, row: StoredOrder, key: string) {
+  if (row.mode !== "test" && row.mode !== "live") return false;
   const purpose = donationPurposes.some(p => p === row.category) ? row.category : "";
-  return row.mode === "test" && fields["key"] === key && fields["txnid"] === row.txnid
+  return fields["key"] === key && fields["txnid"] === row.txnid
     && /^\d+(\.\d{1,2})?$/.test(fields["amount"] ?? "") && Number(fields["amount"]) === row.amount
     && fields["productinfo"] === PAYU_PRODUCT_INFO && fields["firstname"] === row.donor_name
     && fields["email"] === row.donor_email && (fields["udf1"] ?? "") === purpose
@@ -23,9 +26,9 @@ const transaction = z.object({
 const response = z.object({ status: z.literal(1), transaction_details: z.record(z.unknown()) });
 
 // Missing, malformed, mismatched, authorized-only or unavailable responses never establish success.
-export function verifiedTestPayment(payload: unknown, row: StoredOrder, callbackPayuId: string) {
+export function verifiedPayuPayment(payload: unknown, row: StoredOrder, callbackPayuId: string) {
   const parsed = response.safeParse(payload);
-  if (!parsed.success || row.mode !== "test") return null;
+  if (!parsed.success || (row.mode !== "test" && row.mode !== "live")) return null;
   const result = transaction.safeParse(parsed.data.transaction_details[row.txnid]);
   if (!result.success) return null;
   const t = result.data;
@@ -34,4 +37,8 @@ export function verifiedTestPayment(payload: unknown, row: StoredOrder, callback
     || (t.udf1 !== undefined && t.udf1 !== (donationPurposes.some(p => p === row.category) ? row.category : ""))
     || t.mihpayid !== callbackPayuId || t.status !== "success" || t.unmappedstatus !== "captured") return null;
   return { id: t.mihpayid, mode: t.mode ?? null };
+}
+
+export function shouldProcessPayuReturn(status: string) {
+  return status !== "success";
 }

@@ -2,7 +2,28 @@
 // Pure helpers: callers pass key/salt from server-only code. Never import secrets here.
 
 export const PAYU_TEST_ENDPOINT = "https://test.payu.in/_payment";
+export const PAYU_LIVE_ENDPOINT = "https://secure.payu.in/_payment";
+export const PAYU_LIVE_ALLOWED_HOSTS = ["sjkmjotana.org", "www.sjkmjotana.org", "amrutparv.sjkmjotana.org"] as const;
 export const PAYU_PRODUCT_INFO = "SJKM Donation";
+
+export type PayuMode = "test" | "live";
+export type PayuModeSelection = PayuMode | "blocked";
+
+// Missing configuration always remains TEST; Live requires an approved HTTPS host.
+export function resolvePayuMode(configuredMode: string | undefined, requestUrl: URL): PayuModeSelection {
+  if (configuredMode === undefined || configuredMode === "" || configuredMode === "test") return "test";
+  if (configuredMode !== "live") return "blocked";
+  const allowedHost = PAYU_LIVE_ALLOWED_HOSTS.some(host => host === requestUrl.hostname.toLowerCase());
+  return requestUrl.protocol === "https:" && allowedHost ? "live" : "blocked";
+}
+
+export function getPayuPaymentEndpoint(mode: PayuMode) {
+  return mode === "live" ? PAYU_LIVE_ENDPOINT : PAYU_TEST_ENDPOINT;
+}
+
+export function formatPayuAmount(amount: string) {
+  return Number(amount).toFixed(2);
+}
 
 export async function sha512Hex(input: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-512", new TextEncoder().encode(input));

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { responseHashString, safeEqualHex, sha512Hex } from "@/lib/payu-hash";
-import { matchesCallbackOrder, PAYU_TEST_VERIFY_ENDPOINT, verifiedTestPayment, verifyPaymentHashString } from "@/lib/payu-verification";
+import { responseHashString, resolvePayuMode, safeEqualHex, sha512Hex } from "@/lib/payu-hash";
+import { getPayuVerificationEndpoint, matchesCallbackOrder, shouldProcessPayuReturn, verifiedPayuPayment, verifyPaymentHashString } from "@/lib/payu-verification";
 
 // PayU posts the donor's browser here (surl/furl). Status is trusted only after reverse-hash
 // verification and a match against the stored transaction.
@@ -8,11 +8,9 @@ export const Route = createFileRoute("/api/public/payu/return")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const origin = new URL(request.url).origin;
+        const requestUrl = new URL(request.url);
+        const origin = requestUrl.origin;
         const back = (txn?: string) => Response.redirect(`${origin}/donate/result${txn ? `?txn=${encodeURIComponent(txn)}` : ""}`, 303);
-        const key = process.env["PAYU_TEST_KEY"];
-        const salt = process.env["PAYU_TEST_SALT"];
-        if (!key || !salt) return back();
 
         if (Number(request.headers.get("content-length") ?? 0) > 32768) return back();
         let form: FormData;
@@ -23,7 +21,12 @@ export const Route = createFileRoute("/api/public/payu/return")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: row } = await supabaseAdmin.from("donations").select("txnid, amount, donor_name, donor_email, category, status, mode").eq("txnid", txnid).maybeSingle();
-        if (!row || row.mode !== "test") return back();
+        if (!row || (row.mode !== "test" && row.mode !== "live")) return back();
+        if (row.mode === "live" && resolvePayuMode("live", requestUrl) !== "live") return back(txnid);
+
+        const key = row.mode === "live" ? process.env["PAYU_LIVE_KEY"] : process.env["PAYU_TEST_KEY"];
+        const salt = row.mode === "live" ? process.env["PAYU_LIVE_SALT"] : process.env["PAYU_TEST_SALT"];
+        if (!key || !salt) return back(txnid);
 
         const status = get("status");
         const fields = { key, txnid, amount: get("amount"), productinfo: get("productinfo"), firstname: get("firstname"), email: get("email"),
@@ -37,16 +40,16 @@ export const Route = createFileRoute("/api/public/payu/return")({
         }
 
         // A signed browser return alone never establishes success. Reconcile directly with PayU TEST.
-        if (row.status !== "success") {
-          let verified: ReturnType<typeof verifiedTestPayment> = null;
+        if (shouldProcessPayuReturn(row.status)) {
+          let verified: ReturnType<typeof verifiedPayuPayment> = null;
           try {
             const hash = await sha512Hex(verifyPaymentHashString(key, txnid, salt));
-            const res = await fetch(PAYU_TEST_VERIFY_ENDPOINT, {
+            const res = await fetch(getPayuVerificationEndpoint(row.mode), {
               method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" },
               body: new URLSearchParams({ key, command: "verify_payment", var1: txnid, hash }),
               signal: AbortSignal.timeout(10000),
             });
-            if (res.ok) verified = verifiedTestPayment(await res.json(), order, get("mihpayid"));
+            if (res.ok) verified = verifiedPayuPayment(await res.json(), order, get("mihpayid"));
           } catch { /* No provider body, key, salt or hash is ever logged. Keep pending. */ }
           const now = new Date().toISOString();
           const { error } = await supabaseAdmin.from("donations").update({ status: verified ? "success" : "pending", payu_status: status,

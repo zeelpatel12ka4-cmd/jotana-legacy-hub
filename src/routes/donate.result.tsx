@@ -27,14 +27,15 @@ function ResultPage() {
   const valid = /^SJKM[0-9a-f]{24}$/.test(txn);
   const { data, isLoading } = useQuery({ queryKey: ["donation", txn], queryFn: () => fetchStatus({ data: { txnid: txn } }), enabled: valid });
   const key = (!valid || (!isLoading && !data) ? "unknown" : data?.status ?? "initiated") as keyof typeof donateContent.resultTitle;
+  const mode = data?.mode === "live" ? "live" : data?.mode === "test" ? "test" : null;
 
   return (
     <main className="min-h-screen bg-background px-5 py-12 font-gujarati text-foreground">
       <div className="mx-auto max-w-xl text-center">
-        <p className="inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{donateContent.testBadge}</p>
+        <p className="inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{mode === "live" ? donateContent.liveBadge : mode === "test" ? donateContent.testBadge : donateContent.resultStatusBadge}</p>
         {isLoading && valid ? <p className="mt-8">…</p> : <>
-          <h1 className="mt-6 text-3xl font-bold">{donateContent.resultTitle[key]}</h1>
-          <p className="mt-4 leading-7 text-muted-foreground">{donateContent.resultBody[key]}</p>
+          <h1 className="mt-6 text-3xl font-bold">{mode === "live" ? donateContent.liveResultTitle[key] : mode === "test" ? donateContent.resultTitle[key] : donateContent.unknownResultTitle}</h1>
+          <p className="mt-4 leading-7 text-muted-foreground">{mode === "live" ? donateContent.liveResultBody[key] : mode === "test" ? donateContent.resultBody[key] : donateContent.unknownResultBody}</p>
           {data ? <p className="mt-4 text-sm">₹{data.amount.toLocaleString("en-IN")} · {data.txnid}</p> : null}
         </>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
