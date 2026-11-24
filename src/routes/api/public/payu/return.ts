@@ -42,7 +42,7 @@ export const Route = createFileRoute("/api/public/payu/return")({
           try {
             const hash = await sha512Hex(verifyPaymentHashString(key, txnid, salt));
             const res = await fetch(PAYU_TEST_VERIFY_ENDPOINT, {
-              method: "POST", redirect: "error", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" },
               body: new URLSearchParams({ key, command: "verify_payment", var1: txnid, hash }),
               signal: AbortSignal.timeout(10000),
             });
