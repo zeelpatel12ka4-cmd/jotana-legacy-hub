@@ -39,7 +39,6 @@ import {
   homeContent,
   generalInquiryMessage,
   institutionalPhotos,
-  developmentSection,
   educationEcosystem,
   event,
   galleryItems,
@@ -50,7 +49,10 @@ import {
   mahotsavThemes,
   reunion,
   sjkmStory,
-  supportInquiry,
+  supportProjects,
+  donationPurposes,
+  homeLegacy,
+  homeDonation,
   supportContent,
   visionInitiatives,
 } from "@/lib/event-content";
@@ -145,22 +147,41 @@ function Hero() {
     <section className="home-hero relative overflow-hidden bg-navy text-navy-foreground">
       <img src={homeContent.campusHero} width={1774} height={887} fetchPriority="high" alt={homeContent.campusHeroAlt} className="home-campus absolute inset-0 h-full w-full object-cover" />
       <div className="home-hero-shade absolute inset-0" aria-hidden />
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 md:px-12 md:py-14">
-        <div className="home-hero-copy max-w-xl animate-fade-in">
-          <p className="text-sm font-bold text-gold">{event.organiser}</p>
-          <h1 className="mt-4 font-gujarati text-4xl font-bold leading-[1.4] md:text-5xl">{homeContent.heroTitle} <span className="font-display text-5xl text-gold md:text-6xl">{homeContent.heroYear}</span></h1>
-          <div className="home-gold-rule mt-3 h-1 w-20 bg-gold" aria-hidden />
-          <p className="mt-5 font-gujarati text-xl font-bold leading-8 text-gold md:text-2xl md:leading-10">{homeContent.heroSubtitle}</p>
-          <p className="mt-3 max-w-lg font-gujarati text-base leading-7">{homeContent.heroIntro}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 font-gujarati text-sm font-semibold">
-            <span className="flex items-center gap-3"><CalendarDays className="h-6 w-6 shrink-0 text-gold" />{homeContent.heroDates}</span>
-            <span className="flex items-center gap-2"><MapPin className="h-6 w-6 shrink-0 text-gold" />{homeContent.heroLocation}</span>
+      <div aria-hidden className="home-hero-75 pointer-events-none absolute font-display leading-none text-gold">75</div>
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 md:px-12 md:py-16">
+        <div className="home-hero-copy max-w-2xl animate-fade-in">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-[11px] font-extrabold tracking-[0.2em] text-gold"><span>{homeLegacy.eyebrow}</span><span className="h-px w-8 bg-gold" aria-hidden /><span>{homeLegacy.range}</span></p>
+          <h1 className="mt-4 font-gujarati text-[2.6rem] font-bold leading-[1.3] md:text-6xl md:leading-[1.25]">{homeContent.heroTitle} <span className="font-display text-gold">{homeContent.heroYear}</span></h1>
+          <p className="mt-2 font-gujarati text-base font-semibold text-navy-muted md:text-lg">{event.organiserGujarati} • {event.organiser}</p>
+          <div className="home-gold-rule mt-5 h-1 w-20 bg-gold" aria-hidden />
+          <p className="mt-5 font-gujarati text-xl font-bold leading-8 text-gold md:text-3xl md:leading-[1.45]">{homeContent.heroSubtitle}</p>
+          <p className="mt-3 max-w-xl font-gujarati text-base leading-8 md:text-lg">{homeContent.heroIntro}</p>
+          <div className="mt-6 flex flex-col gap-3 font-gujarati text-sm font-semibold sm:flex-row sm:flex-wrap sm:gap-x-6">
+            <span className="flex items-center gap-3"><CalendarDays className="h-5 w-5 shrink-0 text-gold" />{homeContent.heroDates}</span>
+            <span className="flex items-center gap-3"><MapPin className="h-5 w-5 shrink-0 text-gold" />{homeContent.heroLocation}</span>
           </div>
-          <Button asChild size="lg" className="home-about mt-7 min-h-12 bg-gold px-7 text-gold-foreground hover:bg-gold-light"><a href="#programme">{homeContent.heroCta}<ArrowRight /></a></Button>
-          <p className="mt-4 text-xs text-navy-muted">{event.anniversaryEnglish}</p>
+          <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+            <Button asChild size="lg" className="home-about min-h-13 bg-gold px-7 text-gold-foreground hover:bg-gold-light"><a href="#programme">{homeContent.heroCta}<ArrowRight /></a></Button>
+            <Button asChild size="lg" className="min-h-13 bg-maroon px-7 text-maroon-foreground hover:bg-maroon/90"><Link to={DONATION_PATH}><HeartHandshake />{homeLegacy.donateCta}</Link></Button>
+            <Button asChild size="lg" variant="outline" className="min-h-13 border-navy-foreground/40 bg-transparent px-6 text-navy-foreground hover:bg-navy-foreground/10 hover:text-navy-foreground"><a href={event.alumniForm} target="_blank" rel="noreferrer"><UserRoundCheck />{homeLegacy.alumniCta}</a></Button>
+          </div>
+          <dl className="mt-9 grid grid-cols-3 border-t border-gold/40 pt-5">{homeLegacy.facts.map(f => <div key={f.label} className="min-w-0 border-r border-navy-foreground/15 pr-2 last:border-0 [&:not(:first-child)]:pl-3"><dt className="sr-only">{f.label}</dt><dd className="font-display text-2xl font-semibold text-gold md:text-4xl">{f.value}</dd><dd className="mt-1 font-gujarati text-[11px] leading-5 text-navy-muted md:text-sm">{f.label}</dd></div>)}</dl>
         </div>
       </div>
     </section>
+  );
+}
+
+function HomeDonation() {
+  const featured = supportProjects.slice(0, 4);
+  return (
+    <section id="future" className="home-donate scroll-mt-4 bg-surface-warm py-14 font-gujarati md:py-20"><div className="mx-auto max-w-7xl px-5 md:px-8">
+      <Reveal><div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]"><SectionTitle eyebrow={homeDonation.eyebrow} title={homeDonation.title} intro={homeDonation.intro} /><Button asChild size="lg" className="min-h-13 w-full bg-maroon px-8 text-maroon-foreground hover:bg-maroon/90 sm:w-auto"><Link to={DONATION_PATH}><HeartHandshake />{homeLegacy.donateCta}</Link></Button></div></Reveal>
+      <Reveal className="mt-10"><h3 className="text-lg font-bold text-navy">{homeDonation.purposesHeading}</h3><ul className="mt-4 flex flex-wrap gap-2">{donationPurposes.map(p => <li key={p} className="rounded-full border border-gold/50 bg-card px-3 py-1.5 font-sans text-xs font-semibold text-navy">{p}</li>)}</ul></Reveal>
+      <Reveal className="mt-10"><h3 className="text-lg font-bold text-navy">{homeDonation.projectsHeading}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{homeDonation.proposedNotice}</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{featured.map(project => <article key={project.title} className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card shadow-soft">{project.image ? <div className="aspect-[4/3] bg-muted p-2"><img src={project.image} loading="lazy" width={800} height={600} alt={`${project.institution} — ${supportContent.photoNotice}`} className="h-full w-full object-contain" /></div> : null}<div className="flex flex-1 flex-col p-4"><span className="self-start rounded-sm bg-gold/15 px-2 py-0.5 text-[11px] font-bold text-gold-dark">{supportContent.pendingLabel}</span><h4 className="mt-3 text-base font-bold leading-7">{project.title}</h4><p className="mt-1 text-sm font-bold text-maroon">{project.amountLabel}</p><Button asChild size="sm" variant="outline" className="mt-auto min-h-12 w-full"><Link to={DONATION_PATH} aria-label={`${supportContent.projectCta} — ${project.title}`}>{supportContent.projectCta}<ArrowRight /></Link></Button></div></article>)}</div>
+        <Button asChild variant="link" className="mt-5 min-h-12 px-0 text-navy"><Link to="/support">{homeDonation.allProjectsCta}<ArrowRight /></Link></Button></Reveal>
+    </div></section>
   );
 }
 
@@ -201,10 +222,6 @@ function Reunion() {
   );
 }
 
-function Development() {
-  return <section id="future" className="bg-surface-warm py-12 font-gujarati md:py-16"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow={developmentSection.eyebrow} title={developmentSection.title} intro={homeContent.developmentIntro} /><Button asChild size="lg" className="mt-6"><Link to="/support">{homeContent.developmentCta}<ArrowRight /></Link></Button><Button asChild variant="outline" className="ml-3 mt-6 min-h-12"><Link to={DONATION_PATH}>{supportContent.projectCta}<HeartHandshake /></Link></Button></Reveal></div></section>;
-}
-
 function FutureVision() {
   return (
     <section className="section-pad bg-navy font-gujarati text-navy-foreground"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="OUR NEXT 75 YEARS" title="આગામી વિકાસની દિશા" intro="વિચારથી વિકાસ સુધી — આ યોજનાઓ ભવિષ્યની દિશા છે; પૂર્ણ કે ભંડોળ પ્રાપ્ત થયેલી યોજનાઓ તરીકે રજૂ કરાતી નથી." light /></Reveal><div className="mt-10 grid gap-px overflow-hidden rounded-md border border-navy-foreground/10 bg-navy-foreground/10 md:grid-cols-2 lg:grid-cols-5">{visionInitiatives.map(({ icon: Icon, gujaratiTitle, englishTitle, copy }) => <Reveal key={englishTitle} className="bg-navy p-5 md:min-h-[280px]"><Icon className="h-7 w-7 text-gold" /><p className="mt-8 text-[10px] font-bold text-gold">ભવિષ્યની દિશા</p><h3 className="mt-2 text-lg font-bold leading-7">{gujaratiTitle}</h3><p className="mt-2 font-sans text-[11px] font-semibold text-gold-light">{englishTitle}</p><p className="mt-4 text-sm leading-6 text-navy-muted">{copy}</p></Reveal>)}</div></div></section>
@@ -234,7 +251,7 @@ function SocialAndContact() {
   return (
     <>
       <section className="border-y border-border bg-surface-warm py-14 font-gujarati"><div className="mx-auto max-w-6xl px-5 md:px-8"><div className="grid items-end gap-6 md:grid-cols-[1fr_auto]"><div><p className="section-kicker">SOCIAL CONNECTION</p><h2 className="text-3xl font-bold">જોટાણા સાથે જોડાયેલા રહો</h2></div><p className="text-sm text-muted-foreground">અધિકૃત ડિજિટલ માધ્યમો દ્વારા જોડાઓ અને માહિતી શેર કરો.</p></div><div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">{socials.map(({ icon: Icon, label, detail, href }) => <Button key={label} asChild variant="outline" className="h-28 min-w-0 flex-col gap-2 overflow-hidden bg-card"><a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer"><Icon /><span className="font-sans">{label}</span><small className="max-w-full truncate font-sans text-[10px] font-normal text-muted-foreground">{detail}</small></a></Button>)}</div></div></section>
-      <section id="contact" className="section-pad bg-background font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="HERE TO HELP" title="અમૃત મહોત્સવ હેલ્પ ડેસ્ક" intro={homeContent.contactIntro} /></Reveal><div className="mt-10 grid gap-4 lg:grid-cols-3">{event.whatsapp.map((number, index) => <article key={number} className={`contact-panel ${number === event.primaryWhatsapp ? "border-gold" : ""}`}><div className="flex items-center gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-success-soft text-success"><MessageCircle /></span><div className="min-w-0"><small className="text-muted-foreground">{connectCard.contacts[index]?.title}</small><strong className="block font-sans text-lg">+91 {number.slice(2, 7)} {number.slice(7)}</strong></div></div><div className="mt-5 grid grid-cols-3 gap-2"><Button asChild size="sm" className="min-h-12"><a href={number === event.primaryWhatsapp ? supportInquiry.href : number === "919081388832" ? connectCard.memories.href : `https://wa.me/${number}?text=${whatsappMessage}`} target="_blank" rel="noreferrer"><MessageCircle /> <span className="hidden sm:inline">WhatsApp</span></a></Button><Button asChild size="sm" className="min-h-12" variant="outline"><a href={`tel:+${number}`}><Phone /> Call</a></Button><Button size="sm" className="min-h-12" variant="outline" onClick={() => void copyNumber(number)}><Copy /> Copy</Button></div></article>)}</div>
+      <section id="contact" className="section-pad bg-background font-gujarati"><div className="mx-auto max-w-7xl px-5 md:px-8"><Reveal><SectionTitle eyebrow="HERE TO HELP" title="અમૃત મહોત્સવ હેલ્પ ડેસ્ક" intro={homeContent.contactIntro} /></Reveal><div className="mt-10 grid gap-4 lg:grid-cols-3">{event.whatsapp.map((number, index) => <article key={number} className={`contact-panel ${number === event.primaryWhatsapp ? "border-gold" : ""}`}><div className="flex items-center gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-success-soft text-success"><MessageCircle /></span><div className="min-w-0"><small className="text-muted-foreground">{connectCard.contacts[index]?.title}</small><strong className="block font-sans text-lg">+91 {number.slice(2, 7)} {number.slice(7)}</strong></div></div><div className="mt-5 grid grid-cols-3 gap-2">{number === event.primaryWhatsapp ? <Button asChild size="sm" className="min-h-12"><Link to={DONATION_PATH} aria-label={supportContent.projectCta}><HeartHandshake /> <span className="hidden sm:inline">{supportContent.projectCta}</span></Link></Button> : <Button asChild size="sm" className="min-h-12"><a href={number === "919081388832" ? connectCard.memories.href : `https://wa.me/${number}?text=${whatsappMessage}`} target="_blank" rel="noreferrer"><MessageCircle /> <span className="hidden sm:inline">WhatsApp</span></a></Button>}<Button asChild size="sm" className="min-h-12" variant="outline"><a href={`tel:+${number}`}><Phone /> Call</a></Button><Button size="sm" className="min-h-12" variant="outline" onClick={() => void copyNumber(number)}><Copy /> Copy</Button></div></article>)}</div>
       <div className="mt-5"><Button asChild variant="outline"><a href={`mailto:${event.email}`}><Mail /> {event.email}</a></Button></div>
       <div className="mt-8 grid gap-5 lg:grid-cols-[1.25fr_.75fr]"><div className="map-placeholder"><div className="relative z-10 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-maroon text-maroon-foreground"><MapPin /></span><h3 className="mt-4 text-3xl font-bold">મળીએ જોટાણામાં</h3><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">જોટાણા કેમ્પસ સુધી પહોંચવા માટે અધિકૃત Google Maps સ્થાન ખોલો.</p><Button asChild variant="outline" className="mt-5 bg-card"><a href={event.mapsUrl} target="_blank" rel="noreferrer"><MapPin /> Google Maps પર સ્થાન જુઓ</a></Button></div></div><div className="border border-border bg-card p-6 shadow-soft"><Download className="text-maroon" /><h3 className="mt-4 text-2xl font-bold">મહોત્સવ ડાઉનલોડ્સ</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{homeContent.documentsNotice}</p><Button asChild variant="outline" className="mt-4 min-h-12 w-full"><Link to="/support">{homeContent.developmentCta}<ArrowRight /></Link></Button></div></div></div></section>
     </>
@@ -258,7 +275,7 @@ function EventHub() {
       <Legacy />
       <Reunion />
       <Programme />
-      <Development />
+      <HomeDonation />
       <Gallery />
       <SocialAndContact />
       <ShareHub pageUrl={connectUrl} />

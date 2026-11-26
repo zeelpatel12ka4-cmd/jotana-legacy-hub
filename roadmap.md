@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Owner preview pass: new homepage opening screen + donation section, WhatsApp donation enquiries removed from Home/Support/Donate, mode-aware payment wording and trust notes; 69 tests passed, no overflow at 360/412/1280. Lovable badge (project setting) and production LIVE mode left untouched; not published.
 - [x] Corrected PayU TEST verification fetch for Cloudflare Workers; all 65 existing tests and the managed build passed.
 - [x] Dormant, domain-gated Live checkout/verification code (TEST default, PAYU_MODE unset); PAYU_SETUP.md restored; tests, typecheck and build re-run.
 - [ ] Live launch: blocked on owner — confirm merchant-borne fees in PayU, verify production callback reachability, approve setting PAYU_MODE=live and publishing.

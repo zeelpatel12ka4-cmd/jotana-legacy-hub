@@ -1,11 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Banknote, CreditCard, MessageCircle } from "lucide-react";
+import { ArrowLeft, Banknote, CreditCard, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { donateContent, donationPurposes, supportContent, supportInquiry } from "@/lib/event-content";
+import { donateContent, donateTrust, donationPurposes, supportContent } from "@/lib/event-content";
 import type { PayuModeSelection } from "@/lib/payu-hash";
 import { donationInterestInput } from "@/lib/donation-interest";
 import { submitDonationInterest } from "@/lib/donation-interest.functions";
@@ -32,7 +32,7 @@ const categoriesList = () => donationPurposes;
 
 function DonatePage() {
   const mode = Route.useLoaderData();
-  const [choice, setChoice] = useState<"online" | "offline" | null>(null);
+  const [choice, setChoice] = useState<"online" | "offline" | null>(mode === "blocked" ? null : "online");
   const card = "flex min-h-28 w-full items-start gap-4 rounded-lg border-2 p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <main className="min-h-screen bg-background px-5 py-10 font-gujarati text-foreground">
@@ -49,7 +49,10 @@ function DonatePage() {
           </button>
         </div>
         {choice === "online" ? <OnlineForm mode={mode} /> : choice === "offline" ? <OfflineForm /> : null}
-        <p className="mt-10 text-center text-sm"><a href={supportInquiry.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 font-bold underline underline-offset-4"><MessageCircle className="h-4 w-4" aria-hidden="true" />{donateContent.helpLabel}</a></p>
+        <section aria-labelledby="trust-title" className="mt-10 rounded-lg border border-border bg-card p-5">
+          <h2 id="trust-title" className="flex items-center gap-2 text-lg font-bold"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />સુરક્ષા અને પારદર્શિતા</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{donateTrust.map(t => <li key={t}>{t}</li>)}</ul>
+        </section>
       </div>
     </main>
   );

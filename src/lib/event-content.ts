@@ -305,6 +305,36 @@ export const supportContent = {
   enquiryNotice: "આ માત્ર સહયોગ અંગે પૂછપરછ છે, ચુકવણી નથી. WhatsApp સંદેશ આપમેળે મોકલાતો નથી. અધિકૃત સહયોગ વિગતો સત્તાવાર જાહેરાત પછી ઉપલબ્ધ થશે.",
 };
 
+// Homepage first screen and contribution section. Facts only: 1952–2026 range, event dates, six listed institutions.
+export const homeLegacy = {
+  range: "1952 — 2026",
+  eyebrow: "75th YEAR • AMRUT MAHOTSAV",
+  donateCta: "સહયોગ આપો / Donate Now",
+  alumniCta: "Alumni નોંધણી",
+  facts: [
+    { value: "1952–2026", label: "શૈક્ષણિક સેવાની સફર" },
+    { value: "6", label: "શૈક્ષણિક સંસ્થાઓનો પરિવાર" },
+    { value: "26–27", label: "ડિસેમ્બર 2026 • મહોત્સવ" },
+  ],
+};
+
+export const homeDonation = {
+  eyebrow: "SUPPORT THE NEXT CHAPTER",
+  title: "આવતી પેઢી માટે શિક્ષણનો વારસો આગળ વધારીએ",
+  intro: "આપનો સહયોગ શ્રી જોટાણા કેળવણી મંડળની શૈક્ષણિક સંસ્થાઓના વિકાસ સંકલ્પોમાં જોડાઈ શકે છે. ઓનલાઇન PayU અથવા રોકડ / ચેક — બંને વિકલ્પ સહયોગ પેજ પર ઉપલબ્ધ છે.",
+  purposesHeading: "સહયોગના હેતુઓ",
+  projectsHeading: "પ્રસ્તાવિત વિકાસ સંકલ્પો",
+  proposedNotice: "નીચેના સંકલ્પો પ્રસ્તાવિત છે; રકમો અને વિગતો ટ્રસ્ટની પુષ્ટિને આધીન છે. આ પૂર્ણ કે ભંડોળ પ્રાપ્ત યોજનાઓ નથી.",
+  allProjectsCta: "બધા વિકાસ સંકલ્પો જુઓ",
+};
+
+export const donateTrust = [
+  "ઓનલાઇન ચુકવણી PayUના સુરક્ષિત hosted પેજ પર થાય છે; કાર્ડ કે UPI વિગતો આ વેબસાઇટ પર સંગ્રહાતી નથી.",
+  "PayU તરફથી server-side ચકાસણી પછી જ ઓનલાઇન સહયોગ સફળ ગણાય છે.",
+  "રોકડ / ચેક ફોર્મ માત્ર ઇચ્છા નોંધે છે; સમિતિ સંપર્ક કરીને રકમ સ્વીકારે અને ચકાસે છે.",
+  "આ વેબસાઇટ આપમેળે રસીદ કે કર પ્રમાણપત્ર આપતી નથી.",
+];
+
 export const donationPurposes = [
   "General Donation", "Boys Hostel", "Girls Hostel", "AI & Robotics Lab",
   "Industry 4.0 Manufacturing Lab", "Digital Smart Classrooms", "Innovation & Incubation Centre",
@@ -319,7 +349,7 @@ export const donateContent = {
   onlineChoiceTitle: "ઓનલાઇન સહયોગ (PayU)",
   onlineChoiceBody: "PayU ના સુરક્ષિત પેજ દ્વારા ઓનલાઇન સહયોગ. હાલ Test Mode માં છે — વાસ્તવિક ચુકવણી શરૂ થઈ નથી.",
   liveChoiceBody: "આ PayUનું production checkout છે અને વાસ્તવિક ચુકવણી થશે. આગળ વધતા પહેલાં PayU પેજ પર દેખાતી કુલ રકમ ચકાસો.",
-  checkoutUnavailable: "આ સ્થળેથી ઓનલાઇન checkout ઉપલબ્ધ નથી. કૃપા કરીને સહયોગ પેજ પર સંપર્ક કરો.",
+  checkoutUnavailable: "આ સ્થળેથી ઓનલાઇન checkout હાલ ઉપલબ્ધ નથી. તમે રોકડ / ચેક સહયોગની ઇચ્છા નોંધાવી શકો છો.",
   checkoutUnavailableBadge: "ઓનલાઇન checkout ઉપલબ્ધ નથી",
   offlineChoiceTitle: "રોકડ / ચેક દ્વારા સહયોગની ઇચ્છા",
   offlineChoiceBody: "તમારી વિગતો મોકલો, મંડળની સમિતિ તમારો સંપર્ક કરશે. આ માત્ર ઇચ્છા નોંધણી છે, ચુકવણી કે રસીદ નથી.",
@@ -339,7 +369,6 @@ export const donateContent = {
   offlineServerError: "હાલ તમારી વિગતો મોકલી શકાઈ નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.",
   offlineThanksTitle: "આભાર! તમારી સહયોગની ઇચ્છા નોંધાઈ છે",
   offlineThanksBody: "આ માત્ર સહયોગની ઇચ્છાની નોંધ છે. કોઈ રકમ મળી નથી અને કોઈ રસીદ આપવામાં આવી નથી. મંડળની સમિતિ ટૂંક સમયમાં તમારો સંપર્ક કરશે.",
-  helpLabel: "મદદ જોઈએ છે? WhatsApp પર સંપર્ક કરો",
   supportCta: "સહયોગ આપો — ઓનલાઇન અથવા રોકડ/ચેક",
   testBadge: "TEST MODE — કોઈ વાસ્તવિક ચુકવણી થતી નથી",
   liveBadge: "LIVE MODE — વાસ્તવિક ચુકવણી થશે",
@@ -352,7 +381,7 @@ export const donateContent = {
   submit: "PayU TEST પર આગળ વધો",
   liveSubmit: "PayU LIVE પર ચુકવણી માટે આગળ વધો",
   invalid: "કૃપા કરીને બધી વિગતો સાચી રીતે ભરો: રકમ ₹1 થી ₹1,00,00,000 પૂર્ણ રૂપિયામાં, નામ અંગ્રેજી અક્ષરોમાં, માન્ય ઇમેઇલ અને 10 અંકનો મોબાઇલ નંબર.",
-  notConfigured: "ઓનલાઇન ચુકવણી હજી ગોઠવાઈ નથી. કૃપા કરીને WhatsApp દ્વારા સંપર્ક કરો.",
+  notConfigured: "ઓનલાઇન ચુકવણી હાલ શરૂ થઈ શકી નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો અથવા રોકડ / ચેક વિકલ્પ પસંદ કરો.",
   serverError: "હાલ ચુકવણી શરૂ થઈ શકી નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.",
   redirecting: "PayU પર મોકલી રહ્યા છીએ…",
   linkCta: "સહયોગ આપો — ઓનલાઇન અથવા રોકડ/ચેક",

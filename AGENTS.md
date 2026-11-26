@@ -11,7 +11,7 @@
 
 - Keep all event copy and repeatable section data in `src/lib/event-content.ts` so trustee-approved updates remain centralized.
 - Keep this demo frontend-only; unfinished destinations use clearly identified placeholders rather than invented URLs or data.
-- Keep Support enquiry validation and WhatsApp URL construction in a browser-safe helper; validate before opening WhatsApp and never process payments.
+- Donation intent never routes to WhatsApp: all contribution CTAs and project cards link to `/donate`, and public payment wording follows the server-reported `getPayuCheckoutMode`, because contact is not donation submission and mode copy must stay truthful.
 - Use the internal donation destination in `src/lib/support-config.ts` for contribution CTAs; retain external WhatsApp only for explicitly labelled contact actions, because contact is not donation submission.
 - Model institutional content with SJKM as the parent trust and its named institutions as one educational family, because “Jotana” is the place and campaign identity rather than the institution.
 
