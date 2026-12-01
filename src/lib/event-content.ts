@@ -32,6 +32,20 @@ import memoryClassroomPhoto from "@/assets/memory-classroom.webp.asset.json";
 import memoryTeachersInspiringPhoto from "@/assets/memory-teachers-inspiring.webp.asset.json";
 import memoryTeachersGroupPhoto from "@/assets/memory-teachers-group.webp.asset.json";
 import memoryStudentsPhoto from "@/assets/memory-students-memories.webp.asset.json";
+import programmeImage from "@/assets/amrut-mahotsav-detail-programme.png.asset.json";
+
+export const programmeDownload = {
+  url: programmeImage.url,
+  filename: "Amrut_Mahotsav_Detail_Programme.png",
+  width: 1631,
+  height: 1743,
+  title: "અમૃત મહોત્સવ — વિગતવાર કાર્યક્રમ",
+  description: "૨૬ અને ૨૭ ડિસેમ્બર, ૨૦૨૬નો વિગતવાર કાર્યક્રમ જુઓ અને ડાઉનલોડ કરો.",
+  alt: "અમૃત મહોત્સવનો વિગતવાર કાર્યક્રમ — પ્રથમ દિવસ અને દ્વિતીય દિવસનું સમયપત્રક, સ્થળ અને સૂચનાઓ",
+  viewLabel: "કાર્યક્રમ પૂર્ણ કદમાં જુઓ",
+  downloadLabel: "કાર્યક્રમ ડાઉનલોડ કરો",
+  formatLabel: "PNG ચિત્ર",
+};
 
 const heroImage = ramPhoto.url;
 const boysHostelImage = mahavirPhoto.url;
@@ -62,7 +76,7 @@ export const homeContent = {
   heroLocation: "શ્રી રામ સર્વ વિદ્યાલય કેમ્પસ, જોટાણા",
   heroCta: "અમૃત મહોત્સવ વિશે જાણો",
   familyHeading: "આપણો શૈક્ષણિક પરિવાર",
-  navigation: [["હોમ", "#top"], ["અમૃત મહોત્સવ", "#programme"], ["અમારી યાત્રા", "#legacy"], ["શૈક્ષણિક પરિવાર", "#institutions"], ["પુનર્મિલન", "#alumni"], ["વિકાસ સંકલ્પો", "#future"], ["ગેલેરી", "#gallery"], ["સંપર્ક", "#contact"]],
+  navigation: [["હોમ", "#top"], ["અમૃત મહોત્સવ", "#programme"], ["અમારી યાત્રા", "#legacy"], ["શૈક્ષણિક પરિવાર", "#institutions"], ["પુનર્મિલન", "#alumni"], ["વિકાસ સંકલ્પો", "#future"], ["ગેલેરી", "#gallery"], ["ડાઉનલોડ્સ", "#downloads"], ["સંપર્ક", "#contact"]],
   institutionTitle: "એક ટ્રસ્ટ — છ સંસ્થાઓનો પરિવાર",
   institutionIntro: "શ્રી જોટાણા કેળવણી મંડળની શૈક્ષણિક સફરમાં શાળાઓ, કૌશલ્ય અને ટેક્નિકલ શિક્ષણ તથા ઐતિહાસિક વિદ્યાર્થી નિવાસ જોડાયેલા છે.",
   photoCaption: "શ્રી રામ સર્વ વિદ્યાલયનું વર્તમાન પ્રવેશદ્વાર — માલિક દ્વારા મંજૂર ફોટોગ્રાફ",
@@ -71,7 +85,7 @@ export const homeContent = {
   memoryTitle: "તમારી યાદો, આપણો વારસો",
   memoryIntro: "શાળા, શિક્ષકો, મિત્રો અને છાત્રાલય સાથે જોડાયેલી તમારી યાદો અને જૂના ફોટા અમારી સાથે શેર કરો.",
   contactIntro: "સામાન્ય માહિતી: 90813 88830 • વિકાસ અને સહયોગ: 90813 88831 • યાદો અને ફોટા: 90813 88832",
-  documentsNotice: "અધિકૃત આમંત્રણ અને કાર્યક્રમ સમયપત્રકની પુષ્ટિ બાકી છે.",
+  documentsNotice: programmeDownload.description,
   proposalPhotoNotice: "વિકાસ સંકલ્પ માટે અપલોડ કરેલું ચિત્ર — અંતિમ વિગતોની પુષ્ટિ બાકી",
 };
 
@@ -513,7 +527,7 @@ export const connectCard = {
   aboutBody: "શ્રી જોટાણા કેળવણી મંડળ એક ટ્રસ્ટ છે, જેની શૈક્ષણિક સફરમાં અનેક સંસ્થાઓ અને પેઢીઓ જોડાયેલી છે. શ્રી રામ સર્વ વિદ્યાલય આ શૈક્ષણિક પરિવારની સૌથી જૂની સંસ્થા છે. મહાવીર છાત્રાલય ઐતિહાસિક વિદ્યાર્થી નિવાસ તરીકે આ વારસાની મહત્વપૂર્ણ કડી છે.",
   programmeHeading: "મહોત્સવની માહિતી અને કાર્યક્રમ",
   programmeBody: "શૈક્ષણિક વારસાની ઉજવણી • ભૂતપૂર્વ વિદ્યાર્થીઓ અને શિક્ષકોનું પુનર્મિલન • ભવિષ્યની દિશા",
-  programmeNotice: "વિગતવાર કાર્યક્રમ ટૂંક સમયમાં ઉપલબ્ધ થશે.",
+  programmeNotice: programmeDownload.description,
   developmentHeading: "SJKM વિકાસ સંકલ્પો",
   developmentBody: "શ્રી જોટાણા કેળવણી મંડળની સંસ્થાઓને વધુ સશક્ત બનાવવા અને આવતી પેઢી માટે શિક્ષણનું ભવિષ્ય ઘડવા માટેના વિકાસ સંકલ્પો. શ્રી રામ સર્વ વિદ્યાલય આ સફરનું મહત્વપૂર્ણ કેન્દ્ર છે.",
   developmentThemes: ["વિદ્યાર્થીઓ માટે આધુનિક હોસ્ટેલ", "શ્રી રામ સર્વ વિદ્યાલય માટે નવી સ્કૂલ બસ", "AI & Emerging Technology Lab", "Student Scholarship Fund"],

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Add the owner-supplied detailed programme to Home Downloads and Home/Connect schedule sections; original-file downloads match the upload byte-for-byte, 69 tests and automatic build passed, four public pages checked at 360/1280px; no publishing or financial changes. Connect buttons remain outlined per owner confirmation. Uploaded artwork retains its printed 1952–2025 range; editable website range remains approved 1952–2026.
 - [x] Owner preview pass: new homepage opening screen + donation section, WhatsApp donation enquiries removed from Home/Support/Donate, mode-aware payment wording and trust notes; 69 tests passed, no overflow at 360/412/1280. Lovable badge (project setting) and production LIVE mode left untouched; not published.
 - [x] Corrected PayU TEST verification fetch for Cloudflare Workers; all 65 existing tests and the managed build passed.
 - [x] Dormant, domain-gated Live checkout/verification code (TEST default, PAYU_MODE unset); PAYU_SETUP.md restored; tests, typecheck and build re-run.

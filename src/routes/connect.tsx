@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight, BookOpen, Sprout, Phone, MessageCircle, Facebook, Instagram, Youtube, Globe, Maximize2 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
+import { ProgrammeDownloadActions } from "@/components/programme-download";
 import { connectCard, connectPosterLayout, connectPosterNavigation } from "@/lib/event-content";
 import posterPart1 from "@/assets/connect-poster-part-1.jpeg.asset.json";
 import posterPart2 from "@/assets/connect-final-part-2.png.asset.json";
@@ -88,6 +89,7 @@ function ConnectPage() {
           <p className="mt-4 text-lg font-bold text-gold-dark">{connectCard.dates}</p>
           <p className="mt-3 text-base leading-8">{connectCard.programmeBody}</p>
           <p className="mt-4 border-l-2 border-gold pl-4 text-sm leading-7 text-muted-foreground">{connectCard.programmeNotice}</p>
+          <ProgrammeDownloadActions />
         </section>
 
         <section id="development" className="scroll-mt-5 border-t border-gold/35 py-8" aria-labelledby="development-title">
