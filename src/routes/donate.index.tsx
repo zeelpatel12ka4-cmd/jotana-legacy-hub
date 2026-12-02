@@ -1,11 +1,11 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Banknote, CreditCard, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Banknote, CreditCard, Mail, Phone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { donateContent, donateTrust, donationPurposes, supportContent } from "@/lib/event-content";
+import { connectCard, donateContent, donateTrust, donationPurposes, supportContent } from "@/lib/event-content";
 import type { PayuModeSelection } from "@/lib/payu-hash";
 import { donationInterestInput } from "@/lib/donation-interest";
 import { submitDonationInterest } from "@/lib/donation-interest.functions";
@@ -33,6 +33,18 @@ const categoriesList = () => donationPurposes;
 function DonatePage() {
   const mode = Route.useLoaderData();
   const [choice, setChoice] = useState<"online" | "offline" | null>(mode === "blocked" ? null : "online");
+  const panelRef = useRef<HTMLDivElement>(null);
+  const userPicked = useRef(false);
+  const pick = (c: "online" | "offline") => { userPicked.current = true; setChoice(prev => (prev === c ? null : c)); };
+  useEffect(() => {
+    if (!userPicked.current || !choice || !panelRef.current) return;
+    const el = panelRef.current;
+    requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      if (r.top < 0 || r.top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    });
+  }, [choice]);
+  const general = connectCard.contacts[0];
   const card = "flex min-h-28 w-full items-start gap-4 rounded-lg border-2 p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <main className="min-h-screen bg-background px-5 py-10 font-gujarati text-foreground">
@@ -41,17 +53,26 @@ function DonatePage() {
         <h1 className="mt-4 text-3xl font-bold">{donateContent.landingTitle}</h1>
         <p className="mt-3 leading-7 text-muted-foreground">{donateContent.landingIntro}</p>
         <div className="mt-6 grid gap-4" role="group" aria-label={donateContent.landingTitle}>
-          <button type="button" aria-pressed={choice === "online"} disabled={mode === "blocked"} onClick={() => setChoice("online")} className={`${card} ${choice === "online" ? "border-primary bg-primary/5" : "border-border bg-card"} disabled:cursor-not-allowed disabled:opacity-60`}>
+          <button type="button" aria-expanded={choice === "online"} aria-controls="panel-online" disabled={mode === "blocked"} onClick={() => pick("online")} className={`${card} ${choice === "online" ? "border-primary bg-primary/5" : "border-border bg-card"} disabled:cursor-not-allowed disabled:opacity-60`}>
             <CreditCard className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" /><span><span className="block text-lg font-bold">{donateContent.onlineChoiceTitle}</span><span className="mt-1 inline-block rounded-md border border-destructive px-2 py-0.5 text-xs font-bold text-destructive">{mode === "live" ? donateContent.liveBadge : mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</span><span className="mt-2 block text-sm leading-6 text-muted-foreground">{mode === "live" ? donateContent.liveChoiceBody : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.onlineChoiceBody}</span></span>
           </button>
-          <button type="button" aria-pressed={choice === "offline"} onClick={() => setChoice("offline")} className={`${card} ${choice === "offline" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
+          {choice === "online" ? <div id="panel-online" ref={panelRef} className="scroll-mt-4"><OnlineForm mode={mode} /></div> : null}
+          <button type="button" aria-expanded={choice === "offline"} aria-controls="panel-offline" onClick={() => pick("offline")} className={`${card} ${choice === "offline" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
             <Banknote className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" /><span><span className="block text-lg font-bold">{donateContent.offlineChoiceTitle}</span><span className="mt-2 block text-sm leading-6 text-muted-foreground">{donateContent.offlineChoiceBody}</span></span>
           </button>
+          {choice === "offline" ? <div id="panel-offline" ref={panelRef} className="scroll-mt-4"><OfflineForm /></div> : null}
         </div>
-        {choice === "online" ? <OnlineForm mode={mode} /> : choice === "offline" ? <OfflineForm /> : null}
         <section aria-labelledby="trust-title" className="mt-10 rounded-lg border border-border bg-card p-5">
           <h2 id="trust-title" className="flex items-center gap-2 text-lg font-bold"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />સુરક્ષા અને પારદર્શિતા</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{donateTrust.map(t => <li key={t}>{t}</li>)}</ul>
+        </section>
+        <section aria-labelledby="contact-title" className="mt-6 rounded-lg border border-border bg-card p-5">
+          <h2 id="contact-title" className="text-lg font-bold">{donateContent.contactTitle}</h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">{donateContent.contactIntro}</p>
+          <ul className="mt-4 grid gap-3">
+            {general ? <li><a href={`tel:+${general.international}`} className="flex min-h-12 items-center gap-3 rounded-md border border-border px-4 font-bold"><Phone className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><span><span className="block text-xs font-normal text-muted-foreground">{general.title}</span>{general.number}</span></a></li> : null}
+            <li><a href={`mailto:${donateContent.contactEmail}`} className="flex min-h-12 items-center gap-3 rounded-md border border-border px-4 font-bold break-all"><Mail className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />{donateContent.contactEmail}</a></li>
+          </ul>
         </section>
       </div>
     </main>
@@ -82,7 +103,7 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
 
   const field = "mt-2 min-h-12 w-full";
   return (
-    <section aria-labelledby="online-title" className="mt-10 border-t pt-8">
+    <section aria-labelledby="online-title" className="rounded-lg border border-border bg-card p-5">
       <div>
         <p className="inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{mode === "live" ? donateContent.liveBadge : mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</p>
         <h2 id="online-title" className="mt-4 text-2xl font-bold">{donateContent.title}</h2>
@@ -123,7 +144,7 @@ function OfflineForm() {
   }
 
   if (done) return (
-    <section role="status" aria-live="polite" className="mt-10 rounded-lg border-2 border-primary bg-primary/5 p-6">
+    <section role="status" aria-live="polite" className="rounded-lg border-2 border-primary bg-primary/5 p-6">
       <h2 className="text-2xl font-bold">{donateContent.offlineThanksTitle}</h2>
       <p className="mt-3 leading-7">{donateContent.offlineThanksBody}</p>
     </section>
@@ -132,7 +153,7 @@ function OfflineForm() {
   const field = "mt-2 min-h-12 w-full";
   const box = `${field} rounded-md border border-input bg-background px-3`;
   return (
-    <section aria-labelledby="offline-title" className="mt-10 border-t pt-8">
+    <section aria-labelledby="offline-title" className="rounded-lg border border-border bg-card p-5">
       <h2 id="offline-title" className="text-2xl font-bold">{donateContent.offlineTitle}</h2>
       <p className="mt-3 rounded-md border border-destructive p-3 text-sm font-bold leading-6 text-destructive">{donateContent.offlineNotice}</p>
       <form noValidate onSubmit={submit} className="mt-6 space-y-5">

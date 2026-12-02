@@ -357,6 +357,9 @@ export const donationPurposes = [
 ] as const;
 
 export const donateContent = {
+  contactTitle: "સંપર્ક કરો / Contact",
+  contactIntro: "મહોત્સવ અથવા સહયોગ અંગે પ્રશ્ન હોય તો સંપર્ક કરો.",
+  contactEmail: "amrutparv26@gmail.com",
   purposeLabel: "સહયોગનો હેતુ / Purpose",
   landingTitle: "સહયોગ આપો",
   landingIntro: "શ્રી જોટાણા કેળવણી મંડળના શૈક્ષણિક વિકાસ સંકલ્પોમાં સહયોગ આપવા નીચેમાંથી એક રીત પસંદ કરો.",
