@@ -1,0 +1,127 @@
+import { describe, expect, test } from "bun:test";
+import { handlePayuWebhook } from "./payu-webhook.server";
+import { responseHashString, sha512Hex } from "./payu-hash";
+
+// Entirely synthetic dependencies: no credentials, database writes or PayU network requests.
+const order = { txnid: "SJKM000000000000000000000001", amount: 100, donor_name: "Synthetic Donor", donor_email: "synthetic@example.com", category: "General Donation", mode: "test", status: "pending", verified_at: null };
+const event = { key: "SYNTHETIC_KEY", txnid: order.txnid, amount: "100.00", productinfo: "SJKM Donation", firstname: order.donor_name, email: order.donor_email, udf1: order.category, status: "success", mihpayid: "123" };
+const transaction = { txnid: order.txnid, amt: "100.00", productinfo: event.productinfo, firstname: order.donor_name, email: order.donor_email, udf1: order.category, mihpayid: "123", status: "success", unmappedstatus: "captured", mode: "CC" };
+
+async function request(change = {}, url = "https://sjkmjotana.org/api/public/payu/webhook") {
+  const fields = { ...event, ...change };
+  const hash = await sha512Hex(responseHashString({ ...fields, additional_charges: fields.additional_charges ?? fields.additionalCharges }, "SYNTHETIC_SALT"));
+  return new Request(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ ...fields, hash }) });
+}
+function dependencies(row = order, tx = transaction) {
+  const calls = { fetch: [], save: [], receipt: [], modes: [] };
+  const deps = {
+    load: async () => row,
+    credentials: mode => { calls.modes.push(mode); return { key: "SYNTHETIC_KEY", salt: "SYNTHETIC_SALT" }; },
+    fetch: async (url, options) => {
+      calls.fetch.push({ url, options });
+      return Response.json({ status: 1, transaction_details: { [order.txnid]: tx } });
+    },
+    save: async (...args) => { calls.save.push(args); },
+    receipt: async txnid => { calls.receipt.push(txnid); return "SYNTHETIC-R-1"; },
+  };
+  return { deps, calls };
+}
+
+describe("secure PayU server-to-server webhook", () => {
+  test("only matching captured verification marks success and then issues the existing receipt", async () => {
+    const { deps, calls } = dependencies();
+    expect((await handlePayuWebhook(await request(), deps)).status).toBe(200);
+    expect(calls.save).toEqual([[order.txnid, { id: "123", mode: "CC" }, "success"]]);
+    expect(calls.receipt).toEqual([order.txnid]);
+    expect(calls.fetch[0].url).toBe("https://test.payu.in/merchant/postservice?form=2");
+    expect(calls.fetch[0].options.redirect).toBe("manual");
+    expect(calls.fetch[0].options.body.get("command")).toBe("verify_payment");
+    expect(calls.fetch[0].options.body.get("var1")).toBe(order.txnid);
+  });
+  test("missing/invalid signatures never trigger verification or writes", async () => {
+    for (const hash of ["", "0".repeat(128)]) {
+      const signed = await request(); const params = new URLSearchParams(await signed.text()); params.set("hash", hash);
+      const { deps, calls } = dependencies();
+      const response = await handlePayuWebhook(new Request(signed.url, { method: "POST", headers: signed.headers, body: params }), deps);
+      expect([400, 401]).toContain(response.status);
+      expect(calls.fetch.length).toBe(0); expect(calls.save.length).toBe(0); expect(calls.receipt.length).toBe(0);
+    }
+  });
+  test("even signed mismatched order, amount, merchant or purpose is rejected", async () => {
+    for (const change of [{ txnid: "SJKM000000000000000000000002" }, { amount: "101.00" }, { key: "OTHER" }, { udf1: "Boys Hostel" }]) {
+      const { deps, calls } = dependencies();
+      expect((await handlePayuWebhook(await request(change), deps)).status).toBe(401);
+      expect(calls.fetch.length).toBe(0); expect(calls.save.length).toBe(0);
+    }
+  });
+  test("both supported additional-charge field spellings use the existing prefixed hash", async () => {
+    for (const name of ["additional_charges", "additionalCharges"]) {
+      const { deps } = dependencies();
+      expect((await handlePayuWebhook(await request({ [name]: "2.00" }), deps)).status).toBe(200);
+    }
+    const { deps, calls } = dependencies();
+    expect((await handlePayuWebhook(await request({ additional_charges: "2.00", additionalCharges: "3.00" }), deps)).status).toBe(400);
+    expect(calls.fetch.length).toBe(0);
+  });
+  test("stored LIVE mode uses LIVE verification and is blocked on an unapproved host", async () => {
+    const { deps, calls } = dependencies({ ...order, mode: "live" });
+    expect((await handlePayuWebhook(await request(), deps)).status).toBe(200);
+    expect(calls.modes).toEqual(["live"]);
+    expect(calls.fetch[0].url).toBe("https://info.payu.in/merchant/postservice.php?form=2");
+    const blocked = dependencies({ ...order, mode: "live" });
+    expect((await handlePayuWebhook(await request({}, "https://example.com/api/public/payu/webhook"), blocked.deps)).status).toBe(403);
+    expect(blocked.calls.fetch.length).toBe(0);
+  });
+  test("failed, pending and unknown notifications cannot create receipts without captured verification", async () => {
+    for (const status of ["failure", "pending", "unknown"]) {
+      const { deps, calls } = dependencies(order, { ...transaction, status: "failure", unmappedstatus: "failed" });
+      expect((await handlePayuWebhook(await request({ status }), deps)).status).toBe(200);
+      expect(calls.save).toEqual([[order.txnid, null, status]]);
+      expect(calls.receipt.length).toBe(0);
+    }
+  });
+  test("out-of-order signed failure can reconcile to success only if PayU independently proves captured", async () => {
+    const { deps, calls } = dependencies();
+    expect((await handlePayuWebhook(await request({ status: "failure" }), deps)).status).toBe(200);
+    expect(calls.save[0][1]).toEqual({ id: "123", mode: "CC" });
+    expect(calls.receipt).toEqual([order.txnid]);
+  });
+  test("authorized-only, mismatched amount or PayU ID never succeeds", async () => {
+    for (const change of [{ unmappedstatus: "auth" }, { amt: "101.00" }, { mihpayid: "999" }]) {
+      const { deps, calls } = dependencies(order, { ...transaction, ...change });
+      expect((await handlePayuWebhook(await request(), deps)).status).toBe(503);
+      expect(calls.save[0][1]).toBeNull(); expect(calls.receipt.length).toBe(0);
+    }
+  });
+  test("duplicates retry the same idempotent receipt, including after prior receipt failure", async () => {
+    const { deps, calls } = dependencies({ ...order, status: "success", verified_at: "2026-12-03T00:00:00Z" });
+    deps.receipt = async txnid => { calls.receipt.push(txnid); return calls.receipt.length === 1 ? null : "SYNTHETIC-R-1"; };
+    expect((await handlePayuWebhook(await request(), deps)).status).toBe(503);
+    expect((await handlePayuWebhook(await request(), deps)).status).toBe(200);
+    expect(calls.receipt).toEqual([order.txnid, order.txnid]);
+    expect(calls.save.length).toBe(0);
+  });
+  test("late failed notifications never downgrade an existing success", async () => {
+    const { deps, calls } = dependencies({ ...order, status: "success", verified_at: "2026-12-03T00:00:00Z" }, { ...transaction, status: "failure", unmappedstatus: "failed" });
+    expect((await handlePayuWebhook(await request({ status: "failure" }), deps)).status).toBe(200);
+    expect(calls.save.length).toBe(0);
+    expect(calls.receipt.length).toBe(0);
+  });
+  test("missing credentials and provider outages cannot change records", async () => {
+    for (const fail of ["credentials", "fetch"]) {
+      const { deps, calls } = dependencies();
+      if (fail === "credentials") deps.credentials = () => ({ key: undefined, salt: undefined });
+      else deps.fetch = async () => { throw new Error("Synthetic outage"); };
+      expect((await handlePayuWebhook(await request(), deps)).status).toBe(503);
+      expect(calls.save.length).toBe(0); expect(calls.receipt.length).toBe(0);
+    }
+  });
+  test("duplicate parameters, oversized bodies and unsupported JSON fail closed", async () => {
+    const signed = await request(); const body = await signed.text();
+    for (const [payload, contentType, expected] of [[body + "&amount=1", "application/x-www-form-urlencoded", 400], ["x".repeat(32769), "application/x-www-form-urlencoded", 413], ["{}", "application/json", 415]]) {
+      const { deps, calls } = dependencies();
+      expect((await handlePayuWebhook(new Request(signed.url, { method: "POST", headers: { "Content-Type": contentType }, body: payload }), deps)).status).toBe(expected);
+      expect(calls.fetch.length).toBe(0); expect(calls.save.length).toBe(0);
+    }
+  });
+});
