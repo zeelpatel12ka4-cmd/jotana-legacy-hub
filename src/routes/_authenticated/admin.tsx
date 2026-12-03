@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { ReceiptButton } from "@/components/donation-receipt";
+import { PayuRecheckButton } from "@/components/payu-recheck";
+import { canRecheckPayu } from "@/lib/payu-verification";
 import { OfflineCollections } from "@/components/offline-collections";
 import { FOLLOW_UP_STATUSES, summarizeCollections, summarizeInterests, summarizeOnline } from "@/lib/admin-donations";
 import { donationPurposes } from "@/lib/event-content";
@@ -73,14 +75,13 @@ function AdminPage() {
   );
 
   return shell(<>
-    <p className="mt-3 inline-block rounded-md border border-destructive px-3 py-2 text-sm font-bold text-destructive">PayU is in TEST MODE — test payments are not real money</p>
     <label className="mt-4 grid gap-2 text-sm font-medium">Purpose filter
       <select value={purpose} onChange={e => setPurpose(e.target.value)} className="min-h-12 w-full min-w-0 rounded-md border border-input bg-background px-3 text-sm sm:max-w-md">
         <option value="">All purposes (including historical categories)</option>{purposes.map(p => <option key={p} value={p}>{p}</option>)}
       </select>
     </label>
     <Tabs defaultValue="online" className="mt-6 min-w-0">
-      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Online records · TEST MODE</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger><TabsTrigger value="collections" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Offline collections</TabsTrigger></TabsList>
+      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Online records</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger><TabsTrigger value="collections" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Offline collections</TabsTrigger></TabsList>
       <TabsContent value="online" className="min-w-0">
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">Received (verified, live mode)</p><p className="text-2xl font-bold">{inr(d.onlineSummary.receivedTotal)}</p><p className="text-xs">{d.onlineSummary.receivedCount} payments</p></div>
@@ -102,13 +103,14 @@ function AdminPage() {
                 <RecordField label="Transaction ID">{r.txnid}</RecordField>
               </dl>
               {r.status === "success" && r.verified_at ? <div className="mt-3"><ReceiptButton txnid={r.txnid} receiptNumber={r.receipt_number} /></div> : null}
+              {canRecheckPayu(r) ? <div className="mt-3"><PayuRecheckButton txnid={r.txnid} /></div> : null}
             </article>
           ))}
         </div>
          <div className="mt-4 hidden min-w-0 overflow-x-auto lg:block"><table className="w-full min-w-[720px] text-left text-sm"><thead><tr className="border-b">{["Verified / status", "Donor", "Contact", "Purpose", "Amount", "Mode", "PayU ID / Txn", "Receipt"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
           <tbody>{d.online.length === 0 ? <tr><td colSpan={8} className="p-4 text-muted-foreground">No verified online donations yet.</td></tr> : d.online.map(r => (
              <tr key={r.txnid} className="border-b align-top"><td className="p-2">{date(r.verified_at)}<br />{r.status}</td><td className="p-2">{r.donor_name}</td><td className="p-2">{r.donor_phone}<br />{r.donor_email}</td><td className="p-2">{r.category}</td>
-              <td className="p-2 font-bold">{inr(r.amount)}</td><td className="p-2">{r.mode === "live" ? "Live" : "TEST"}</td><td className="p-2 break-all">{r.payu_mihpayid ?? "—"}<br />{r.txnid}</td><td className="p-2">{r.status === "success" && r.verified_at ? <ReceiptButton txnid={r.txnid} receiptNumber={r.receipt_number} /> : "—"}</td></tr>))}</tbody></table></div>
+              <td className="p-2 font-bold">{inr(r.amount)}</td><td className="p-2">{r.mode === "live" ? "Live" : "TEST"}</td><td className="p-2 break-all">{r.payu_mihpayid ?? "—"}<br />{r.txnid}</td><td className="p-2">{r.status === "success" && r.verified_at ? <ReceiptButton txnid={r.txnid} receiptNumber={r.receipt_number} /> : canRecheckPayu(r) ? <PayuRecheckButton txnid={r.txnid} /> : "—"}</td></tr>))}</tbody></table></div>
       </TabsContent>
       <TabsContent value="offline" className="min-w-0">
         <p role="note" className="mt-4 rounded-md border border-destructive p-3 text-sm font-bold text-destructive">Interest only — not money received. These expected amounts are never included in received totals and are not receipts.</p>

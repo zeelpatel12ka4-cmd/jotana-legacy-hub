@@ -18,9 +18,11 @@ export function matchesCallbackOrder(fields: Record<string, string | undefined>,
 }
 
 const transaction = z.object({
-  txnid: z.string(), amt: z.union([z.string().regex(/^\d+(\.\d{1,2})?$/), z.number().finite().positive()]),
+  // PayU's legacy verify_payment examples distinguish order amount from discounted amt.
+  txnid: z.string(), transaction_amount: z.union([z.string().regex(/^\d+(\.\d{1,2})?$/), z.number().finite().positive()]),
   productinfo: z.string(), firstname: z.string(), email: z.string().optional(), udf1: z.string().optional(),
-  mihpayid: z.union([z.string().min(1), z.number().positive()]).transform(String),
+  udf2: z.string().optional(), udf3: z.string().optional(), udf4: z.string().optional(), udf5: z.string().optional(),
+  mihpayid: z.union([z.string().regex(/^[1-9]\d*$/), z.number().int().positive().safe()]).transform(String),
   status: z.string(), unmappedstatus: z.string(), mode: z.string().optional(),
 });
 const response = z.object({ status: z.literal(1), transaction_details: z.record(z.unknown()) });
@@ -32,13 +34,18 @@ export function verifiedPayuPayment(payload: unknown, row: StoredOrder, callback
   const result = transaction.safeParse(parsed.data.transaction_details[row.txnid]);
   if (!result.success) return null;
   const t = result.data;
-  if (t.txnid !== row.txnid || Number(t.amt) !== row.amount || t.productinfo !== PAYU_PRODUCT_INFO
+  if (t.txnid !== row.txnid || Number(t.transaction_amount) !== row.amount || t.productinfo !== PAYU_PRODUCT_INFO
     || t.firstname !== row.donor_name || (t.email !== undefined && t.email !== row.donor_email)
     || (t.udf1 !== undefined && t.udf1 !== (donationPurposes.some(p => p === row.category) ? row.category : ""))
+    || [t.udf2, t.udf3, t.udf4, t.udf5].some(v => v !== undefined && v !== "")
     || t.mihpayid !== callbackPayuId || t.status !== "success" || t.unmappedstatus !== "captured") return null;
   return { id: t.mihpayid, mode: t.mode ?? null };
 }
 
 export function shouldProcessPayuReturn(status: string) {
   return status !== "success";
+}
+
+export function canRecheckPayu(row: { status: string; mode: string }) {
+  return row.status === "pending" && row.mode === "live";
 }

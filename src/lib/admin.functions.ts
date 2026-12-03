@@ -88,6 +88,38 @@ export const actOnOfflineCollection = createServerFn({ method: "POST" })
   });
 
 const txnInput = z.object({ txnid: z.string().regex(/^SJKM[0-9a-f]{24}$/) });
+export const recheckDonationWithPayu = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => txnInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { recheckPendingLivePayment } = await import("./payu-recheck.server");
+    const { data: row, error } = await supabaseAdmin.from("donations")
+      .select("txnid, amount, donor_name, donor_email, category, status, mode, payu_mihpayid")
+      .eq("txnid", data.txnid).maybeSingle();
+    if (error || !row) return { verified: false, message: "Donation could not be loaded. No record was changed." };
+    return recheckPendingLivePayment({ ...row, amount: Number(row.amount) }, {
+      key: process.env["PAYU_LIVE_KEY"], salt: process.env["PAYU_LIVE_SALT"], fetch,
+      save: async verified => {
+        const now = new Date().toISOString();
+        const { data: saved, error: saveError } = await supabaseAdmin.from("donations").update({
+          status: "success", verified_at: now, updated_at: now, payu_status: "success",
+          payu_mihpayid: verified.id, payu_payment_mode: verified.mode,
+        }).eq("txnid", row.txnid).eq("mode", "live").eq("status", "pending")
+          .eq("payu_mihpayid", verified.id).select("txnid");
+        if (saveError) throw new Error("Verified update unavailable");
+        return Boolean(saved?.length);
+      },
+      receipt: async () => {
+        const { issueAndDeliverReceipt } = await import("./receipt-email.server");
+        return issueAndDeliverReceipt(supabaseAdmin, row.txnid);
+      },
+    });
+  });
+
 // Issues (idempotently) and returns a verified donation's receipt data; also re-attempts delivery when asked.
 export const getDonationReceipt = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

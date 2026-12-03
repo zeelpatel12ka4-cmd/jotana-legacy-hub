@@ -5,7 +5,7 @@ import { responseHashString, sha512Hex } from "./payu-hash";
 // Entirely synthetic dependencies: no credentials, database writes or PayU network requests.
 const order = { txnid: "SJKM000000000000000000000001", amount: 100, donor_name: "Synthetic Donor", donor_email: "synthetic@example.com", category: "General Donation", mode: "test", status: "pending", verified_at: null };
 const event = { key: "SYNTHETIC_KEY", txnid: order.txnid, amount: "100.00", productinfo: "SJKM Donation", firstname: order.donor_name, email: order.donor_email, udf1: order.category, status: "success", mihpayid: "123" };
-const transaction = { txnid: order.txnid, amt: "100.00", productinfo: event.productinfo, firstname: order.donor_name, email: order.donor_email, udf1: order.category, mihpayid: "123", status: "success", unmappedstatus: "captured", mode: "CC" };
+const transaction = { txnid: order.txnid, transaction_amount: "100.00", productinfo: event.productinfo, firstname: order.donor_name, email: order.donor_email, udf1: order.category, mihpayid: "123", status: "success", unmappedstatus: "captured", mode: "CC" };
 
 async function request(change = {}, url = "https://sjkmjotana.org/api/public/payu/webhook") {
   const fields = { ...event, ...change };
@@ -87,7 +87,7 @@ describe("secure PayU server-to-server webhook", () => {
     expect(calls.receipt).toEqual([order.txnid]);
   });
   test("authorized-only, mismatched amount or PayU ID never succeeds", async () => {
-    for (const change of [{ unmappedstatus: "auth" }, { amt: "101.00" }, { mihpayid: "999" }]) {
+    for (const change of [{ unmappedstatus: "auth" }, { transaction_amount: "101.00" }, { mihpayid: "999" }]) {
       const { deps, calls } = dependencies(order, { ...transaction, ...change });
       expect((await handlePayuWebhook(await request(), deps)).status).toBe(503);
       expect(calls.save[0][1]).toBeNull(); expect(calls.receipt.length).toBe(0);
