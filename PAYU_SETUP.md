@@ -26,3 +26,8 @@
 2. Confirm production callback URL is publicly reachable (preview host returns 401 and cannot be used).
 3. Owner approval, then set `PAYU_MODE=live`, publish, and run one small real-payment check on `https://sjkmjotana.org/donate`.
 4. Rotate any credentials ever shared in chat.
+
+## Receipts
+- Issued automatically on the verified return (no webhook needed: hosted checkout surl/furl + verify_payment is authoritative, and a webhook would double-process).
+- Live: `SJKM-R-000001…`; TEST: `TEST-R-…`, labelled TEST and never emailed. No 80G/tax claim.
+- Email delivery is disabled until an email sender domain is set up; status shows "not_configured" and admins download/share the PDF from /admin.

@@ -57,6 +57,10 @@ export const Route = createFileRoute("/api/public/payu/return")({
             verified_at: verified ? now : null, updated_at: now })
             .eq("txnid", txnid).neq("status", "success");
           if (error) console.error("PayU verified status could not be saved");
+          else if (verified) {
+            const { issueAndDeliverReceipt } = await import("@/lib/receipt-email.server");
+            await issueAndDeliverReceipt(supabaseAdmin, txnid);
+          }
         }
         return back(txnid);
       },

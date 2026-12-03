@@ -29,6 +29,13 @@
       "when": 1794505037361,
       "tag": "0003_offline_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796303401810,
+      "tag": "0004_donation_receipts",
+      "breakpoints": true
     }
   ]
 }

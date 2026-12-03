@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
 import { assertAdmin, collectionActionInput, followUpUpdateInput, recordCollectionInput, summarizeCollections, summarizeInterests, summarizeOnline } from "./admin-donations";
 
 type Ctx = { supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: unknown }> }; userId: string };
@@ -23,7 +24,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" })
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [online, interests, collections] = await Promise.all([
-      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at")
+      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status")
         .order("created_at", { ascending: false }).limit(500),
       supabaseAdmin.from("donation_interests").select("id, donor_name, donor_phone, donor_email, category, expected_amount, preferred_method, city, message, follow_up_status, created_at")
         .order("created_at", { ascending: false }).limit(500),
@@ -84,4 +85,26 @@ export const actOnOfflineCollection = createServerFn({ method: "POST" })
       : await q.update({ status: "reversed", reversed_by: context.userId, reversed_at: now, reversal_reason: data.reason, updated_at: now }).eq("id", data.id).neq("status", "reversed").select("id");
     if (error || !rows?.length) throw new Error("Action failed");
     return { ok: true };
+  });
+
+const txnInput = z.object({ txnid: z.string().regex(/^SJKM[0-9a-f]{24}$/) });
+// Issues (idempotently) and returns a verified donation's receipt data; also re-attempts delivery when asked.
+export const getDonationReceipt = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => txnInput.extend({ resend: z.boolean().optional() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { issueAndDeliverReceipt, deliverReceipt } = await import("./receipt-email.server");
+    const num = await issueAndDeliverReceipt(supabaseAdmin, data.txnid);
+    if (!num) throw new Error("Receipt is available only for PayU-verified successful donations");
+    const { data: row } = await supabaseAdmin.from("donations").select("receipt_number, receipt_issued_at, receipt_delivery_status, donor_name, donor_email, donor_phone, category, amount, txnid, payu_mihpayid, verified_at, mode").eq("txnid", data.txnid).single();
+    if (!row) throw new Error("Not found");
+    const receipt = { ...row, receipt_number: num, amount: Number(row.amount) };
+    let delivery = row.receipt_delivery_status;
+    if (data.resend) {
+      delivery = await deliverReceipt(receipt);
+      await supabaseAdmin.from("donations").update({ receipt_delivery_status: delivery }).eq("txnid", data.txnid);
+    }
+    return { ...receipt, receipt_delivery_status: delivery };
   });

@@ -29,6 +29,7 @@ export type Database = {
           preferred_method: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           city?: string | null
@@ -72,11 +73,15 @@ export type Database = {
           payu_mihpayid: string | null
           payu_payment_mode: string | null
           payu_status: string | null
+          receipt_delivery_status: string
+          receipt_issued_at: string | null
+          receipt_number: string | null
           status: string
           txnid: string
           updated_at: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -89,6 +94,9 @@ export type Database = {
           payu_mihpayid?: string | null
           payu_payment_mode?: string | null
           payu_status?: string | null
+          receipt_delivery_status?: string
+          receipt_issued_at?: string | null
+          receipt_number?: string | null
           status?: string
           txnid: string
           updated_at?: string
@@ -106,6 +114,9 @@ export type Database = {
           payu_mihpayid?: string | null
           payu_payment_mode?: string | null
           payu_status?: string | null
+          receipt_delivery_status?: string
+          receipt_issued_at?: string | null
+          receipt_number?: string | null
           status?: string
           txnid?: string
           updated_at?: string
@@ -133,6 +144,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           collected_on: string
@@ -188,6 +200,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -207,7 +220,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_initial_admin: { Args: never; Returns: boolean }
+      claim_initial_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -215,6 +231,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      issue_donation_receipt: { Args: { _txnid: string }; Returns: string }
     }
     Enums: {
       app_role: "admin"
