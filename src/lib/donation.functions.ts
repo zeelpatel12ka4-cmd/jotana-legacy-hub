@@ -1,8 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
+import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { formatPayuAmount, getPayuPaymentEndpoint, PAYU_PRODUCT_INFO, newTxnId, requestHashString, resolvePayuMode, sha512Hex } from "./payu-hash";
 import { donationInput } from "./donation-input";
+import { canDownloadDonorReceipt } from "./receipt";
 
 export const getPayuCheckoutMode = createServerFn({ method: "GET" }).handler(async () => {
   const requestUrl = new URL(getRequest().url);
@@ -34,6 +35,10 @@ export const initiateDonation = createServerFn({ method: "POST" })
     if (error) { console.error("donation insert failed", error.message); return { error: "server" as const }; }
 
     const hash = await sha512Hex(requestHashString(fields, salt));
+    if (mode === "live") {
+      const { grantDonorReceiptAccess } = await import("./receipt-access.server");
+      await grantDonorReceiptAccess(txnid, salt);
+    }
     return { action: getPayuPaymentEndpoint(mode), mode, fields: { ...fields, hash } };
   });
 
@@ -41,7 +46,12 @@ export const initiateDonation = createServerFn({ method: "POST" })
 export const getDonationStatus = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ txnid: z.string().regex(/^SJKM[0-9a-f]{24}$/) }).parse(input))
   .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin.from("donations").select("status, amount, txnid, mode").eq("txnid", data.txnid).maybeSingle();
-    return row ? { status: row.status, amount: Number(row.amount), txnid: row.txnid, mode: row.mode } : null;
+    const { data: row } = await supabaseAdmin.from("donations").select("status, amount, txnid, mode, verified_at").eq("txnid", data.txnid).maybeSingle();
+    if (!row) return null;
+    const { hasDonorReceiptAccess } = await import("./receipt-access.server");
+    const verified = row.status === "success" && Boolean(row.verified_at);
+    const receiptAvailable = canDownloadDonorReceipt(row, await hasDonorReceiptAccess(data.txnid));
+    return { status: row.status, amount: Number(row.amount), txnid: row.txnid, mode: row.mode, verified, receiptAvailable };
   });

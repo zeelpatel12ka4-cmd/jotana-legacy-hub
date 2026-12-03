@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { donateContent } from "@/lib/event-content";
 import { getDonationStatus } from "@/lib/donation.functions";
+import { DonorReceiptButton } from "@/components/donor-receipt";
 
 export const Route = createFileRoute("/donate/result")({
   validateSearch: (s: Record<string, unknown>) => ({ txn: typeof s["txn"] === "string" ? s["txn"] : "" }),
@@ -26,7 +27,7 @@ function ResultPage() {
   const fetchStatus = useServerFn(getDonationStatus);
   const valid = /^SJKM[0-9a-f]{24}$/.test(txn);
   const { data, isLoading } = useQuery({ queryKey: ["donation", txn], queryFn: () => fetchStatus({ data: { txnid: txn } }), enabled: valid });
-  const key = (!valid || (!isLoading && !data) ? "unknown" : data?.status ?? "initiated") as keyof typeof donateContent.resultTitle;
+  const key = (!valid || (!isLoading && !data) ? "unknown" : data?.status === "success" && !data.verified ? "pending" : data?.status ?? "initiated") as keyof typeof donateContent.resultTitle;
   const mode = data?.mode === "live" ? "live" : data?.mode === "test" ? "test" : null;
 
   return (
@@ -37,6 +38,10 @@ function ResultPage() {
           <h1 className="mt-6 text-3xl font-bold">{mode === "live" ? donateContent.liveResultTitle[key] : mode === "test" ? donateContent.resultTitle[key] : donateContent.unknownResultTitle}</h1>
           <p className="mt-4 leading-7 text-muted-foreground">{mode === "live" ? donateContent.liveResultBody[key] : mode === "test" ? donateContent.resultBody[key] : donateContent.unknownResultBody}</p>
           {data ? <p className="mt-4 text-sm">₹{data.amount.toLocaleString("en-IN")} · {data.txnid}</p> : null}
+          {data?.status === "success" && data.verified && mode === "live" ? data.receiptAvailable
+            ? <DonorReceiptButton key={txn} txnid={txn} />
+            : <p className="mt-5 text-sm text-muted-foreground">{donateContent.receiptBrowserNotice}</p> : null}
+          {mode === "test" ? <p className="mt-5 text-sm font-semibold text-destructive">{donateContent.receiptTestNotice}</p> : null}
         </>}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {key !== "success" && key !== "pending" ? <Button asChild className="min-h-12"><Link to="/donate">ફરી પ્રયાસ કરો</Link></Button> : null}

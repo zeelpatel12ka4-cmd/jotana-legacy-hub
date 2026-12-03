@@ -357,6 +357,11 @@ export const donationPurposes = [
 ] as const;
 
 export const donateContent = {
+  receiptDownload: "Download Donation Receipt (PDF)",
+  receiptPreparing: "Preparing receipt…",
+  receiptDownloadError: "Receipt could not be downloaded. Please retry or contact amrutparv26@gmail.com.",
+  receiptBrowserNotice: "For privacy, receipt downloads require the browser used to start this payment (within 7 days). For an older payment or a cleared browser, contact amrutparv26@gmail.com.",
+  receiptTestNotice: "TEST ONLY — no real donation receipt is issued here.",
   contactTitle: "સંપર્ક કરો / Contact",
   contactIntro: "મહોત્સવ અથવા સહયોગ અંગે પ્રશ્ન હોય તો સંપર્ક કરો.",
   contactEmail: "amrutparv26@gmail.com",
@@ -415,7 +420,7 @@ export const donateContent = {
   },
   liveResultTitle: { success: "PayU ચુકવણી ચકાસાઈ", failure: "PayU ચુકવણી સફળ થઈ નથી", pending: "PayU ચુકવણીની ચકાસણી બાકી છે", initiated: "PayU વ્યવહાર પૂર્ણ થયો નથી", unknown: "વ્યવહાર મળ્યો નથી" },
   liveResultBody: {
-    success: "PayUના server verification દ્વારા ચુકવણી captured હોવાનું ચકાસાયું છે. આ વેબસાઇટ આપમેળે રસીદ કે કર પ્રમાણપત્ર આપતી નથી.",
+    success: "PayUના server verification દ્વારા ચુકવણી captured હોવાનું ચકાસાયું છે. સહયોગની સ્વીકૃતિ ઉપલબ્ધ છે; તે કર મુક્તિનું પ્રમાણપત્ર નથી.",
     failure: "PayUએ આ ચુકવણી સફળ દર્શાવી નથી. આ રકમ verified received totalમાં ગણાતી નથી.",
     pending: "PayU તરફથી authoritative verification બાકી છે. ચકાસણી થાય ત્યાં સુધી આ રકમ received totalમાં ગણાતી નથી.",
     initiated: "વ્યવહાર પૂર્ણ થયો નથી અથવા authoritative રીતે ચકાસી શકાયો નથી. આ રકમ received totalમાં ગણાતી નથી.",

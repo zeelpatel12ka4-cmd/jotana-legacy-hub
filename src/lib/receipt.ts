@@ -12,6 +12,12 @@ export function canIssueReceipt(r: { status: string; verified_at?: string | null
   return r.status === "success" && Boolean(r.verified_at) && (r.mode === "live" || r.mode === "test");
 }
 
+export function canDownloadDonorReceipt(r: { status: string; verified_at?: string | null; mode: string }, ownsPayment: boolean) {
+  return ownsPayment && r.mode === "live" && r.status === "success" && Boolean(r.verified_at);
+}
+
+export type DonorReceiptData = Omit<ReceiptData, "donor_email" | "donor_phone">;
+
 export type ReceiptData = { receipt_number: string; receipt_issued_at: string | null; donor_name: string; donor_email: string; donor_phone: string;
   category: string; amount: number; txnid: string; payu_mihpayid: string | null; verified_at: string | null; mode: string };
 
