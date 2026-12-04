@@ -17,7 +17,7 @@ export async function recheckPendingLivePayment(row: Order, deps: Dependencies) 
   let verified: Verified | null;
   try {
     const result = await requestPayuVerification({ mode: "live", key: deps.key, salt: deps.salt, txnid: row.txnid, fetcher: deps.fetch });
-    if (!result.ok) return failed("PayU verification is temporarily unavailable. No record was changed.");
+    if (!result.ok) return failed(`PayU refused or could not answer the verification request (HTTP ${result.http}). No record was changed; the donation stays pending.`);
     verified = verifiedPayuPayment(result.payload, row, row.payu_mihpayid);
   } catch (e) {
     const detail = safeErrorDetail(e);

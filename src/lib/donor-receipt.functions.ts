@@ -16,7 +16,7 @@ export const getDonorReceipt = createServerFn({ method: "POST" })
     const { data: number, error } = await supabaseAdmin.rpc("issue_donation_receipt", { _txnid: data.txnid });
     if (error || !number) throw new Error("Receipt could not be prepared. Please try again later.");
     const { data: row } = await supabaseAdmin.from("donations")
-      .select("receipt_number, receipt_issued_at, donor_name, category, amount, txnid, payu_mihpayid, verified_at, mode")
+      .select("receipt_number, receipt_issued_at, donor_name, category, amount, txnid, payu_mihpayid, payu_payment_mode, verified_at, mode")
       .eq("txnid", data.txnid).eq("status", "success").eq("mode", "live").not("verified_at", "is", null).maybeSingle();
     if (!row || !row.receipt_number) throw new Error("Receipt unavailable.");
     return { ...row, receipt_number: row.receipt_number, amount: Number(row.amount) };

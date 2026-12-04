@@ -79,6 +79,7 @@ export type Database = {
           status: string
           txnid: string
           updated_at: string
+          verification_source: string | null
           verified_at: string | null
         }
         ComputedFields: never
@@ -100,6 +101,7 @@ export type Database = {
           status?: string
           txnid: string
           updated_at?: string
+          verification_source?: string | null
           verified_at?: string | null
         }
         Update: {
@@ -120,6 +122,7 @@ export type Database = {
           status?: string
           txnid?: string
           updated_at?: string
+          verification_source?: string | null
           verified_at?: string | null
         }
         Relationships: []

@@ -37,3 +37,8 @@
 - Accepts bounded `application/x-www-form-urlencoded` payment notifications, validates SHA-512 reverse hash (including additional charges) and the stored order, then independently calls `verify_payment` using the transaction's stored TEST/LIVE mode. Split/refund/dispute payloads are not supported.
 - Only matching `success` + `captured` verification establishes receipt eligibility. Signed failures/unknowns stay pending unless independently captured; existing successes cannot be downgraded. Duplicate verified notifications reuse the existing receipt number and retry missing issuance.
 - Malformed/unsigned requests receive 4xx; verification/receipt outages receive 503 for retry. Responses and logs contain no donor data or secrets.
+
+## Signed captured webhook path
+- A webhook with a valid reverse hash, matching stored order/key/amount/purpose, `status=success`, `unmappedstatus=captured`, and a `CF-Connecting-IP` on the stored mode's PayU list is recorded as success (`verification_source=webhook_signed_captured`) and acknowledged 200 after the database write and receipt succeed, without calling verify_payment.
+- Anything else (other source address, not captured, PayU ID conflict) still requires verify_payment; the browser return always does.
+- Historical pending donations are never updated automatically; use admin "Recheck with PayU" (shows the PayU HTTP code if refused).

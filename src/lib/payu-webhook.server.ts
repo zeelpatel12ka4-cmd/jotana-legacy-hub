@@ -13,6 +13,8 @@ const notification = z.object({
   amount: z.string().regex(/^\d+(\.\d{1,2})?$/).max(20),
   productinfo: field, firstname: field, email: field,
   status: z.string().min(1).max(32), mihpayid: z.string().min(1).max(64),
+  // Not part of the reverse hash; trusted only together with a valid hash and an allowlisted PayU source address.
+  unmappedstatus: z.string().max(32).optional(), mode: z.string().max(32).optional(),
   udf1: field.default(""), udf2: field.default(""), udf3: field.default(""),
   udf4: field.default(""), udf5: field.default(""),
   additional_charges: charge, additionalCharges: charge,
@@ -20,13 +22,14 @@ const notification = z.object({
   splitInfo: z.literal("").optional(),
 }).refine(v => !v.additional_charges || !v.additionalCharges || v.additional_charges === v.additionalCharges);
 
-type Order = StoredOrder & { status: string; verified_at: string | null };
+type Order = StoredOrder & { status: string; verified_at: string | null; payu_mihpayid?: string | null };
+export type VerificationSource = "webhook_signed_captured" | "verify_payment";
 type Verified = NonNullable<ReturnType<typeof verifiedPayuPayment>>;
 export type WebhookDependencies = {
   load: (txnid: string) => Promise<Order | null>;
   credentials: (mode: "test" | "live") => { key: string | undefined; salt: string | undefined };
   fetch: (input: string, init: RequestInit) => Promise<Response>;
-  save: (txnid: string, verified: Verified | null, providerStatus: string) => Promise<void>;
+  save: (txnid: string, verified: Verified | null, providerStatus: string, source: VerificationSource | null) => Promise<void>;
   receipt: (txnid: string) => Promise<string | null>;
   log?: (entry: Record<string, string | number | boolean>) => void;
   /** Source-IP allowlist: "observe" logs decisions only; "enforce" rejects non-PayU sources with 403. */
@@ -108,20 +111,32 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     stage = "order_match";
     if (!matchesCallbackOrder(event, row, key)) return reply(401, "order_mismatch");
 
-    stage = "verify_payment";
-    // Single verification per delivery: no in-handler sleep or re-query. PayU's own retries redeliver
-    // an unconfirmed success, so the callback is answered as promptly as possible.
+    // Authenticated server-to-server capture: valid salted reverse hash (status is signed), stored order/amount/key
+    // match, PayU source address on the stored mode's allowlist, and captured state. This is recorded without the
+    // outbound verify_payment call; anything less falls back to independent verification below.
     let verified: Verified | null = null;
-    const result = await requestPayuVerification({ mode: row.mode, key, salt, txnid: row.txnid, fetcher: deps.fetch });
-    if (!result.ok) log({ cid, stage, category: "provider_http", http: result.http });
-    else {
-      verified = verifiedPayuPayment(result.payload, row, event.mihpayid);
-      if (!verified) log({ cid, stage, category: "not_verified" });
+    let source: VerificationSource | null = null;
+    const fromPayu = checkWebhookSourceIp(ip, row.mode).allowed;
+    if (event.status === "success" && event.unmappedstatus === "captured" && fromPayu
+      && (!row.payu_mihpayid || row.payu_mihpayid === event.mihpayid)) {
+      verified = { id: event.mihpayid, mode: event.mode ?? null };
+      source = "webhook_signed_captured";
+      log({ cid, stage: "signed_capture", category: "accepted" });
+    } else {
+      stage = "verify_payment";
+      // Single verification per delivery: no in-handler sleep or re-query; PayU redelivers unconfirmed successes.
+      const result = await requestPayuVerification({ mode: row.mode, key, salt, txnid: row.txnid, fetcher: deps.fetch });
+      if (!result.ok) log({ cid, stage, category: "provider_http", http: result.http });
+      else {
+        verified = verifiedPayuPayment(result.payload, row, event.mihpayid);
+        if (verified) source = "verify_payment";
+        else log({ cid, stage, category: "not_verified" });
+      }
     }
     stage = "save";
     // Unsigned failures never reach here. Even signed failures/unknowns stay pending unless
     // independent verification proves captured success; success is never downgraded.
-    if (row.status !== "success") await deps.save(row.txnid, verified, event.status);
+    if (row.status !== "success") await deps.save(row.txnid, verified, event.status, source);
     stage = "receipt";
     if (verified && !await deps.receipt(row.txnid)) return reply(503, "receipt_failed");
     // Ask PayU to retry a success notification that could not yet be independently confirmed.
@@ -146,18 +161,18 @@ export async function receivePayuWebhook(request: Request): Promise<Response> {
     ipPolicy: resolveIpPolicy(process.env["PAYU_WEBHOOK_IP_ALLOWLIST"]),
     load: async txnid => {
       const { data, error } = await supabaseAdmin.from("donations")
-        .select("txnid, amount, donor_name, donor_email, category, status, mode, verified_at").eq("txnid", txnid).maybeSingle();
+        .select("txnid, amount, donor_name, donor_email, category, status, mode, verified_at, payu_mihpayid").eq("txnid", txnid).maybeSingle();
       if (error) throw new Error("Webhook lookup unavailable");
       return data ? { ...data, amount: Number(data.amount) } : null;
     },
-    save: async (txnid, verified, providerStatus) => {
+    save: async (txnid, verified, providerStatus, source) => {
       const now = new Date().toISOString();
       const { error } = await supabaseAdmin.from("donations").update({
         status: verified ? "success" : "pending", payu_status: providerStatus,
-        ...(verified ? { payu_mihpayid: verified.id, payu_payment_mode: verified.mode, verified_at: now } : {}),
+        ...(verified ? { payu_mihpayid: verified.id, payu_payment_mode: verified.mode, verified_at: now, verification_source: source } : {}),
         updated_at: now,
       }).eq("txnid", txnid).neq("status", "success");
-      if (error) throw new Error("Webhook update unavailable");
+      if (error) throw new Error("Webhook update unavailable"); // retryable 503 via the handler catch
     },
     receipt: async txnid => {
       const { issueAndDeliverReceipt } = await import("./receipt-email.server");

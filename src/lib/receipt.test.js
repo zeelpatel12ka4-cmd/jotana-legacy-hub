@@ -16,3 +16,14 @@ describe("donation receipts", () => {
     expect(canIssueReceipt({ status: "pending", verified_at: "2026-12-01T00:00:00Z", mode: "live" })).toBe(false);
   });
 });
+
+import { amountInWordsIndian } from "./receipt";
+describe("receipt amount in words (Indian numbering)", () => {
+  test("uses thousand, lakh and crore", () => {
+    expect(amountInWordsIndian(1)).toBe("Rupees One Only");
+    expect(amountInWordsIndian(11111)).toBe("Rupees Eleven Thousand One Hundred Eleven Only");
+    expect(amountInWordsIndian(500000)).toBe("Rupees Five Lakh Only");
+    expect(amountInWordsIndian(10000000)).toBe("Rupees One Crore Only");
+    expect(amountInWordsIndian(12345678.5)).toBe("Rupees One Crore Twenty Three Lakh Forty Five Thousand Six Hundred Seventy Eight and Fifty Paise Only");
+  });
+});

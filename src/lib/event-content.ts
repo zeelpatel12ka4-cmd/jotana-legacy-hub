@@ -358,6 +358,11 @@ export const donationPurposes = [
 
 export const donateContent = {
   receiptDownload: "Download Donation Receipt (PDF)",
+  receiptView: "View Donation Receipt / રસીદ જુઓ",
+  receiptPrint: "Print / છાપો",
+  receiptNumberLabel: "Receipt No. / રસીદ નં.",
+  statusRefresh: "Refresh status / સ્થિતિ ફરી તપાસો",
+  successThanks: "આપનો સહયોગ મળ્યો છે. હૃદયપૂર્વક આભાર. / Your contribution has been received. Thank you.",
   receiptPreparing: "Preparing receipt…",
   receiptDownloadError: "Receipt could not be downloaded. Please retry or contact amrutparv26@gmail.com.",
   receiptBrowserNotice: "For privacy, receipt downloads require the browser used to start this payment (within 7 days). For an older payment or a cleared browser, contact amrutparv26@gmail.com.",

@@ -106,7 +106,7 @@ export const recheckDonationWithPayu = createServerFn({ method: "POST" })
       save: async verified => {
         const now = new Date().toISOString();
         const { data: saved, error: saveError } = await supabaseAdmin.from("donations").update({
-          status: "success", verified_at: now, updated_at: now, payu_status: "success",
+          status: "success", verified_at: now, verification_source: "verify_payment", updated_at: now, payu_status: "success",
           payu_mihpayid: verified.id, payu_payment_mode: verified.mode,
         }).eq("txnid", row.txnid).eq("mode", "live").eq("status", "pending")
           .eq("payu_mihpayid", verified.id).select("txnid");
@@ -130,7 +130,7 @@ export const getDonationReceipt = createServerFn({ method: "POST" })
     const { issueAndDeliverReceipt, deliverReceipt } = await import("./receipt-email.server");
     const num = await issueAndDeliverReceipt(supabaseAdmin, data.txnid);
     if (!num) throw new Error("Receipt is available only for PayU-verified successful donations");
-    const { data: row } = await supabaseAdmin.from("donations").select("receipt_number, receipt_issued_at, receipt_delivery_status, donor_name, donor_email, donor_phone, category, amount, txnid, payu_mihpayid, verified_at, mode").eq("txnid", data.txnid).single();
+    const { data: row } = await supabaseAdmin.from("donations").select("receipt_number, receipt_issued_at, receipt_delivery_status, donor_name, donor_email, donor_phone, category, amount, txnid, payu_mihpayid, payu_payment_mode, verified_at, mode").eq("txnid", data.txnid).single();
     if (!row) throw new Error("Not found");
     const receipt = { ...row, receipt_number: num, amount: Number(row.amount) };
     let delivery = row.receipt_delivery_status;

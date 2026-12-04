@@ -32,7 +32,7 @@ describe("secure PayU server-to-server webhook", () => {
   test("only matching captured verification marks success and then issues the existing receipt", async () => {
     const { deps, calls } = dependencies();
     expect((await handlePayuWebhook(await request(), deps)).status).toBe(200);
-    expect(calls.save).toEqual([[order.txnid, { id: "123", mode: "CC" }, "success"]]);
+    expect(calls.save).toEqual([[order.txnid, { id: "123", mode: "CC" }, "success", "verify_payment"]]);
     expect(calls.receipt).toEqual([order.txnid]);
     expect(calls.fetch[0].url).toBe("https://test.payu.in/merchant/postservice?form=2");
     expect(calls.fetch[0].options.redirect).toBe("manual");
@@ -77,7 +77,7 @@ describe("secure PayU server-to-server webhook", () => {
     for (const status of ["failure", "pending", "unknown"]) {
       const { deps, calls } = dependencies(order, { ...transaction, status: "failure", unmappedstatus: "failed" });
       expect((await handlePayuWebhook(await request({ status }), deps)).status).toBe(200);
-      expect(calls.save).toEqual([[order.txnid, null, status]]);
+      expect(calls.save).toEqual([[order.txnid, null, status, null]]);
       expect(calls.receipt.length).toBe(0);
     }
   });
@@ -140,7 +140,7 @@ describe("secure PayU server-to-server webhook", () => {
     const second = await handlePayuWebhook(await request(upi), deps);
     expect(second.status).toBe(200);
     expect(calls.fetch.length).toBe(2);
-    expect(calls.save.at(-1)).toEqual([live.txnid, { id: "32146813420", mode: "UPI" }, "success"]);
+    expect(calls.save.at(-1)).toEqual([live.txnid, { id: "32146813420", mode: "UPI" }, "success", "verify_payment"]);
     expect(calls.receipt).toEqual([live.txnid]);
     const logged = JSON.stringify(calls.log);
     for (const secret of ["SYNTHETIC_KEY", "SYNTHETIC_SALT", "Fixture Donor"]) expect(logged).not.toContain(secret);
@@ -155,7 +155,7 @@ describe("secure PayU server-to-server webhook", () => {
     expect(performance.now() - started).toBeLessThan(500);
     expect(response.status).toBe(503);
     expect(calls.fetch.length).toBe(1);
-    expect(calls.save).toEqual([[order.txnid, null, "success"]]);
+    expect(calls.save).toEqual([[order.txnid, null, "success", null]]);
     expect(calls.receipt).toEqual([]);
     expect(calls.log).toContainEqual(expect.objectContaining({ stage: "verify_payment", category: "provider_http", http: 403 }));
     expect(JSON.stringify(calls.log)).not.toContain("blocked");
@@ -174,5 +174,59 @@ describe("secure PayU server-to-server webhook", () => {
     expect(live.calls.fetch.length).toBe(0); expect(live.calls.save.length).toBe(0); expect(live.calls.receipt.length).toBe(0);
     const test_ = dependencies(); test_.deps.ipPolicy = "enforce";
     expect((await handlePayuWebhook(await withIp("3.6.73.183"), test_.deps)).status).toBe(200);
+  });
+});
+
+describe("signed captured webhook from PayU source (no outbound verify_payment)", () => {
+  const live = { ...order, mode: "live", payu_mihpayid: null };
+  const signed = async (change = {}, ip = "3.7.89.1") => {
+    const r = await request({ unmappedstatus: "captured", mode: "UPI", ...change });
+    const headers = new Headers(r.headers); if (ip) headers.set("CF-Connecting-IP", ip);
+    return new Request(r.url, { method: "POST", headers, body: await r.text() });
+  };
+  test("valid hash + captured + PayU LIVE source records success, issues one receipt and returns 200 without verify_payment", async () => {
+    const { deps, calls } = dependencies(live);
+    deps.fetch = async () => { throw new Error("verify_payment must not be called"); };
+    const res = await handlePayuWebhook(await signed(), deps);
+    expect(res.status).toBe(200);
+    expect(calls.save).toEqual([[order.txnid, { id: "123", mode: "UPI" }, "success", "webhook_signed_captured"]]);
+    expect(calls.receipt).toEqual([order.txnid]);
+  });
+  test("repeated signed callback for an existing success reuses the receipt and writes nothing", async () => {
+    const { deps, calls } = dependencies({ ...live, status: "success", verified_at: "2026-12-04T00:00:00Z" });
+    for (let i = 0; i < 2; i++) expect((await handlePayuWebhook(await signed(), deps)).status).toBe(200);
+    expect(calls.save.length).toBe(0); expect(calls.receipt).toEqual([order.txnid, order.txnid]);
+  });
+  test("bad hash, wrong key, amount mismatch and unknown txn never record success", async () => {
+    for (const [change, row] of [[{ hash: "a".repeat(128) }, live], [{ key: "OTHER_KEY" }, live], [{ amount: "101.00" }, live], [{}, null]]) {
+      const { deps, calls } = dependencies(row);
+      const r = await signed();
+      const body = new URLSearchParams(await r.text()); for (const [k, v] of Object.entries(change)) body.set(k, v);
+      const res = await handlePayuWebhook(new Request(r.url, { method: "POST", headers: r.headers, body }), deps);
+      expect([400, 401]).toContain(res.status);
+      expect(calls.save.length).toBe(0); expect(calls.receipt.length).toBe(0); expect(calls.fetch.length).toBe(0);
+    }
+  });
+  test("missing captured, non-success status, non-PayU source or PayU-ID conflict fall back to verify_payment", async () => {
+    for (const [change, ip, row] of [[{ unmappedstatus: "auth" }, "3.7.89.1", live], [{ unmappedstatus: undefined }, "3.7.89.1", live], [{}, "203.0.113.9", live], [{}, "", live], [{}, "3.7.89.1", { ...live, payu_mihpayid: "999" }], [{ status: "pending" }, "3.7.89.1", live]]) {
+      const { deps, calls } = dependencies(row, { ...transaction, unmappedstatus: "in progress" });
+      const c = { ...change }; if (c.unmappedstatus === undefined && "unmappedstatus" in change) { const r = await request(); const b = new URLSearchParams(await r.text()); const h = new Headers(r.headers); h.set("CF-Connecting-IP", ip); expect((await handlePayuWebhook(new Request(r.url, { method: "POST", headers: h, body: b }), deps)).status).toBe(503); }
+      else await handlePayuWebhook(await signed(c, ip), deps);
+      expect(calls.fetch.length).toBe(1);
+      expect(calls.save[0][1]).toBeNull(); expect(calls.receipt.length).toBe(0);
+    }
+  });
+  test("database write failure returns retryable 503 and no receipt; logs contain no donor data", async () => {
+    const { deps, calls } = dependencies(live);
+    deps.save = async () => { throw new Error("db down"); };
+    expect((await handlePayuWebhook(await signed(), deps)).status).toBe(503);
+    expect(calls.receipt.length).toBe(0);
+    const logs = JSON.stringify(calls.log);
+    for (const secret of [order.donor_name, order.donor_email, "SYNTHETIC_SALT", "SYNTHETIC_KEY"]) expect(logs).not.toContain(secret);
+  });
+  test("TEST IP on a LIVE order does not use the signed path", async () => {
+    const { deps, calls } = dependencies(live, { ...transaction, unmappedstatus: "in progress" });
+    await handlePayuWebhook(await signed({}, "180.179.174.1"), deps);
+    expect(calls.fetch.length).toBe(1);
   });
 });

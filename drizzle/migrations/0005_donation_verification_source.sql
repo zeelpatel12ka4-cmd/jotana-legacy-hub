@@ -1,0 +1,3 @@
+ALTER TABLE public.donations ADD COLUMN IF NOT EXISTS verification_source text;
+ALTER TABLE public.donations ADD CONSTRAINT donations_verification_source_check CHECK (verification_source IS NULL OR verification_source IN ('webhook_signed_captured', 'verify_payment'));
+COMMENT ON COLUMN public.donations.verification_source IS 'How a successful donation was confirmed: signed captured PayU webhook from an allowlisted source, or PayU verify_payment. NULL for rows verified before this column existed or not verified.';
