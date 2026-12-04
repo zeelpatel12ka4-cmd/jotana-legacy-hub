@@ -28,7 +28,6 @@ export type WebhookDependencies = {
   save: (txnid: string, verified: Verified | null, providerStatus: string) => Promise<void>;
   receipt: (txnid: string) => Promise<string | null>;
   log?: (entry: Record<string, string | number | boolean>) => void;
-  retryDelayMs?: number;
 };
 
 // Privacy-safe diagnostics: correlation ID, stage and category only; never keys, salts, hashes, payloads or donor contact.
@@ -93,15 +92,14 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     if (!matchesCallbackOrder(event, row, key)) return reply(401, "order_mismatch");
 
     stage = "verify_payment";
-    // UPI success notifications can arrive before verify_payment reports "captured"; re-query briefly.
+    // Single verification per delivery: no in-handler sleep or re-query. PayU's own retries redeliver
+    // an unconfirmed success, so the callback is answered as promptly as possible.
     let verified: Verified | null = null;
-    for (let attempt = 1; attempt <= 3 && !verified; attempt++) {
-      if (attempt > 1) await new Promise(r => setTimeout(r, deps.retryDelayMs ?? 2000));
-      const result = await requestPayuVerification({ mode: row.mode, key, salt, txnid: row.txnid, fetcher: deps.fetch });
-      if (!result.ok) { log({ cid, stage, category: "provider_http", http: result.http, attempt }); continue; }
+    const result = await requestPayuVerification({ mode: row.mode, key, salt, txnid: row.txnid, fetcher: deps.fetch });
+    if (!result.ok) log({ cid, stage, category: "provider_http", http: result.http });
+    else {
       verified = verifiedPayuPayment(result.payload, row, event.mihpayid);
-      if (!verified) log({ cid, stage, category: "not_verified", attempt });
-      if (event.status !== "success") break;
+      if (!verified) log({ cid, stage, category: "not_verified" });
     }
     stage = "save";
     // Unsigned failures never reach here. Even signed failures/unknowns stay pending unless

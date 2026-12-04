@@ -23,7 +23,7 @@ function dependencies(row = order, tx = transaction) {
     },
     save: async (...args) => { calls.save.push(args); },
     receipt: async txnid => { calls.receipt.push(txnid); return "SYNTHETIC-R-1"; },
-    log: entry => { (calls.log ??= []).push(entry); }, retryDelayMs: 0,
+    log: entry => { (calls.log ??= []).push(entry); },
   };
   return { deps, calls };
 }
@@ -126,20 +126,43 @@ describe("secure PayU server-to-server webhook", () => {
     }
   });
 
-  test("sanitized LIVE UPI delivery fixture (extra PayU fields) verifies once PayU reports captured", async () => {
+  test("sanitized LIVE UPI delivery fixture: unconfirmed capture answers 503 at once, PayU redelivery then verifies", async () => {
     const live = { ...order, txnid: "SJKMa345f8eb0b1fa64264298ab8", amount: 1, donor_name: "Fixture Donor", donor_email: "", mode: "live" };
     const upi = { key: "SYNTHETIC_KEY", txnid: live.txnid, amount: "1.00", productinfo: "SJKM Donation", firstname: live.donor_name, email: "", udf1: "General Donation", status: "success", unmappedstatus: "captured", mihpayid: "32146813420", mode: "UPI", bankcode: "UPI", PG_TYPE: "UPI-PG", bank_ref_num: "000000000000", field9: "Success|Completed Using Callback", addedon: "2026-12-03 20:05:40", payment_source: "payuPureS2S", net_amount_debit: "1", error: "E000", error_Message: "No Error", cardnum: "", card_type: "", issuing_bank: "", udf2: "", udf3: "", udf4: "", udf5: "" };
     const pending = { ...transaction, txnid: live.txnid, transaction_amount: "1.00", firstname: live.donor_name, email: undefined, mihpayid: "32146813420", unmappedstatus: "in progress", mode: "UPI" };
     const { deps, calls } = dependencies(live, pending);
     let n = 0;
     deps.fetch = async (url) => { calls.fetch.push({ url }); n++; return Response.json({ status: 1, transaction_details: { [live.txnid]: n === 1 ? pending : { ...pending, unmappedstatus: "captured" } } }); };
-    const response = await handlePayuWebhook(await request(upi, "https://sjkmjotana.org/api/public/payu/webhook"), deps);
-    expect(response.status).toBe(200);
+    const first = await handlePayuWebhook(await request(upi), deps);
+    expect(first.status).toBe(503);
+    expect(calls.fetch.length).toBe(1);
+    expect(calls.receipt).toEqual([]);
+    const second = await handlePayuWebhook(await request(upi), deps);
+    expect(second.status).toBe(200);
     expect(calls.fetch.length).toBe(2);
-    expect(calls.save).toEqual([[live.txnid, { id: "32146813420", mode: "UPI" }, "success"]]);
+    expect(calls.save.at(-1)).toEqual([live.txnid, { id: "32146813420", mode: "UPI" }, "success"]);
     expect(calls.receipt).toEqual([live.txnid]);
     const logged = JSON.stringify(calls.log);
     for (const secret of ["SYNTHETIC_KEY", "SYNTHETIC_SALT", "Fixture Donor"]) expect(logged).not.toContain(secret);
     expect(calls.log.at(-1)).toMatchObject({ stage: "receipt", category: "verified", status: 200 });
+  });
+
+  test("provider HTTP 403 is queried once, logged safely, kept pending and answered promptly with 503", async () => {
+    const { deps, calls } = dependencies();
+    deps.fetch = async (url) => { calls.fetch.push({ url }); return new Response("blocked", { status: 403 }); };
+    const started = performance.now();
+    const response = await handlePayuWebhook(await request(), deps);
+    expect(performance.now() - started).toBeLessThan(500);
+    expect(response.status).toBe(503);
+    expect(calls.fetch.length).toBe(1);
+    expect(calls.save).toEqual([[order.txnid, null, "success"]]);
+    expect(calls.receipt).toEqual([]);
+    expect(calls.log).toContainEqual(expect.objectContaining({ stage: "verify_payment", category: "provider_http", http: 403 }));
+    expect(JSON.stringify(calls.log)).not.toContain("blocked");
+  });
+
+  test("webhook handler contains no deliberate sleep or multi-attempt loop", async () => {
+    const source = await Bun.file(new URL("./payu-webhook.server.ts", import.meta.url)).text();
+    expect(source).not.toMatch(/setTimeout|retryDelayMs|attempt\s*<=/);
   });
 });
