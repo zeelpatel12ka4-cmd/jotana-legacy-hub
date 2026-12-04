@@ -26,14 +26,19 @@ export type WebhookDependencies = {
   fetch: typeof fetch;
   save: (txnid: string, verified: Verified | null, providerStatus: string) => Promise<void>;
   receipt: (txnid: string) => Promise<string | null>;
+  log?: (entry: Record<string, string | number | boolean>) => void;
+  retryDelayMs?: number;
 };
+
+// Privacy-safe diagnostics: correlation ID, stage and category only; never keys, salts, hashes, payloads or donor contact.
+const defaultLog = (entry: Record<string, string | number | boolean>) => console.log(JSON.stringify({ scope: "payu_webhook", ...entry }));
 
 async function readNotification(request: Request) {
   const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
-  if (contentType !== "application/x-www-form-urlencoded") return { error: 415 as const };
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return { error: 413 as const };
+  if (contentType !== "application/x-www-form-urlencoded") return { error: 415 as const, category: "content_type" };
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return { error: 413 as const, category: "too_large" };
   const reader = request.body?.getReader();
-  if (!reader) return { error: 400 as const };
+  if (!reader) return { error: 400 as const, category: "empty_body" };
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
@@ -41,7 +46,7 @@ async function readNotification(request: Request) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_BODY_BYTES) { await reader.cancel(); return { error: 413 as const }; }
+      if (size > MAX_BODY_BYTES) { await reader.cancel(); return { error: 413 as const, category: "too_large" }; }
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
@@ -51,47 +56,67 @@ async function readNotification(request: Request) {
   const params = new URLSearchParams(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   const fields: Record<string, string> = {};
   for (const [key, value] of params) {
-    if (Object.hasOwn(fields, key)) return { error: 400 as const };
+    if (Object.hasOwn(fields, key)) return { error: 400 as const, category: "duplicate_field" };
     Object.defineProperty(fields, key, { value, enumerable: true });
   }
   const parsed = notification.safeParse(fields);
-  return parsed.success ? { data: parsed.data } : { error: 400 as const };
+  // Field names only (never values) identify schema failures.
+  return parsed.success ? { data: parsed.data } : { error: 400 as const, category: `invalid:${[...new Set(parsed.error.issues.map(i => i.path.join(".") || "body"))].join(",").slice(0, 120)}` };
 }
 
 // Generic responses only: no donor fields, hashes, credentials or provider response bodies.
 export async function handlePayuWebhook(request: Request, deps: WebhookDependencies): Promise<Response> {
-  const reply = (status: number) => new Response(status === 200 ? "OK" : "Notification not accepted", {
-    status, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain" },
-  });
+  const cid = crypto.randomUUID();
+  const log = deps.log ?? defaultLog;
+  let stage = "parse";
+  const reply = (status: number, category = "ok") => { log({ cid, stage, category, status }); return new Response(status === 200 ? "OK" : "Notification not accepted", {
+    status, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain", "X-Correlation-Id": cid },
+  }); };
   try {
     const parsed = await readNotification(request);
-    if ("error" in parsed) return reply(parsed.error);
+    if ("error" in parsed) return reply(parsed.error, parsed.category);
     const event = parsed.data;
+    stage = "load";
     const row = await deps.load(event.txnid);
-    if (!row || (row.mode !== "test" && row.mode !== "live")) return reply(400);
-    if (row.mode === "live" && resolvePayuMode("live", new URL(request.url)) !== "live") return reply(403);
+    if (!row || (row.mode !== "test" && row.mode !== "live")) return reply(400, "unknown_order");
+    if (row.mode === "live" && resolvePayuMode("live", new URL(request.url)) !== "live") return reply(403, "host_not_allowed");
+    stage = "credentials";
     // Stored transaction mode, not current PAYU_MODE, selects credentials and verification endpoint.
     const { key, salt } = deps.credentials(row.mode);
-    if (!key || !salt) return reply(503);
+    if (!key || !salt) return reply(503, "credentials_missing");
+    stage = "signature";
     const fields = { ...event, additional_charges: event.additional_charges ?? event.additionalCharges };
     const expected = await sha512Hex(responseHashString(fields, salt));
-    if (!safeEqualHex(event.hash, expected) || !matchesCallbackOrder(event, row, key)) return reply(401);
+    if (!safeEqualHex(event.hash, expected)) return reply(401, "hash_mismatch");
+    stage = "order_match";
+    if (!matchesCallbackOrder(event, row, key)) return reply(401, "order_mismatch");
 
+    stage = "verify_payment";
     const hash = await sha512Hex(verifyPaymentHashString(key, row.txnid, salt));
-    const response = await deps.fetch(getPayuVerificationEndpoint(row.mode), {
-      method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ key, command: "verify_payment", var1: row.txnid, hash }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) return reply(503);
-    const verified = verifiedPayuPayment(await response.json(), row, event.mihpayid);
+    // UPI success notifications can arrive before verify_payment reports "captured"; re-query briefly.
+    let verified: Verified | null = null;
+    for (let attempt = 1; attempt <= 3 && !verified; attempt++) {
+      if (attempt > 1) await new Promise(r => setTimeout(r, deps.retryDelayMs ?? 2000));
+      const response = await deps.fetch(getPayuVerificationEndpoint(row.mode), {
+        method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ key, command: "verify_payment", var1: row.txnid, hash }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!response.ok) { log({ cid, stage, category: "provider_http", http: response.status, attempt }); continue; }
+      verified = verifiedPayuPayment(await response.json().catch(() => null), row, event.mihpayid);
+      if (!verified) log({ cid, stage, category: "not_verified", attempt });
+      if (event.status !== "success") break;
+    }
+    stage = "save";
     // Unsigned failures never reach here. Even signed failures/unknowns stay pending unless
     // independent verification proves captured success; success is never downgraded.
     if (row.status !== "success") await deps.save(row.txnid, verified, event.status);
-    if (verified && !await deps.receipt(row.txnid)) return reply(503);
+    stage = "receipt";
+    if (verified && !await deps.receipt(row.txnid)) return reply(503, "receipt_failed");
     // Ask PayU to retry a success notification that could not yet be independently confirmed.
-    return reply(!verified && event.status === "success" ? 503 : 200);
-  } catch { return reply(503); }
+    if (!verified && event.status === "success") { stage = "verify_payment"; return reply(503, "success_unconfirmed"); }
+    return reply(200, verified ? "verified" : "kept_pending");
+  } catch (e) { return reply(503, e instanceof Error ? `exception:${e.name}` : "exception"); }
 }
 
 export async function receivePayuWebhook(request: Request): Promise<Response> {
