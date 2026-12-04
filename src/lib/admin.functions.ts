@@ -130,7 +130,7 @@ export const getDonationReceipt = createServerFn({ method: "POST" })
     const { issueAndDeliverReceipt, deliverReceipt } = await import("./receipt-email.server");
     const num = await issueAndDeliverReceipt(supabaseAdmin, data.txnid);
     if (!num) throw new Error("Receipt is available only for PayU-verified successful donations");
-    const { data: row } = await supabaseAdmin.from("donations").select("receipt_number, receipt_issued_at, receipt_delivery_status, donor_name, donor_email, donor_phone, category, amount, txnid, payu_mihpayid, payu_payment_mode, verified_at, mode").eq("txnid", data.txnid).single();
+    const { data: row } = await supabaseAdmin.from("donations").select("receipt_number, receipt_issued_at, receipt_delivery_status, donor_name, donor_email, donor_phone, donor_address, category, amount, txnid, payu_mihpayid, payu_payment_mode, verified_at, mode").eq("txnid", data.txnid).single();
     if (!row) throw new Error("Not found");
     const receipt = { ...row, receipt_number: num, amount: Number(row.amount) };
     let delivery = row.receipt_delivery_status;

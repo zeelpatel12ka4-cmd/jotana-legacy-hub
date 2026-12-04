@@ -18,7 +18,7 @@ export function canDownloadDonorReceipt(r: { status: string; verified_at?: strin
 
 export type DonorReceiptData = Omit<ReceiptData, "donor_email" | "donor_phone">;
 
-export type ReceiptData = { receipt_number: string; receipt_issued_at: string | null; donor_name: string; donor_email: string; donor_phone: string;
+export type ReceiptData = { receipt_number: string; receipt_issued_at: string | null; donor_name: string; donor_email: string; donor_phone: string; donor_address?: string | null;
   category: string; amount: number; txnid: string; payu_mihpayid: string | null; payu_payment_mode?: string | null; verified_at: string | null; mode: string };
 
 export const receiptCopy = {

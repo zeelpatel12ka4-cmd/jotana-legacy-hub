@@ -8,6 +8,7 @@ export function ReceiptSheet({ r, sheetRef }: { r: ReceiptData | DonorReceiptDat
   const rows: (readonly [string, string])[] = [
     ["રસીદ નં. / Receipt No.", r.receipt_number], ["તારીખ / Issued", fmt(r.receipt_issued_at)], ["દાતા / Donor", r.donor_name],
     ...("donor_email" in r ? [["ઇમેઇલ / Email", r.donor_email || "—"], ["મોબાઇલ / Mobile", r.donor_phone || "—"]] as const : []),
+    ["નાણાં આપનારનું સરનામું / Donor Address", r.donor_address || "—"],
     ["હેતુ / Purpose", r.category],
     ["રકમ / Amount", `₹${r.amount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`],
     ["શબ્દોમાં / In words", amountInWordsIndian(r.amount)],
@@ -23,7 +24,7 @@ export function ReceiptSheet({ r, sheetRef }: { r: ReceiptData | DonorReceiptDat
     </div>
     <h2 className="mt-5 text-center text-xl font-bold tracking-wide">{receiptCopy.title}</h2>
     <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-md border border-border p-4 text-sm">
-      {rows.map(([k, v]) => <Fragment key={k}><dt className="font-semibold">{k}</dt><dd className="break-all">{v}</dd></Fragment>)}
+      {rows.map(([k, v]) => <Fragment key={k}><dt className="font-semibold">{k}</dt><dd className="break-all whitespace-pre-line">{v}</dd></Fragment>)}
     </dl>
     <p className="mt-6 text-sm">{receiptCopy.thanks}</p>
     <p className="mt-3 text-xs text-muted-foreground">{receiptCopy.note}</p>

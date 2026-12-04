@@ -65,6 +65,7 @@ export type Database = {
           amount: number
           category: string
           created_at: string
+          donor_address: string | null
           donor_email: string
           donor_name: string
           donor_phone: string
@@ -87,6 +88,7 @@ export type Database = {
           amount: number
           category: string
           created_at?: string
+          donor_address?: string | null
           donor_email: string
           donor_name: string
           donor_phone: string
@@ -108,6 +110,7 @@ export type Database = {
           amount?: number
           category?: string
           created_at?: string
+          donor_address?: string | null
           donor_email?: string
           donor_name?: string
           donor_phone?: string

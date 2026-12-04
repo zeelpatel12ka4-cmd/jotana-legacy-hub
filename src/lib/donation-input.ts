@@ -8,5 +8,6 @@ export const donationInput = z.object({
   category: donationPurposeInput,
   name: z.string().trim().regex(/^[A-Za-z][A-Za-z .]{1,59}$/),
   email: z.string().trim().email().max(120),
+  address: z.string().trim().min(10).max(300),
   phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),
 });

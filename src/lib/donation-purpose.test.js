@@ -9,8 +9,15 @@ describe("approved donation purposes", () => {
     expect([...donationPurposes]).toEqual(["General Donation", "Boys Hostel", "Girls Hostel", "AI & Robotics Lab", "Industry 4.0 Manufacturing Lab", "Digital Smart Classrooms", "Innovation & Incubation Centre", "Student Scholarship Fund", "Green Campus Initiative", "School Bus / Transport Support", "Other Educational Development"]);
     expect(donationPurposes[0]).toBe("General Donation");
   });
+  test("online donation requires a postal address of 10 to 300 characters", () => {
+    const base = { name: "Test Donor", email: "test@example.com", phone: "9999900000", amount: "1234", category: donationPurposes[0] };
+    expect(donationInput.safeParse({ ...base }).success).toBe(false);
+    expect(donationInput.safeParse({ ...base, address: "short" }).success).toBe(false);
+    expect(donationInput.safeParse({ ...base, address: "x".repeat(301) }).success).toBe(false);
+    expect(donationInput.parse({ ...base, address: "12 Station Road,\nJotana" }).address).toBe("12 Station Road,\nJotana");
+  });
   test("both new-submission schemas preserve every approved purpose", () => {
-    const base = { name: "Test Donor", email: "test@example.com", phone: "9999900000", amount: "1234", method: "cash" };
+    const base = { name: "Test Donor", email: "test@example.com", phone: "9999900000", amount: "1234", method: "cash", address: "12 Station Road, Jotana, Gujarat" };
     for (const category of donationPurposes) {
       expect(donationInput.parse({ ...base, category }).category).toBe(category);
       expect(donationInterestInput.parse({ ...base, category }).category).toBe(category);

@@ -43,6 +43,13 @@
       "when": 1796392631255,
       "tag": "0005_donation_verification_source",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796410229700,
+      "tag": "0006_add_donor_address",
+      "breakpoints": true
     }
   ]
 }

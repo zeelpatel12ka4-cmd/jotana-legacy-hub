@@ -30,7 +30,7 @@ export const initiateDonation = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("donations").insert({
-      txnid, amount: Number(amount), category: data.category, donor_name: data.name, donor_email: data.email, donor_phone: data.phone, mode,
+      txnid, amount: Number(amount), category: data.category, donor_name: data.name, donor_email: data.email, donor_phone: data.phone, donor_address: data.address, mode,
     });
     if (error) { console.error("donation insert failed", error.message); return { error: "server" as const }; }
 
