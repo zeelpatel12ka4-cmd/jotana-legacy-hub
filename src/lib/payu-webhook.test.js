@@ -165,4 +165,14 @@ describe("secure PayU server-to-server webhook", () => {
     const source = await Bun.file(new URL("./payu-webhook.server.ts", import.meta.url)).text();
     expect(source).not.toMatch(/setTimeout|retryDelayMs|attempt\s*<=/);
   });
+  test("enforced allowlist: LIVE order rejects a PayU TEST source IP after signature-independent load; TEST order accepts it", async () => {
+    const withIp = async (ip, change) => { const r = await request(change); const h = new Headers(r.headers); h.set("cf-connecting-ip", ip); return new Request(r.url, { method: "POST", headers: h, body: await r.text() }); };
+    const live = dependencies({ ...order, mode: "live" }); live.deps.ipPolicy = "enforce";
+    const denied = await handlePayuWebhook(await withIp("3.6.73.183"), live.deps);
+    expect(denied.status).toBe(403);
+    expect(live.calls.log.at(-1)).toMatchObject({ stage: "source_ip", category: "source_ip_denied" });
+    expect(live.calls.fetch.length).toBe(0); expect(live.calls.save.length).toBe(0); expect(live.calls.receipt.length).toBe(0);
+    const test_ = dependencies(); test_.deps.ipPolicy = "enforce";
+    expect((await handlePayuWebhook(await withIp("3.6.73.183"), test_.deps)).status).toBe(200);
+  });
 });

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { responseHashString, resolvePayuMode, safeEqualHex, sha512Hex } from "./payu-hash";
 import { matchesCallbackOrder, verifiedPayuPayment, type StoredOrder } from "./payu-verification";
+import { checkWebhookSourceIp, resolveIpPolicy, webhookSourceIp, type IpPolicy } from "./payu-webhook-ip";
 import { platformFetch, requestPayuVerification, safeErrorDetail } from "./payu-verify-request";
 
 const MAX_BODY_BYTES = 32768;
@@ -28,6 +29,8 @@ export type WebhookDependencies = {
   save: (txnid: string, verified: Verified | null, providerStatus: string) => Promise<void>;
   receipt: (txnid: string) => Promise<string | null>;
   log?: (entry: Record<string, string | number | boolean>) => void;
+  /** Source-IP allowlist: "observe" logs decisions only; "enforce" rejects non-PayU sources with 403. */
+  ipPolicy?: IpPolicy;
 };
 
 // Privacy-safe diagnostics: correlation ID, stage and category only; never keys, salts, hashes, payloads or donor contact.
@@ -72,7 +75,18 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
   const reply = (status: number, category = "ok") => { log({ cid, stage, category, status }); return new Response(status === 200 ? "OK" : "Notification not accepted", {
     status, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain", "X-Correlation-Id": cid },
   }); };
+  const policy = deps.ipPolicy ?? "observe";
+  const ip = webhookSourceIp(request);
+  // Reason only: the source address itself is never logged.
+  const ipGate = (mode: "test" | "live" | "any") => {
+    const decision = checkWebhookSourceIp(ip, mode);
+    log({ cid, stage: "source_ip", category: decision.reason, mode, policy });
+    return decision.allowed || policy !== "enforce";
+  };
   try {
+    stage = "source_ip";
+    if (!ipGate("any")) return reply(403, "source_ip_denied");
+    stage = "parse";
     const parsed = await readNotification(request);
     if ("error" in parsed) return reply(parsed.error, parsed.category);
     const event = parsed.data;
@@ -80,6 +94,9 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     const row = await deps.load(event.txnid);
     if (!row || (row.mode !== "test" && row.mode !== "live")) return reply(400, "unknown_order");
     if (row.mode === "live" && resolvePayuMode("live", new URL(request.url)) !== "live") return reply(403, "host_not_allowed");
+    // Stored transaction mode selects the list: LIVE orders accept only production IPs, TEST only test IPs.
+    stage = "source_ip";
+    if (!ipGate(row.mode)) return reply(403, "source_ip_denied");
     stage = "credentials";
     // Stored transaction mode, not current PAYU_MODE, selects credentials and verification endpoint.
     const { key, salt } = deps.credentials(row.mode);
@@ -126,6 +143,7 @@ export async function receivePayuWebhook(request: Request): Promise<Response> {
       salt: mode === "live" ? process.env["PAYU_LIVE_SALT"] : process.env["PAYU_TEST_SALT"],
     }),
     fetch: platformFetch,
+    ipPolicy: resolveIpPolicy(process.env["PAYU_WEBHOOK_IP_ALLOWLIST"]),
     load: async txnid => {
       const { data, error } = await supabaseAdmin.from("donations")
         .select("txnid, amount, donor_name, donor_email, category, status, mode, verified_at").eq("txnid", txnid).maybeSingle();
