@@ -33,7 +33,7 @@
 - Email delivery is disabled until an email sender domain is set up; status shows "not_configured" and admins download/share the PDF from /admin.
 
 ## Payment webhook (requires deployment and PayU registration)
-- POST `https://sjkmjotana.org/api/public/payu/webhook`; register for PayU Successful/Failed payment events after deployment. This change does not deploy or register the endpoint.
+- POST `https://sjkmjotana.org/api/public/payu/webhook/b0bf15bc-de25-4877-a831-d18484516e26` (preferred; `/api/public/payu/webhook` remains an identical alias); register for PayU Successful/Failed payment events after deployment. This change does not deploy or register the endpoint.
 - Accepts bounded `application/x-www-form-urlencoded` payment notifications, validates SHA-512 reverse hash (including additional charges) and the stored order, then independently calls `verify_payment` using the transaction's stored TEST/LIVE mode. Split/refund/dispute payloads are not supported.
 - Only matching `success` + `captured` verification establishes receipt eligibility. Signed failures/unknowns stay pending unless independently captured; existing successes cannot be downgraded. Duplicate verified notifications reuse the existing receipt number and retry missing issuance.
 - Malformed/unsigned requests receive 4xx; verification/receipt outages receive 503 for retry. Responses and logs contain no donor data or secrets.

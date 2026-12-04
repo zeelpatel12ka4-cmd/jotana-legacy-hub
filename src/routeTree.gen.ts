@@ -19,6 +19,7 @@ import { Route as DonateIndexRouteImport } from './routes/donate.index'
 import { Route as DonateResultRouteImport } from './routes/donate.result'
 import { Route as ApiPublicPayuReturnRouteImport } from './routes/api/public/payu/return'
 import { Route as ApiPublicPayuWebhookRouteImport } from './routes/api/public/payu/webhook'
+import { Route as ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26RouteImport } from './routes/api/public/payu/webhook_.b0bf15bc-de25-4877-a831-d18484516e26'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +70,12 @@ const ApiPublicPayuWebhookRoute = ApiPublicPayuWebhookRouteImport.update({
   path: '/api/public/payu/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route =
+  ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26RouteImport.update({
+    id: '/api/public/payu/webhook_/b0bf15bc-de25-4877-a831-d18484516e26',
+    path: '/api/public/payu/webhook/b0bf15bc-de25-4877-a831-d18484516e26',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/donate/': typeof DonateIndexRoute
   '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
   '/api/public/payu/webhook': typeof ApiPublicPayuWebhookRoute
+  '/api/public/payu/webhook/b0bf15bc-de25-4877-a831-d18484516e26': typeof ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/donate': typeof DonateIndexRoute
   '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
   '/api/public/payu/webhook': typeof ApiPublicPayuWebhookRoute
+  '/api/public/payu/webhook/b0bf15bc-de25-4877-a831-d18484516e26': typeof ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/donate/': typeof DonateIndexRoute
   '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
   '/api/public/payu/webhook': typeof ApiPublicPayuWebhookRoute
+  '/api/public/payu/webhook_/b0bf15bc-de25-4877-a831-d18484516e26': typeof ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/donate/'
     | '/api/public/payu/return'
     | '/api/public/payu/webhook'
+    | '/api/public/payu/webhook/b0bf15bc-de25-4877-a831-d18484516e26'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/donate'
     | '/api/public/payu/return'
     | '/api/public/payu/webhook'
+    | '/api/public/payu/webhook/b0bf15bc-de25-4877-a831-d18484516e26'
   id:
     | '__root__'
     | '/'
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/donate/'
     | '/api/public/payu/return'
     | '/api/public/payu/webhook'
+    | '/api/public/payu/webhook_/b0bf15bc-de25-4877-a831-d18484516e26'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -152,6 +165,7 @@ export interface RootRouteChildren {
   DonateIndexRoute: typeof DonateIndexRoute
   ApiPublicPayuReturnRoute: typeof ApiPublicPayuReturnRoute
   ApiPublicPayuWebhookRoute: typeof ApiPublicPayuWebhookRoute
+  ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route: typeof ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route
 }
 
 declare module '@tanstack/react-router' {
@@ -226,6 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPayuWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payu/webhook_/b0bf15bc-de25-4877-a831-d18484516e26': {
+      id: '/api/public/payu/webhook_/b0bf15bc-de25-4877-a831-d18484516e26'
+      path: '/api/public/payu/webhook/b0bf15bc-de25-4877-a831-d18484516e26'
+      fullPath: '/api/public/payu/webhook/b0bf15bc-de25-4877-a831-d18484516e26'
+      preLoaderRoute: typeof ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -250,6 +271,8 @@ const rootRouteChildren: RootRouteChildren = {
   DonateIndexRoute: DonateIndexRoute,
   ApiPublicPayuReturnRoute: ApiPublicPayuReturnRoute,
   ApiPublicPayuWebhookRoute: ApiPublicPayuWebhookRoute,
+  ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route:
+    ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
