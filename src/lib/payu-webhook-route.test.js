@@ -22,3 +22,13 @@ describe("PayU webhook URLs", () => {
     expect([415, 503]).toContain(res.status);
   });
 });
+
+describe("root UUID PayU webhook alias", () => {
+  const root = readFileSync("src/routes/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234.ts", "utf8");
+  test("is an exact static route using the shared POST handler", () => {
+    expect(root).toContain('createFileRoute("/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234")');
+    expect(root).toContain("POST: payuWebhookPost");
+    expect(root).not.toContain("$");
+    expect(root).not.toContain("receivePayuWebhook");
+  });
+});

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as R7f3a9c215d844e62A1b78c9d0e6f1234RouteImport } from './routes/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConnectRouteImport } from './routes/connect'
@@ -26,6 +27,12 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const R7f3a9c215d844e62A1b78c9d0e6f1234Route =
+  R7f3a9c215d844e62A1b78c9d0e6f1234RouteImport.update({
+    id: '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234',
+    path: '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
@@ -79,6 +86,7 @@ const ApiPublicPayuWebhookB0bf15bcDe254877A831D18484516e26Route =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
@@ -91,6 +99,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
@@ -105,6 +114,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
     | '/support'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
     | '/support'
@@ -144,6 +156,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
     | '/support'
@@ -158,6 +171,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  R7f3a9c215d844e62A1b78c9d0e6f1234Route: typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   AuthRoute: typeof AuthRoute
   ConnectRoute: typeof ConnectRoute
   SupportRoute: typeof SupportRoute
@@ -175,6 +189,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': {
+      id: '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
+      path: '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
+      fullPath: '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
+      preLoaderRoute: typeof R7f3a9c215d844e62A1b78c9d0e6f1234RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -264,6 +285,8 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  R7f3a9c215d844e62A1b78c9d0e6f1234Route:
+    R7f3a9c215d844e62A1b78c9d0e6f1234Route,
   AuthRoute: AuthRoute,
   ConnectRoute: ConnectRoute,
   SupportRoute: SupportRoute,
