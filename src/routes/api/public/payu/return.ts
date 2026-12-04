@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { responseHashString, resolvePayuMode, safeEqualHex, sha512Hex } from "@/lib/payu-hash";
-import { getPayuVerificationEndpoint, matchesCallbackOrder, shouldProcessPayuReturn, verifiedPayuPayment, verifyPaymentHashString } from "@/lib/payu-verification";
+import { matchesCallbackOrder, shouldProcessPayuReturn, verifiedPayuPayment } from "@/lib/payu-verification";
+import { requestPayuVerification, safeErrorDetail } from "@/lib/payu-verify-request";
 
 // PayU posts the donor's browser here (surl/furl). Status is trusted only after reverse-hash
 // verification and a match against the stored transaction.
@@ -43,14 +44,14 @@ export const Route = createFileRoute("/api/public/payu/return")({
         if (shouldProcessPayuReturn(row.status)) {
           let verified: ReturnType<typeof verifiedPayuPayment> = null;
           try {
-            const hash = await sha512Hex(verifyPaymentHashString(key, txnid, salt));
-            const res = await fetch(getPayuVerificationEndpoint(row.mode), {
-              method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-              body: new URLSearchParams({ key, command: "verify_payment", var1: txnid, hash }),
-              signal: AbortSignal.timeout(10000),
-            });
-            if (res.ok) verified = verifiedPayuPayment(await res.json(), order, get("mihpayid"));
-          } catch { /* No provider body, key, salt or hash is ever logged. Keep pending. */ }
+            const result = await requestPayuVerification({ mode: row.mode, key, salt, txnid });
+            if (result.ok) verified = verifiedPayuPayment(result.payload, order, get("mihpayid"));
+            else console.log(JSON.stringify({ scope: "payu_return", stage: "verify_payment", category: "provider_http", http: result.http }));
+          } catch (e) {
+            // No provider body, key, salt or hash is ever logged. Keep pending.
+            const detail = safeErrorDetail(e);
+            console.log(JSON.stringify({ scope: "payu_return", stage: "verify_payment", category: "exception_detail", error: detail.name, message: detail.message }));
+          }
           const now = new Date().toISOString();
           const { error } = await supabaseAdmin.from("donations").update({ status: verified ? "success" : "pending", payu_status: status,
             payu_mihpayid: verified?.id ?? (get("mihpayid") || null), payu_payment_mode: verified?.mode ?? null,

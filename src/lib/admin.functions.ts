@@ -102,7 +102,7 @@ export const recheckDonationWithPayu = createServerFn({ method: "POST" })
       .eq("txnid", data.txnid).maybeSingle();
     if (error || !row) return { verified: false, message: "Donation could not be loaded. No record was changed." };
     return recheckPendingLivePayment({ ...row, amount: Number(row.amount) }, {
-      key: process.env["PAYU_LIVE_KEY"], salt: process.env["PAYU_LIVE_SALT"], fetch,
+      key: process.env["PAYU_LIVE_KEY"], salt: process.env["PAYU_LIVE_SALT"],
       save: async verified => {
         const now = new Date().toISOString();
         const { data: saved, error: saveError } = await supabaseAdmin.from("donations").update({

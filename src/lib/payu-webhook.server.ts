@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { responseHashString, resolvePayuMode, safeEqualHex, sha512Hex } from "./payu-hash";
-import { getPayuVerificationEndpoint, matchesCallbackOrder, verifiedPayuPayment, verifyPaymentHashString, type StoredOrder } from "./payu-verification";
+import { matchesCallbackOrder, verifiedPayuPayment, type StoredOrder } from "./payu-verification";
+import { platformFetch, requestPayuVerification, safeErrorDetail } from "./payu-verify-request";
 
 const MAX_BODY_BYTES = 32768;
 const field = z.string().max(255);
@@ -23,7 +24,7 @@ type Verified = NonNullable<ReturnType<typeof verifiedPayuPayment>>;
 export type WebhookDependencies = {
   load: (txnid: string) => Promise<Order | null>;
   credentials: (mode: "test" | "live") => { key: string | undefined; salt: string | undefined };
-  fetch: typeof fetch;
+  fetch: (input: string, init: RequestInit) => Promise<Response>;
   save: (txnid: string, verified: Verified | null, providerStatus: string) => Promise<void>;
   receipt: (txnid: string) => Promise<string | null>;
   log?: (entry: Record<string, string | number | boolean>) => void;
@@ -92,18 +93,13 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     if (!matchesCallbackOrder(event, row, key)) return reply(401, "order_mismatch");
 
     stage = "verify_payment";
-    const hash = await sha512Hex(verifyPaymentHashString(key, row.txnid, salt));
     // UPI success notifications can arrive before verify_payment reports "captured"; re-query briefly.
     let verified: Verified | null = null;
     for (let attempt = 1; attempt <= 3 && !verified; attempt++) {
       if (attempt > 1) await new Promise(r => setTimeout(r, deps.retryDelayMs ?? 2000));
-      const response = await deps.fetch(getPayuVerificationEndpoint(row.mode), {
-        method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ key, command: "verify_payment", var1: row.txnid, hash }),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!response.ok) { log({ cid, stage, category: "provider_http", http: response.status, attempt }); continue; }
-      verified = verifiedPayuPayment(await response.json().catch(() => null), row, event.mihpayid);
+      const result = await requestPayuVerification({ mode: row.mode, key, salt, txnid: row.txnid, fetcher: deps.fetch });
+      if (!result.ok) { log({ cid, stage, category: "provider_http", http: result.http, attempt }); continue; }
+      verified = verifiedPayuPayment(result.payload, row, event.mihpayid);
       if (!verified) log({ cid, stage, category: "not_verified", attempt });
       if (event.status !== "success") break;
     }
@@ -116,7 +112,11 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     // Ask PayU to retry a success notification that could not yet be independently confirmed.
     if (!verified && event.status === "success") { stage = "verify_payment"; return reply(503, "success_unconfirmed"); }
     return reply(200, verified ? "verified" : "kept_pending");
-  } catch (e) { return reply(503, e instanceof Error ? `exception:${e.name}` : "exception"); }
+  } catch (e) {
+    const detail = safeErrorDetail(e);
+    log({ cid, stage, category: "exception_detail", error: detail.name, message: detail.message });
+    return reply(503, `exception:${detail.name}`);
+  }
 }
 
 export async function receivePayuWebhook(request: Request): Promise<Response> {
@@ -127,7 +127,7 @@ export async function receivePayuWebhook(request: Request): Promise<Response> {
       key: mode === "live" ? process.env["PAYU_LIVE_KEY"] : process.env["PAYU_TEST_KEY"],
       salt: mode === "live" ? process.env["PAYU_LIVE_SALT"] : process.env["PAYU_TEST_SALT"],
     }),
-    fetch,
+    fetch: platformFetch,
     load: async txnid => {
       const { data, error } = await supabaseAdmin.from("donations")
         .select("txnid, amount, donor_name, donor_email, category, status, mode, verified_at").eq("txnid", txnid).maybeSingle();

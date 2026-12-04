@@ -1,10 +1,10 @@
-import { canRecheckPayu, getPayuVerificationEndpoint, verifiedPayuPayment, verifyPaymentHashString, type StoredOrder } from "./payu-verification";
-import { sha512Hex } from "./payu-hash";
+import { canRecheckPayu, verifiedPayuPayment, type StoredOrder } from "./payu-verification";
+import { requestPayuVerification, safeErrorDetail } from "./payu-verify-request";
 
 type Order = StoredOrder & { status: string; payu_mihpayid: string | null };
 type Verified = NonNullable<ReturnType<typeof verifiedPayuPayment>>;
 type Dependencies = {
-  key: string | undefined; salt: string | undefined; fetch: typeof fetch;
+  key: string | undefined; salt: string | undefined; fetch?: (input: string, init: RequestInit) => Promise<Response>;
   save: (verified: Verified) => Promise<boolean>;
   receipt: () => Promise<string | null>;
 };
@@ -16,15 +16,14 @@ export async function recheckPendingLivePayment(row: Order, deps: Dependencies) 
   if (!deps.key || !deps.salt) return failed("PayU LIVE verification is not configured. No record was changed.");
   let verified: Verified | null;
   try {
-    const hash = await sha512Hex(verifyPaymentHashString(deps.key, row.txnid, deps.salt));
-    const response = await deps.fetch(getPayuVerificationEndpoint("live"), {
-      method: "POST", redirect: "manual", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ key: deps.key, command: "verify_payment", var1: row.txnid, hash }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) return failed("PayU verification is temporarily unavailable. No record was changed.");
-    verified = verifiedPayuPayment(await response.json(), row, row.payu_mihpayid);
-  } catch { return failed("PayU verification could not be completed. No record was changed."); }
+    const result = await requestPayuVerification({ mode: "live", key: deps.key, salt: deps.salt, txnid: row.txnid, fetcher: deps.fetch });
+    if (!result.ok) return failed("PayU verification is temporarily unavailable. No record was changed.");
+    verified = verifiedPayuPayment(result.payload, row, row.payu_mihpayid);
+  } catch (e) {
+    const detail = safeErrorDetail(e);
+    console.log(JSON.stringify({ scope: "payu_recheck", stage: "verify_payment", category: "exception_detail", error: detail.name, message: detail.message }));
+    return failed("PayU verification could not be completed. No record was changed.");
+  }
   if (!verified) return failed("Not verified: PayU did not confirm a matching captured successful payment. The donation remains pending; no receipt was issued.");
   try {
     if (!await deps.save(verified)) return failed("The record changed during verification. Refresh the dashboard before rechecking.");
