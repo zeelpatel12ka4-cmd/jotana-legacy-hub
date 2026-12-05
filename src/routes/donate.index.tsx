@@ -10,7 +10,7 @@ import type { PayuModeSelection } from "@/lib/payu-hash";
 import { donationInterestInput } from "@/lib/donation-interest";
 import { submitDonationInterest } from "@/lib/donation-interest.functions";
 import { getPayuCheckoutMode, initiateDonation } from "@/lib/donation.functions";
-import { donationInput } from "@/lib/donation-input";
+import { donationInput, addressLetterCount, ADDRESS_MIN_LETTERS, ADDRESS_MAX_CHARS } from "@/lib/donation-input";
 
 export const Route = createFileRoute("/donate/")({
   loader: () => getPayuCheckoutMode(),
@@ -84,12 +84,29 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
   const categories = categoriesList();
   const [form, setForm] = useState({ amount: "", category: categories[0] as string, name: "", email: "", phone: "", address: "" });
   const [error, setError] = useState("");
+  const [addressError, setAddressError] = useState("");
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setForm({ ...form, [k]: e.target.value }); setError(""); };
+  const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    setForm({ ...form, [k]: e.target.value });
+    if (k === "address") setAddressError(""); else setError("");
+  };
+  // The address rule belongs to its own field, so it is checked and shown on its own.
+  const checkAddress = (value: string) => {
+    const ok = addressLetterCount(value) >= ADDRESS_MIN_LETTERS && value.length <= ADDRESS_MAX_CHARS;
+    setAddressError(ok ? "" : donateContent.addressTooShort);
+  };
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!donationInput.safeParse(form).success) { setError(donateContent.invalid); return; }
+    const result = donationInput.safeParse(form);
+    if (result.success) { setError(""); setAddressError(""); }
+    else {
+      const tooShort = addressLetterCount(form.address) < ADDRESS_MIN_LETTERS;
+      setAddressError(tooShort ? donateContent.addressTooShort : "");
+      const otherIssues = result.error.issues.filter(i => i.path[0] !== "address" || !tooShort);
+      setError(otherIssues.length ? donateContent.invalid : "");
+      return;
+    }
     setBusy(true);
     try {
       const res = await start({ data: form });
@@ -115,7 +132,8 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
           <div><Label htmlFor="d-name">{donateContent.nameLabel}</Label><Input id="d-name" autoComplete="name" maxLength={60} value={form.name} onChange={set("name")} className={field} /></div>
           <div><Label htmlFor="d-email">{donateContent.emailLabel}</Label><Input id="d-email" type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} className={field} /></div>
           <div><Label htmlFor="d-phone">{donateContent.phoneLabel}</Label><Input id="d-phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} className={field} /></div>
-          <div><Label htmlFor="d-address">નાણાં આપનારનું સરનામું <span className="text-xs font-normal text-muted-foreground">/ Donor Address</span> *</Label><textarea id="d-address" rows={3} autoComplete="street-address" maxLength={300} value={form.address} onChange={set("address")} className={`${field} rounded-md border border-input bg-background px-3 py-2 text-sm`} /></div>
+          <div><Label htmlFor="d-address">નાણાં આપનારનું સરનામું <span className="text-xs font-normal text-muted-foreground">/ Donor Address</span> *</Label><textarea id="d-address" rows={3} autoComplete="street-address" maxLength={300} value={form.address} onChange={set("address")} onBlur={e => { if (e.target.value.trim()) checkAddress(e.target.value); }} aria-invalid={addressError ? true : undefined} aria-describedby={addressError ? "d-address-error" : undefined} className={`${field} rounded-md border border-input bg-background px-3 py-2 text-sm`} />
+            {addressError ? <p id="d-address-error" role="alert" className="mt-2 text-sm font-bold text-destructive">{addressError}</p> : null}</div>
           {error ? <p role="alert" className="text-sm font-bold text-destructive">{error}</p> : null}
           <Button type="submit" size="lg" disabled={busy || mode === "blocked"} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.redirecting : mode === "live" ? donateContent.liveSubmit : donateContent.submit}</Button>
         </form>
