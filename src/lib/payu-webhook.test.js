@@ -197,6 +197,14 @@ describe("signed captured webhook from PayU source (no outbound verify_payment)"
     for (let i = 0; i < 2; i++) expect((await handlePayuWebhook(await signed(), deps)).status).toBe(200);
     expect(calls.save.length).toBe(0); expect(calls.receipt).toEqual([order.txnid, order.txnid]);
   });
+  test("only a trusted captured webhook supplies its provider payment date", async () => {
+    const trusted = dependencies(live);
+    expect((await handlePayuWebhook(await signed({ addedon: "2026-12-05 16:17:00" }), trusted.deps)).status).toBe(200);
+    expect(trusted.calls.save[0][1].paymentDate).toBe("2026-12-05");
+    const untrusted = dependencies(live);
+    expect((await handlePayuWebhook(await signed({ addedon: "2026-12-05 16:17:00" }, "203.0.113.9"), untrusted.deps)).status).toBe(200);
+    expect(untrusted.calls.save[0][1].paymentDate).toBeUndefined();
+  });
   test("bad hash, wrong key, amount mismatch and unknown txn never record success", async () => {
     for (const [change, row] of [[{ hash: "a".repeat(128) }, live], [{ key: "OTHER_KEY" }, live], [{ amount: "101.00" }, live], [{}, null]]) {
       const { deps, calls } = dependencies(row);

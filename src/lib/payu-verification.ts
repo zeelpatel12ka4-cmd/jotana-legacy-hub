@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { donationPurposes } from "./event-content";
+import { payuPaymentDate } from "./payu-payment-date";
 import { PAYU_PRODUCT_INFO, type PayuMode } from "./payu-hash";
 
 export const PAYU_TEST_VERIFY_ENDPOINT = "https://test.payu.in/merchant/postservice?form=2";
@@ -23,7 +24,7 @@ const transaction = z.object({
   productinfo: z.string(), firstname: z.string(), email: z.string().optional(), udf1: z.string().optional(),
   udf2: z.string().optional(), udf3: z.string().optional(), udf4: z.string().optional(), udf5: z.string().optional(),
   mihpayid: z.union([z.string().regex(/^[1-9]\d*$/), z.number().int().positive().safe()]).transform(String),
-  status: z.string(), unmappedstatus: z.string(), mode: z.string().optional(),
+  status: z.string(), unmappedstatus: z.string(), mode: z.string().optional(), addedon: z.unknown().optional(),
 });
 const response = z.object({ status: z.literal(1), transaction_details: z.record(z.unknown()) });
 
@@ -39,7 +40,8 @@ export function verifiedPayuPayment(payload: unknown, row: StoredOrder, callback
     || (t.udf1 !== undefined && t.udf1 !== (donationPurposes.some(p => p === row.category) ? row.category : ""))
     || [t.udf2, t.udf3, t.udf4, t.udf5].some(v => v !== undefined && v !== "")
     || t.mihpayid !== callbackPayuId || t.status !== "success" || t.unmappedstatus !== "captured") return null;
-  return { id: t.mihpayid, mode: t.mode ?? null };
+  const paymentDate = payuPaymentDate(t.addedon);
+  return { id: t.mihpayid, mode: t.mode ?? null, ...(paymentDate ? { paymentDate } : {}) };
 }
 
 export function shouldProcessPayuReturn(status: string) {

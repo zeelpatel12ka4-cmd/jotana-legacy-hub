@@ -24,6 +24,7 @@ export const donationInput = z.object({
   amount: z.string().regex(/^[0-9]{1,9}$/).refine(v => Number(v) >= 1 && Number(v) <= MAX_DONATION_RUPEES),
   category: donationPurposeInput,
   name: z.string().trim().regex(/^[A-Za-z][A-Za-z .]{1,59}$/),
+  moneyDonorName: z.string().trim().max(80).regex(/^[\p{L}\p{M} .'’-]*$/u).optional(),
   email: z.string().trim().email().max(120),
   address: donationAddressInput,
   phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),

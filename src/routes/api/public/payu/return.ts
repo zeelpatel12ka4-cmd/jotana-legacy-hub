@@ -55,7 +55,7 @@ export const Route = createFileRoute("/api/public/payu/return")({
           const now = new Date().toISOString();
           const { error } = await supabaseAdmin.from("donations").update({ status: verified ? "success" : "pending", payu_status: status,
             payu_mihpayid: verified?.id ?? (get("mihpayid") || null), payu_payment_mode: verified?.mode ?? null,
-            verified_at: verified ? now : null, ...(verified ? { verification_source: "verify_payment" as const } : {}), updated_at: now })
+            verified_at: verified ? now : null, ...(verified ? { verification_source: "verify_payment" as const, ...(verified.paymentDate ? { payment_date: verified.paymentDate } : {}) } : {}), updated_at: now })
             .eq("txnid", txnid).neq("status", "success");
           if (error) console.error("PayU verified status could not be saved");
           else if (verified) {

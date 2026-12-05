@@ -16,6 +16,11 @@ describe("approved receipt data mapping", () => {
     expect(values(receipt).haste).toBe("");
     expect(values({ ...receipt, received_via: "Configured representative" }).haste).toBe("Configured representative");
   });
+  test("money donor is distinct from the person filling the form", () => {
+    const f = values({ ...receipt, donor_name: "Form Filler", money_donor_name: "નાણાં આપનાર પટેલ" });
+    expect(f.name).toBe("Form Filler");
+    expect(f.haste).toBe("નાણાં આપનાર પટેલ");
+  });
   test("maps issued date, receipt number, amount and Indian amount words", () => {
     const f = values(receipt);
     expect(f.issued).toBe("05/12/2026");

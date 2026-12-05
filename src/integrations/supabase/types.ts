@@ -71,6 +71,8 @@ export type Database = {
           donor_phone: string
           id: string
           mode: string
+          money_donor_name: string | null
+          payment_date: string | null
           payu_mihpayid: string | null
           payu_payment_mode: string | null
           payu_status: string | null
@@ -94,6 +96,8 @@ export type Database = {
           donor_phone: string
           id?: string
           mode?: string
+          money_donor_name?: string | null
+          payment_date?: string | null
           payu_mihpayid?: string | null
           payu_payment_mode?: string | null
           payu_status?: string | null
@@ -116,6 +120,8 @@ export type Database = {
           donor_phone?: string
           id?: string
           mode?: string
+          money_donor_name?: string | null
+          payment_date?: string | null
           payu_mihpayid?: string | null
           payu_payment_mode?: string | null
           payu_status?: string | null

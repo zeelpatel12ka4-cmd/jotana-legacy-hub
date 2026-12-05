@@ -46,4 +46,9 @@ describe("authoritative PayU verification", () => {
     expect(matchesCallbackOrder({ ...callback, udf1: "" }, legacy, "TEST_KEY")).toBe(true);
     expect(legacy.category).toBe("સામાન્ય શૈક્ષણિક સહયોગ");
   });
+  test("payment date is taken only from a matching captured provider response", () => {
+    expect(verifiedPayuPayment(payload({ ...tx, addedon: "2026-12-05 16:17:00" }), row, "123")?.paymentDate).toBe("2026-12-05");
+    expect(verifiedPayuPayment(payload({ ...tx, addedon: "2026-12-05 16:17:00", status: "pending" }), row, "123")).toBeNull();
+    expect(verifiedPayuPayment(payload(), row, "123")?.paymentDate).toBeUndefined();
+  });
 });

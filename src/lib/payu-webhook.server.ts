@@ -3,6 +3,7 @@ import { responseHashString, resolvePayuMode, safeEqualHex, sha512Hex } from "./
 import { matchesCallbackOrder, verifiedPayuPayment, type StoredOrder } from "./payu-verification";
 import { checkWebhookSourceIp, resolveIpPolicy, webhookSourceIp, type IpPolicy } from "./payu-webhook-ip";
 import { platformFetch, requestPayuVerification, safeErrorDetail } from "./payu-verify-request";
+import { payuPaymentDate } from "./payu-payment-date";
 
 const MAX_BODY_BYTES = 32768;
 const field = z.string().max(255);
@@ -15,6 +16,7 @@ const notification = z.object({
   status: z.string().min(1).max(32), mihpayid: z.string().min(1).max(64),
   // Not part of the reverse hash; trusted only together with a valid hash and an allowlisted PayU source address.
   unmappedstatus: z.string().max(32).optional(), mode: z.string().max(32).optional(),
+  addedon: z.string().optional().catch(undefined),
   udf1: field.default(""), udf2: field.default(""), udf3: field.default(""),
   udf4: field.default(""), udf5: field.default(""),
   additional_charges: charge, additionalCharges: charge,
@@ -119,7 +121,8 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     const fromPayu = checkWebhookSourceIp(ip, row.mode).allowed;
     if (event.status === "success" && event.unmappedstatus === "captured" && fromPayu
       && (!row.payu_mihpayid || row.payu_mihpayid === event.mihpayid)) {
-      verified = { id: event.mihpayid, mode: event.mode ?? null };
+      const paymentDate = payuPaymentDate(event.addedon);
+      verified = { id: event.mihpayid, mode: event.mode ?? null, ...(paymentDate ? { paymentDate } : {}) };
       source = "webhook_signed_captured";
       log({ cid, stage: "signed_capture", category: "accepted" });
     } else {
@@ -169,7 +172,7 @@ export async function receivePayuWebhook(request: Request): Promise<Response> {
       const now = new Date().toISOString();
       const { error } = await supabaseAdmin.from("donations").update({
         status: verified ? "success" : "pending", payu_status: providerStatus,
-        ...(verified ? { payu_mihpayid: verified.id, payu_payment_mode: verified.mode, verified_at: now, verification_source: source } : {}),
+        ...(verified ? { payu_mihpayid: verified.id, payu_payment_mode: verified.mode, verified_at: now, verification_source: source, ...(verified.paymentDate ? { payment_date: verified.paymentDate } : {}) } : {}),
         updated_at: now,
       }).eq("txnid", txnid).neq("status", "success");
       if (error) throw new Error("Webhook update unavailable"); // retryable 503 via the handler catch

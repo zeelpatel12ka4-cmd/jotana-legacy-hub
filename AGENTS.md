@@ -35,4 +35,4 @@
 - Legacy PayU verification matches `transaction_amount` (not discounted `amt`); admin rechecks require pending stored LIVE orders and matching stored PayU IDs, with guarded updates before idempotent receipts, so reconciliation cannot manually approve or downgrade donations.
 - Webhook IP allowlist (`src/lib/payu-webhook-ip.ts`) trusts only `CF-Connecting-IP`, picks lists by stored mode, and blocks only with `PAYU_WEBHOOK_IP_ALLOWLIST=enforce`, so callbacks are never broken by an unverified header.
 - All PayU webhook URLs share `payuWebhookPost` (`src/lib/payu-webhook-route.ts`) so aliases verify identically.
-- Shared receipt rendering uses the original master artwork with fitted data overlays at fixed landscape dimensions, so donor dialogs, admin dialogs and PDF exports retain identical geometry; never substitute verification time for an unknown payment date.
+- Shared receipt rendering overlays the approved artwork at fixed landscape dimensions for identical donor/admin PDFs; store separate money_donor_name and trusted PayU addedon date, never verification time.

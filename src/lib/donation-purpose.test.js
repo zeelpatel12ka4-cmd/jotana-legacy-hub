@@ -5,6 +5,12 @@ import { donationInterestInput } from "./donation-interest";
 import { recordCollectionInput } from "./admin-donations";
 
 describe("approved donation purposes", () => {
+  test("separate money donor name preserves Gujarati and existing filler name", () => {
+    const base = { name: "Form Filler", moneyDonorName: "નાણાં આપનાર પટેલ", email: "test@example.com", phone: "9999900000", amount: "1234", category: donationPurposes[0], address: "Kadi, Gujarat" };
+    expect(donationInput.parse(base).moneyDonorName).toBe("નાણાં આપનાર પટેલ");
+    expect(donationInput.parse(base).name).toBe("Form Filler");
+    expect(donationInput.safeParse({ ...base, moneyDonorName: "x".repeat(81) }).success).toBe(false);
+  });
   test("exact order with General Donation as new-form default", () => {
     expect([...donationPurposes]).toEqual(["General Donation", "Boys Hostel", "Girls Hostel", "AI & Robotics Lab", "Industry 4.0 Manufacturing Lab", "Digital Smart Classrooms", "Innovation & Incubation Centre", "Student Scholarship Fund", "Green Campus Initiative", "School Bus / Transport Support", "Other Educational Development"]);
     expect(donationPurposes[0]).toBe("General Donation");

@@ -20,7 +20,7 @@ export type DonorReceiptData = Omit<ReceiptData, "donor_email">;
 
 export type ReceiptData = { receipt_number: string; receipt_issued_at: string | null; donor_name: string; donor_email: string; donor_phone: string; donor_address?: string | null;
   category: string; amount: number; txnid: string; payu_mihpayid: string | null; payu_payment_mode?: string | null; verified_at: string | null; mode: string;
-  received_via?: string | null; payment_date?: string | null };
+   money_donor_name?: string | null; received_via?: string | null; payment_date?: string | null };
 
 export const receiptCopy = {
   trust: "શ્રી જોટાણા કેળવણી મંડળ", trustEn: "Shree Jotana Kelavani Mandal", event: "અમૃત મહોત્સવ 2026 / Amrut Mahotsav 2026 · 1952–2026", place: "જોટાણા, ગુજરાત / Jotana, Gujarat",

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, type Ref } from "react";
 import { receiptCopy, type ReceiptData, type DonorReceiptData } from "@/lib/receipt";
 import { masterReceiptFields, RECEIPT_PAGE } from "@/lib/receipt-template";
-import masterArtwork from "@/assets/approved-receipt-master.png.asset.json";
+import masterArtwork from "@/assets/approved-blank-receipt-master.png.asset.json";
 
 function fitFields(sheet: HTMLDivElement) {
   for (const field of sheet.querySelectorAll<HTMLElement>(".receipt-field")) {
