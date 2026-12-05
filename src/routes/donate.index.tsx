@@ -78,10 +78,6 @@ function DonatePage() {
           </Button>
           {choice === "offline" ? <div id="panel-offline" ref={panelRef} className="donate-form-panel scroll-mt-4"><OfflineForm /></div> : null}
         </div>
-        <section className="donate-info mt-8 rounded-lg border border-border bg-card p-6 sm:p-8" aria-labelledby="offline-info-title">
-          <h2 id="offline-info-title" className="flex items-center gap-3 text-xl font-bold text-primary"><Coins className="h-6 w-6 shrink-0 text-gold-dark" aria-hidden="true" />{donateContent.offlineTitle}</h2>
-          <p className="mt-3 text-base leading-8 text-muted-foreground">{donateContent.offlineNotice}</p>
-        </section>
         <section aria-labelledby="trust-title" className="donate-info mt-10 rounded-lg border border-border bg-card p-5 sm:p-7">
           <h2 id="trust-title" className="flex items-center gap-2 text-xl font-bold text-primary"><ShieldCheck className="h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />{design.safetyTitle}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{donateTrust.map(t => <li key={t}>{t}</li>)}</ul>
@@ -189,7 +185,7 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
           </div>
           <div><Label htmlFor="d-name">{donateContent.fillerNameLabel} *</Label><Input id="d-name" placeholder={donateContent.pageDesign.placeholders.name} autoComplete="name" maxLength={60} value={form.name} onChange={set("name")} {...a11y("name")} className={field} />{err("name")}</div>
           <div><Label htmlFor="d-moneyDonorName">{donateContent.moneyDonorNameLabel}</Label><Input id="d-moneyDonorName" placeholder={donateContent.pageDesign.placeholders.moneyDonorName} maxLength={80} value={form.moneyDonorName} onChange={set("moneyDonorName")} {...a11y("moneyDonorName")} className={field} />{err("moneyDonorName")}</div>
-          <div><Label htmlFor="d-email">{donateContent.emailLabel} *</Label><Input id="d-email" placeholder={donateContent.pageDesign.placeholders.email} type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} {...a11y("email")} className={field} />{err("email")}</div>
+          <div><Label htmlFor="d-email">{donateContent.emailLabel}</Label><Input id="d-email" placeholder={donateContent.pageDesign.placeholders.email} type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} {...a11y("email")} className={field} />{err("email")}</div>
           <div><Label htmlFor="d-phone">{donateContent.phoneLabel} *</Label><Input id="d-phone" placeholder={donateContent.pageDesign.placeholders.phone} inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} {...a11y("phone")} className={field} />{err("phone")}</div>
           <div><Label htmlFor="d-address">નાણાં આપનારનું સરનામું <span className="text-xs font-normal text-muted-foreground">/ Donor Address</span> *</Label><textarea id="d-address" placeholder={donateContent.pageDesign.placeholders.address} rows={3} autoComplete="street-address" maxLength={300} value={form.address} onChange={set("address")} {...a11y("address")} className={`${field} rounded-md border border-input bg-background px-3 py-2 text-sm`} />{err("address")}</div>
           {error ? <p role="alert" className="text-sm font-bold text-destructive">{error}</p> : null}

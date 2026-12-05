@@ -73,3 +73,19 @@ describe("approved donation purposes", () => {
     expect(Object.keys(donationFieldErrors({ ...ok, phone: "", address: "Kadi" }))).toEqual(["phone", "address"]);
   });
 });
+
+describe("online email optional, mobile required", () => {
+  const valid = { amount: "500", category: donationPurposes[0], name: "રમેશ પટેલ", moneyDonorName: "", email: "", phone: "9876543210", address: "Kadi, Gujarat India" };
+  test("blank email is accepted and stays an empty string", () => {
+    expect(donationFieldErrors(valid).email).toBeUndefined();
+    expect(donationInput.parse(valid).email).toBe("");
+  });
+  test("missing mobile is rejected", () => {
+    expect(donationFieldErrors({ ...valid, phone: "" }).phone).toBeTruthy();
+    expect(donationInput.safeParse({ ...valid, phone: "" }).success).toBe(false);
+  });
+  test("malformed non-empty email is rejected", () => {
+    expect(donationFieldErrors({ ...valid, email: "abc@" }).email).toBeTruthy();
+    expect(donationInput.safeParse({ ...valid, email: "abc@" }).success).toBe(false);
+  });
+});

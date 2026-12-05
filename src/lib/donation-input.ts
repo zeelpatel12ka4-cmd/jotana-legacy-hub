@@ -31,7 +31,7 @@ export const donationInput = z.object({
   category: donationPurposeInput,
   name: donationNameInput,
   moneyDonorName: z.string().trim().max(80).regex(/^[\p{L}\p{M} .'’-]*$/u).optional(),
-  email: z.string().trim().email().max(120),
+  email: z.union([z.literal(""), z.string().trim().email().max(120)]).optional().transform(v => v ?? ""),
   address: donationAddressInput,
   phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),
 });
@@ -51,7 +51,7 @@ export function donationFieldError(field: DonationField, raw: string): string {
     case "category": return donationPurposeInput.safeParse(raw).success ? "" : m.categoryRequired;
     case "name": return !v ? m.nameRequired : donationNameInput.safeParse(raw).success ? "" : m.nameInvalid;
     case "moneyDonorName": return donationInput.shape.moneyDonorName.safeParse(raw).success ? "" : m.moneyDonorInvalid;
-    case "email": return !v ? m.emailRequired : donationInput.shape.email.safeParse(raw).success ? "" : m.emailInvalid;
+    case "email": return !v ? "" : donationInput.shape.email.safeParse(raw).success ? "" : m.emailInvalid;
     case "phone": return !v ? m.phoneRequired : donationInput.shape.phone.safeParse(raw).success ? "" : m.phoneInvalid;
     case "address": return donationAddressInput.safeParse(raw).success ? "" : donateContent.addressTooShort;
   }
