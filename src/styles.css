@@ -240,6 +240,7 @@ button { cursor: pointer; }
 .donate-hub .donate-form { box-shadow: var(--shadow-soft); }
 .donate-hub .donate-form input:not([type="radio"]), .donate-hub .donate-form textarea, .donate-hub .donate-form select { background: var(--background); }
 .donate-hub .donate-info { max-width: 720px; margin-inline: auto; }
+.donate-hub .donate-info { box-shadow: var(--shadow-soft); }
 .donate-hub a:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 4px; }
 @media (min-width: 640px) {
   .donate-hub .donate-campus { height: 330px; }

@@ -59,18 +59,18 @@ function DonatePage() {
       <div className="mx-auto max-w-5xl px-5">
         <Link to="/support" className="mt-4 inline-flex min-h-12 items-center gap-2 text-sm font-bold text-muted-foreground"><ArrowLeft className="h-4 w-4" />સહયોગ પેજ પર પાછા જાઓ</Link>
         <section className="mx-auto max-w-3xl pb-7 pt-5 text-center sm:pb-9 sm:pt-7">
-          <p className="mb-3 text-sm font-bold text-gold-dark">{design.appeal}</p>
-          <h1 className="text-4xl font-bold leading-tight text-primary sm:text-5xl">{donateContent.landingTitle}</h1>
+          <h1 className="text-3xl font-bold leading-relaxed text-primary sm:text-4xl">{design.appeal}</h1>
+          <p className="mt-3 text-lg font-semibold leading-8 text-gold-dark">{design.appealSubtitle}</p>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground">{design.appealBody}</p>
         </section>
         <figure className="donate-campus overflow-hidden border-b-4 border-gold">
           <img src={design.campusImage} alt={design.campusAlt} className="h-full w-full object-cover" fetchPriority="high" />
         </figure>
         <p className="mt-3 text-center text-xs leading-6 text-muted-foreground">{design.campusCaption}</p>
-        <p className="mx-auto mb-6 mt-9 max-w-2xl text-center leading-7 text-muted-foreground">{donateContent.landingIntro}</p>
+        <h2 className="mb-6 mt-9 text-center text-2xl font-bold leading-9 text-primary">{design.methodsHeading}</h2>
         <div className="donate-methods grid gap-4 sm:gap-5" role="group" aria-label={donateContent.landingTitle}>
           <Button variant="outline" type="button" aria-expanded={choice === "online"} aria-controls="panel-online" disabled={mode === "blocked"} onClick={() => pick("online")} className={`${card} donate-online-choice ${choice === "online" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
-            <CreditCard className="donate-method-icon mt-1 text-gold-dark" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-lg font-bold text-primary">{donateContent.onlineChoiceTitle}</span>{mode !== "live" ? <span className="mt-2 inline-block text-xs font-bold text-destructive">{mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</span> : null}<span className="mt-2 block text-sm leading-6 text-muted-foreground">{mode === "live" ? donateContent.liveChoiceBody : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.onlineChoiceBody}</span></span><ChevronDown aria-hidden="true" className="mt-1 text-primary" />
+            <CreditCard className="donate-method-icon mt-1 text-gold-dark" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-lg font-bold text-primary">{donateContent.onlineChoiceTitle}</span>{mode !== "live" ? <span className="mt-2 inline-block text-xs font-bold text-destructive">{mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</span> : null}<span className="mt-2 block text-sm leading-6 text-muted-foreground">{mode === "live" ? design.onlineDescription : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.onlineChoiceBody}</span></span><ChevronDown aria-hidden="true" className="mt-1 text-primary" />
           </Button>
           {choice === "online" ? <div id="panel-online" ref={panelRef} className="donate-form-panel scroll-mt-4"><OnlineForm mode={mode} /></div> : null}
           <Button variant="outline" type="button" aria-expanded={choice === "offline"} aria-controls="panel-offline" onClick={() => pick("offline")} className={`${card} donate-offline-choice ${choice === "offline" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
@@ -78,11 +78,11 @@ function DonatePage() {
           </Button>
           {choice === "offline" ? <div id="panel-offline" ref={panelRef} className="donate-form-panel scroll-mt-4"><OfflineForm /></div> : null}
         </div>
-        <section aria-labelledby="trust-title" className="donate-info mt-12 border-t border-border py-8">
+        <section aria-labelledby="trust-title" className="donate-info mt-10 rounded-lg border border-border bg-card p-5 sm:p-7">
           <h2 id="trust-title" className="flex items-center gap-2 text-xl font-bold text-primary"><ShieldCheck className="h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />{design.safetyTitle}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{donateTrust.map(t => <li key={t}>{t}</li>)}</ul>
         </section>
-        <section aria-labelledby="contact-title" className="donate-info border-t border-border py-8">
+        <section aria-labelledby="contact-title" className="donate-info mt-5 rounded-lg border border-border bg-card p-5 sm:p-7">
           <h2 id="contact-title" className="text-xl font-bold text-primary">{donateContent.contactTitle}</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">{donateContent.contactIntro}</p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -143,23 +143,23 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
 
   const field = "mt-2 min-h-12 w-full";
   return (
-    <section aria-labelledby="online-title" className="donate-form border-t-2 border-gold bg-card p-5 sm:p-9">
+    <section aria-labelledby="online-title" className="donate-form rounded-lg border border-border border-t-2 border-t-gold bg-card p-5 sm:p-9">
       <div>
         {mode !== "live" ? <p className="inline-block rounded-md border border-destructive px-3 py-1 text-xs font-bold text-destructive">{mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</p> : null}
         <h2 id="online-title" className="mt-4 text-2xl font-bold text-primary">{donateContent.title}</h2>
-        <p className="mt-3 leading-7 text-muted-foreground">{mode === "live" ? donateContent.liveIntro : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.intro}</p>
+        <p className="mt-3 leading-7 text-muted-foreground">{mode === "live" ? donateContent.pageDesign.onlineIntro : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.intro}</p>
         <form noValidate onSubmit={submit} className="mt-8 space-y-5">
-          <div><Label htmlFor="d-amount">{supportContent.amountLabel} *</Label><Input id="d-amount" inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} {...a11y("amount")} className={field} />{err("amount")}</div>
+          <div><Label htmlFor="d-amount">{supportContent.amountLabel} *</Label><Input id="d-amount" placeholder={donateContent.pageDesign.placeholders.amount} inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} {...a11y("amount")} className={field} />{err("amount")}</div>
           <div><Label htmlFor="d-category">{donateContent.purposeLabel} *</Label>
             <select id="d-category" required value={form.category} onChange={set("category")} {...a11y("category")} className={`${field} rounded-md border border-input bg-background px-3 text-sm`}>{categories.map(c => <option key={c}>{c}</option>)}</select>{err("category")}</div>
-          <div><Label htmlFor="d-name">{donateContent.fillerNameLabel} *</Label><Input id="d-name" autoComplete="name" maxLength={60} value={form.name} onChange={set("name")} {...a11y("name")} className={field} />{err("name")}</div>
-          <div><Label htmlFor="d-moneyDonorName">{donateContent.moneyDonorNameLabel}</Label><Input id="d-moneyDonorName" maxLength={80} value={form.moneyDonorName} onChange={set("moneyDonorName")} {...a11y("moneyDonorName")} className={field} />{err("moneyDonorName")}</div>
-          <div><Label htmlFor="d-email">{donateContent.emailLabel} *</Label><Input id="d-email" type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} {...a11y("email")} className={field} />{err("email")}</div>
-          <div><Label htmlFor="d-phone">{donateContent.phoneLabel} *</Label><Input id="d-phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} {...a11y("phone")} className={field} />{err("phone")}</div>
-          <div><Label htmlFor="d-address">નાણાં આપનારનું સરનામું <span className="text-xs font-normal text-muted-foreground">/ Donor Address</span> *</Label><textarea id="d-address" rows={3} autoComplete="street-address" maxLength={300} value={form.address} onChange={set("address")} {...a11y("address")} className={`${field} rounded-md border border-input bg-background px-3 py-2 text-sm`} />{err("address")}</div>
+          <div><Label htmlFor="d-name">{donateContent.fillerNameLabel} *</Label><Input id="d-name" placeholder={donateContent.pageDesign.placeholders.name} autoComplete="name" maxLength={60} value={form.name} onChange={set("name")} {...a11y("name")} className={field} />{err("name")}</div>
+          <div><Label htmlFor="d-moneyDonorName">{donateContent.moneyDonorNameLabel}</Label><Input id="d-moneyDonorName" placeholder={donateContent.pageDesign.placeholders.moneyDonorName} maxLength={80} value={form.moneyDonorName} onChange={set("moneyDonorName")} {...a11y("moneyDonorName")} className={field} />{err("moneyDonorName")}</div>
+          <div><Label htmlFor="d-email">{donateContent.emailLabel} *</Label><Input id="d-email" placeholder={donateContent.pageDesign.placeholders.email} type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} {...a11y("email")} className={field} />{err("email")}</div>
+          <div><Label htmlFor="d-phone">{donateContent.phoneLabel} *</Label><Input id="d-phone" placeholder={donateContent.pageDesign.placeholders.phone} inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} {...a11y("phone")} className={field} />{err("phone")}</div>
+          <div><Label htmlFor="d-address">નાણાં આપનારનું સરનામું <span className="text-xs font-normal text-muted-foreground">/ Donor Address</span> *</Label><textarea id="d-address" placeholder={donateContent.pageDesign.placeholders.address} rows={3} autoComplete="street-address" maxLength={300} value={form.address} onChange={set("address")} {...a11y("address")} className={`${field} rounded-md border border-input bg-background px-3 py-2 text-sm`} />{err("address")}</div>
           {error ? <p role="alert" className="text-sm font-bold text-destructive">{error}</p> : null}
           <p className="flex items-start gap-2 text-xs leading-6 text-muted-foreground"><ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-gold-dark" aria-hidden="true" />{donateContent.pageDesign.paymentNote}</p>
-          <Button type="submit" size="lg" disabled={busy || mode === "blocked"} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.redirecting : mode === "live" ? donateContent.liveSubmit : donateContent.submit}</Button>
+          <Button type="submit" size="lg" disabled={busy || mode === "blocked"} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.redirecting : mode === "live" ? donateContent.pageDesign.onlineSubmit : donateContent.submit}</Button>
         </form>
       </div>
     </section>
@@ -196,7 +196,7 @@ function OfflineForm() {
   const field = "mt-2 min-h-12 w-full";
   const box = `${field} rounded-md border border-input bg-background px-3`;
   return (
-    <section aria-labelledby="offline-title" className="donate-form border-t-2 border-gold bg-card p-5 sm:p-9">
+    <section aria-labelledby="offline-title" className="donate-form rounded-lg border border-border border-t-2 border-t-gold bg-card p-5 sm:p-9">
       <h2 id="offline-title" className="text-2xl font-bold">{donateContent.offlineTitle}</h2>
       <p className="mt-3 rounded-md border border-destructive p-3 text-sm font-bold leading-6 text-destructive">{donateContent.offlineNotice}</p>
       <form noValidate onSubmit={submit} className="mt-6 space-y-5">
