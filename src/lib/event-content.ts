@@ -628,3 +628,32 @@ export const connectPosterLayout = {
   website: { left: 78.3, top: 6.4, width: 19.3, height: 5 },
   development: { left: 51, top: 83.6, width: 46.5, height: 5.5 },
 };
+
+// Verified LIVE donation-success page copy (/donate/result). Values shown come only from the authorized receipt response.
+export const donationSuccessContent = {
+  headline: "દાન સફળતાપૂર્વક પ્રાપ્ત થયું!",
+  thanks: "હૃદયપૂર્વક આભાર!",
+  body: "આપના ઉદાર સહયોગ બદલ શ્રી જોટાણા કેળવણી મંડળ આપનો અંતઃકરણપૂર્વક આભાર માને છે. આપનું દાન જોટાણાની ૭૫ વર્ષની ગૌરવશાળી શૈક્ષણિક પરંપરાને વધુ મજબૂત બનાવશે.",
+  englishThanks: "Thank you for your generous donation to Shree Jotana Kelavani Mandal.",
+  detailsHeading: "દાનની વિગતો / Donation Details",
+  labels: { donor: "દાતાનું નામ / Donor", receipt: "પાવતી નં. / Receipt No.", amount: "દાનની રકમ / Amount", purpose: "દાનનો હેતુ / Purpose", date: "ચુકવણી તારીખ / Payment Date", status: "ચુકવણી સ્થિતિ / Status", txn: "ટ્રાન્ઝેક્શન ID / Transaction ID", payu: "PayU સંદર્ભ / PayU Reference" },
+  statusVerified: "સફળ – PayU દ્વારા ચકાસાયેલ / Verified",
+  loading: "દાનની વિગતો તૈયાર થઈ રહી છે…",
+  receiptHeading: "તમારી દાનની પાવતી તૈયાર છે",
+  receiptBody: "આપની પાવતી PDF સ્વરૂપે ડાઉનલોડ કરો, છાપો અથવા નીચે જુઓ.",
+  receiptDownload: "પાવતી ડાઉનલોડ કરો (PDF)",
+  connectHeading: "અમૃત મહોત્સવ સાથે જોડાઓ",
+  connectBody: "૧૯૫૨થી ચાલતી શૈક્ષણિક સેવાની ૭૫ વર્ષની યાત્રાના કાર્યક્રમો, યાદો અને સંપર્ક માટે અમૃત મહોત્સવ ડિજિટલ કનેક્ટ સાથે જોડાઓ.",
+  connectUrl: "https://sjkmjotana.org/connect",
+  donateAgain: "ફરીથી દાન કરો",
+  share: "દાનની પેમેન્ટ લિંક શેર કરો",
+  shareUrl: "https://sjkmjotana.org/donate",
+  shareText: "અમૃત મહોત્સવ 2026 – શ્રી જોટાણા કેળવણી મંડળને સહયોગ આપો:",
+  shareWhatsApp: "WhatsApp પર શેર કરો",
+  copied: "લિંક કૉપિ થઈ ગઈ",
+  copyLink: "લિંક કૉપિ કરો",
+  closing: "આપનો સહયોગ અમારી પ્રેરણા છે. ફરી એકવાર હૃદયપૂર્વક આભાર.",
+  footerEnglish: "Thank you for your generous contribution. Your support strengthens our educational legacy.",
+  trust: "શ્રી જોટાણા કેળવણી મંડળ, જોટાણા",
+  event: "અમૃત મહોત્સવ ૨૦૨૬ | ૧૯૫૨–૨૦૨૬",
+} as const;
