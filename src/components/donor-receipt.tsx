@@ -34,7 +34,7 @@ export function DonorReceiptButton({ txnid }: { txnid: string }) {
         <Button className="min-h-12 h-auto whitespace-normal" disabled={busy} onClick={pdf}><Download aria-hidden="true" />{busy ? donateContent.receiptPreparing : donateContent.receiptDownload}</Button>
         <Button variant="outline" className="min-h-12" onClick={() => window.print()}><Printer aria-hidden="true" />{donateContent.receiptPrint}</Button>
       </div>
-      <div className="mt-6 overflow-x-auto rounded-lg border border-border"><div className="mx-auto w-[720px] max-w-none"><ReceiptSheet r={receipt} sheetRef={sheet} /></div></div>
+      <div className="receipt-preview mt-6 rounded-lg border border-border"><ReceiptSheet r={receipt} sheetRef={sheet} /></div>
     </>}
     {error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
   </div>;

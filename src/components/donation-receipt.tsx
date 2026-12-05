@@ -24,7 +24,7 @@ export function ReceiptButton({ txnid, receiptNumber }: { txnid: string; receipt
     setBusy(true);
     try {
       await downloadReceiptPdf(sheet.current, r.receipt_number);
-    } finally { setBusy(false); }
+    } catch { setErr("Receipt PDF could not be prepared. Please try again."); } finally { setBusy(false); }
   };
   return <>
     <Button size="sm" variant="outline" className="min-h-10" disabled={busy} onClick={() => load()}>{receiptNumber ? `Receipt ${receiptNumber}` : "Issue receipt"}</Button>
@@ -32,7 +32,7 @@ export function ReceiptButton({ txnid, receiptNumber }: { txnid: string; receipt
     <Dialog open={r !== null} onOpenChange={o => { if (!o) setR(null); }}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader><DialogTitle>{r?.receipt_number}</DialogTitle><DialogDescription>Delivery: {r ? deliveryLabel[r.receipt_delivery_status] ?? r.receipt_delivery_status : ""}</DialogDescription></DialogHeader>
-        {r ? <ReceiptSheet r={r} sheetRef={sheet} /> : null}
+        {r ? <div className="receipt-preview"><ReceiptSheet r={r} sheetRef={sheet} /></div> : null}
         <div className="flex flex-wrap gap-2">
           <Button className="min-h-11" disabled={busy} onClick={download}>Download PDF</Button>
           {r?.mode === "live" ? <Button variant="outline" className="min-h-11" disabled={busy} onClick={() => load(true)}>Resend email</Button> : null}
