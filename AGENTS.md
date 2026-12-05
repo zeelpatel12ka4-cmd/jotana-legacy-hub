@@ -23,6 +23,7 @@
 
 - Keep approved institutional photo mappings and gallery labels in event content; display real campus photos as institutional context, never as evidence of proposed buildings or historic events.
 - Scope homepage reference treatments under `.home-hub` and store its identity assets in shared event content so other routes keep their approved presentation.
+- Scope donation-page styling under `.donate-hub` to preserve other routes.
 - PayU donations: mode and credentials are selected only inside server handlers, defaulting to TEST; Live requires explicit `PAYU_MODE=live` and an approved HTTPS host. Return verification uses the transaction's stored mode, reverse-hash/order matching, and captured server-to-server verification; successful rows are idempotent, unverifiable results stay pending, and the browser return alone never proves receipt. Keep `donations` RLS enabled with no public policies so private records remain server-only.
 - Donation form schemas share `src/lib/donation-input.ts` and ordered purposes in event content, storing selections in existing category fields without rewriting history; collection purpose is derived only from its linked interest so it cannot diverge.
 - Offline cash/cheque interests live in `donation_interests` (RLS, no policies, server insert via `src/lib/donation-interest.functions.ts`; schema in browser-safe `src/lib/donation-interest.ts`), separate from `donations`, because an interest is never money received and must never be counted as a donation.

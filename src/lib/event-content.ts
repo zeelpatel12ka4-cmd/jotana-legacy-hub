@@ -357,6 +357,21 @@ export const donationPurposes = [
 ] as const;
 
 export const donateContent = {
+  pageDesign: {
+    event: "અમૃત મહોત્સવ 2026",
+    trust: "શ્રી જોટાણા કેળવણી મંડળ, જોટાણા",
+    journey: "શૈક્ષણિક સેવાનું ૭૫મું વર્ષ",
+    years: "1952–2026",
+    appeal: "આવતી પેઢી માટે શિક્ષણનો વારસો આગળ વધારીએ",
+    appealBody: "વારસો ઉજવીએ. સંસ્થાઓને મજબૂત બનાવીએ. આવતી પેઢી માટે શિક્ષણનું ભવિષ્ય બનાવીએ.",
+    campusImage: campusSidePhoto.url,
+    campusAlt: "શ્રી રામ સર્વ વિદ્યાલય, જોટાણાનું વાસ્તવિક કેમ્પસ",
+    campusCaption: "શ્રી રામ સર્વ વિદ્યાલય કેમ્પસ, જોટાણા",
+    logo: mandalLogo.url,
+    safetyTitle: "સુરક્ષા અને પારદર્શિતા",
+    paymentNote: "PayU પેજ પર હેતુ અને કુલ રકમ ચકાસીને જ ચુકવણીની પુષ્ટિ કરો.",
+    footerLine: "શિક્ષણ • સંસ્કાર • સમાજસેવા",
+  },
   receiptDownload: "Download Donation Receipt (PDF)",
   receiptView: "View Donation Receipt / રસીદ જુઓ",
   receiptPrint: "Print / છાપો",

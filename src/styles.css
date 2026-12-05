@@ -218,6 +218,38 @@ button { cursor: pointer; }
   .home-hub .home-family-title::before, .home-hub .home-family-title::after { width: 1.5rem; }
 }
 
+/* Donation-page palette and composition stay isolated from all other routes. */
+.donate-hub {
+  --background: oklch(.98 .015 88);
+  --foreground: oklch(.29 .025 35);
+  --muted-foreground: oklch(.48 .025 40);
+  --primary: var(--maroon);
+  --border: oklch(.86 .035 82);
+  --input: oklch(.82 .035 82);
+  --footer: var(--maroon);
+  --footer-foreground: var(--maroon-foreground);
+  --footer-muted: oklch(.85 .025 80);
+}
+.donate-hub .donate-anniversary { border-inline: 1px solid var(--gold); color: var(--gold-dark); padding: .3rem .75rem; flex: none; }
+.donate-hub .donate-campus { height: 250px; }
+.donate-hub .donate-campus img { object-position: center 48%; }
+.donate-hub .donate-method-icon { width: 26px; height: 26px; }
+.donate-hub .donate-method[aria-expanded="true"] { border-bottom: 3px solid var(--primary); }
+.donate-hub .donate-method[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+.donate-hub .donate-form-panel { width: 100%; max-width: 720px; margin-inline: auto; }
+.donate-hub .donate-form { box-shadow: var(--shadow-soft); }
+.donate-hub .donate-form input:not([type="radio"]), .donate-hub .donate-form textarea, .donate-hub .donate-form select { background: var(--background); }
+.donate-hub .donate-info { max-width: 720px; margin-inline: auto; }
+.donate-hub a:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 4px; }
+@media (min-width: 640px) {
+  .donate-hub .donate-campus { height: 330px; }
+  .donate-hub .donate-anniversary { padding-inline: 1.25rem; }
+  .donate-hub .donate-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .donate-hub .donate-online-choice { grid-column: 1; grid-row: 1; }
+  .donate-hub .donate-offline-choice { grid-column: 2; grid-row: 1; }
+  .donate-hub .donate-form-panel { grid-column: 1 / -1; grid-row: 2; margin-top: 1rem; }
+}
+
 /* Fixed landscape artwork prevents dialog/mobile widths from squeezing the PDF. */
 .receipt-preview { max-width: 100%; overflow-x: auto; }
 .receipt-master {
