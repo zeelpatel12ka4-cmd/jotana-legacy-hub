@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Coins, GraduationCap, IndianRupee, Laptop, Mail,
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { connectCard, donateContent, donateTrust, donationPurposes, supportContent } from "@/lib/event-content";
 import type { PayuModeSelection } from "@/lib/payu-hash";
 import { donationInterestInput } from "@/lib/donation-interest";
@@ -130,7 +131,12 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
     const first = DONATION_FIELD_ORDER.find(f => found[f]);
     if (first || !donationInput.safeParse(form).success) {
       setError("");
-      if (first) { const el = document.getElementById(`d-${first}`); el?.focus(); el?.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      if (first) {
+        const fieldId = first === "category" && !window.matchMedia("(min-width: 640px)").matches ? "d-category-mobile" : `d-${first}`;
+        const el = document.getElementById(fieldId);
+        el?.focus();
+        el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
       return;
     }
     setError("");
@@ -154,8 +160,33 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
         <p className="mt-3 leading-7 text-muted-foreground">{mode === "live" ? donateContent.pageDesign.onlineIntro : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.intro}</p>
         <form noValidate onSubmit={submit} className="mt-8 space-y-5">
           <div><Label htmlFor="d-amount">{supportContent.amountLabel} *</Label><Input id="d-amount" placeholder={donateContent.pageDesign.placeholders.amount} inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} {...a11y("amount")} className={field} />{err("amount")}</div>
-          <div><Label htmlFor="d-category">{donateContent.purposeLabel} *</Label>
-            <select id="d-category" required value={form.category} onChange={set("category")} {...a11y("category")} className={`${field} rounded-md border border-input bg-background px-3 text-sm`}>{categories.map(c => <option key={c}>{c}</option>)}</select>{err("category")}</div>
+          <div>
+            <Label id="d-category-label" htmlFor="d-category" className="hidden sm:inline-flex">{donateContent.purposeLabel} *</Label>
+            <Label id="d-category-label-mobile" htmlFor="d-category-mobile" className="sm:hidden">{donateContent.purposeLabel} *</Label>
+            <div className="hidden sm:block">
+              <Select required value={form.category} onValueChange={value => {
+                setForm(prev => ({ ...prev, category: value }));
+                if (errors.category) setFieldError("category", donationFieldError("category", value));
+                setError("");
+              }}>
+                <SelectTrigger
+                  id="d-category"
+                  aria-labelledby="d-category-label"
+                  aria-invalid={errors.category ? true : undefined}
+                  aria-describedby={errors.category ? "d-category-error" : undefined}
+                  onBlur={() => { if (form.category.trim() || errors.category) setFieldError("category", donationFieldError("category", form.category)); }}
+                  className="donate-purpose-trigger mt-2 min-h-14 w-full px-3 text-base"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="donate-purpose-content" sideOffset={6} collisionPadding={12}>
+                  {categories.map(c => <SelectItem key={c} value={c} className="donate-purpose-option">{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <select id="d-category-mobile" aria-labelledby="d-category-label-mobile" required value={form.category} onChange={set("category")} {...a11y("category")} className={`${field} rounded-md border border-input bg-background px-3 text-sm sm:hidden`}>{categories.map(c => <option key={c}>{c}</option>)}</select>
+            {err("category")}
+          </div>
           <div><Label htmlFor="d-name">{donateContent.fillerNameLabel} *</Label><Input id="d-name" placeholder={donateContent.pageDesign.placeholders.name} autoComplete="name" maxLength={60} value={form.name} onChange={set("name")} {...a11y("name")} className={field} />{err("name")}</div>
           <div><Label htmlFor="d-moneyDonorName">{donateContent.moneyDonorNameLabel}</Label><Input id="d-moneyDonorName" placeholder={donateContent.pageDesign.placeholders.moneyDonorName} maxLength={80} value={form.moneyDonorName} onChange={set("moneyDonorName")} {...a11y("moneyDonorName")} className={field} />{err("moneyDonorName")}</div>
           <div><Label htmlFor="d-email">{donateContent.emailLabel} *</Label><Input id="d-email" placeholder={donateContent.pageDesign.placeholders.email} type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} {...a11y("email")} className={field} />{err("email")}</div>

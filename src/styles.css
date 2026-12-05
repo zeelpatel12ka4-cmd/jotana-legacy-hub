@@ -257,6 +257,13 @@ button { cursor: pointer; }
 .donate-hub .donate-form textarea { font-size: 16px; min-height: 112px; }
 .donate-hub .donate-submit { border-radius: 10px; justify-content: center; gap: 16px; }
 .donate-hub .donate-form input:not([type="radio"]), .donate-hub .donate-form textarea, .donate-hub .donate-form select { background: var(--background); }
+.donate-hub .donate-purpose-trigger { height: auto; min-height: 56px; background: var(--background); white-space: normal; text-align: left; line-height: 1.5; }
+.donate-hub .donate-purpose-trigger > span { -webkit-line-clamp: unset; }
+.donate-purpose-content { width: var(--radix-select-trigger-width); min-width: var(--radix-select-trigger-width); max-width: calc(100vw - 24px); border-color: var(--gold); background: var(--background); color: var(--maroon); box-shadow: var(--shadow-soft); }
+.donate-purpose-content [data-radix-select-viewport] { height: auto; max-height: min(384px, var(--radix-select-content-available-height)); }
+.donate-purpose-option { min-height: 48px; padding: 12px 40px 12px 16px; white-space: normal; overflow-wrap: anywhere; font-size: 16px; line-height: 1.5; }
+.donate-purpose-option:focus { background: var(--maroon-soft); color: var(--maroon); }
+.donate-purpose-option[data-state="checked"] { color: var(--maroon); font-weight: 700; }
 .donate-hub .donate-info { max-width: 900px; margin-inline: auto; border-radius: 16px; box-shadow: var(--shadow-soft); }
 .donate-hub .donate-footer { border-top: 5px solid var(--gold); border-radius: 50% 50% 0 0 / 35px 35px 0 0; }
 .donate-hub a:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 4px; }
