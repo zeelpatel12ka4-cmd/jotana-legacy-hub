@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Banknote, ChevronDown, CreditCard, Mail, Phone, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Coins, GraduationCap, IndianRupee, Laptop, Mail, Phone, School, ShieldCheck, Trees } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,38 +46,41 @@ function DonatePage() {
   }, [choice]);
   const general = connectCard.contacts[0];
   const design = donateContent.pageDesign;
-  const card = "donate-method h-auto min-h-36 w-full items-start justify-start gap-4 whitespace-normal border p-5 text-left shadow-none sm:p-6";
+  const card = "donate-method h-auto w-full items-center justify-start gap-5 whitespace-normal border p-6 text-left sm:p-8";
   return (
     <main className="donate-hub min-h-screen bg-background font-gujarati text-foreground">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-6 sm:gap-5 sm:py-8">
-          <img src={design.logo} alt={design.trust} className="h-16 w-16 shrink-0 rounded-full object-contain sm:h-24 sm:w-24" />
-          <div className="min-w-0 flex-1"><p className="text-xl font-bold leading-relaxed text-primary sm:text-3xl">{design.event}</p><p className="mt-1 text-sm font-semibold leading-6 sm:text-lg">{design.trust}</p><p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">{design.journey}</p></div>
+      <header className="donate-header">
+        <div className="donate-header-inner mx-auto grid max-w-5xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-5 py-5 sm:gap-5">
+          <img src={design.logo} alt={design.trust} className="h-14 w-14 shrink-0 rounded-full object-contain sm:h-20 sm:w-20" />
+          <div className="min-w-0"><p className="text-lg font-bold leading-relaxed text-primary sm:text-3xl">{design.event}</p><p className="mt-1 text-sm font-semibold leading-6 sm:text-lg">{design.trust}</p><p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-sm">{design.journey}</p></div>
           <div className="donate-anniversary text-center"><span className="block font-display text-4xl font-bold sm:text-6xl">75</span><span className="block font-sans text-xs font-semibold">{design.years}</span></div>
         </div>
       </header>
       <div className="mx-auto max-w-5xl px-5">
         <Link to="/support" className="mt-4 inline-flex min-h-12 items-center gap-2 text-sm font-bold text-muted-foreground"><ArrowLeft className="h-4 w-4" />સહયોગ પેજ પર પાછા જાઓ</Link>
-        <section className="mx-auto max-w-3xl pb-7 pt-5 text-center sm:pb-9 sm:pt-7">
-          <h1 className="text-3xl font-bold leading-relaxed text-primary sm:text-4xl">{design.appeal}</h1>
-          <p className="mt-3 text-lg font-semibold leading-8 text-gold-dark">{design.appealSubtitle}</p>
+        <section className="donate-appeal mx-auto max-w-4xl pb-7 pt-5 text-center sm:pb-9 sm:pt-7">
+          <h1 className="text-3xl font-bold leading-relaxed text-primary sm:text-5xl">{design.appeal}</h1>
+          <p className="mt-4 text-xl font-bold leading-9 text-gold-dark sm:text-2xl">{design.appealSubtitle}</p>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-muted-foreground">{design.appealBody}</p>
         </section>
-        <figure className="donate-campus overflow-hidden border-b-4 border-gold">
+        <figure className="donate-campus overflow-hidden rounded-2xl border border-gold/40 shadow-soft">
           <img src={design.campusImage} alt={design.campusAlt} className="h-full w-full object-cover" fetchPriority="high" />
         </figure>
-        <p className="mt-3 text-center text-xs leading-6 text-muted-foreground">{design.campusCaption}</p>
-        <h2 className="mb-6 mt-9 text-center text-2xl font-bold leading-9 text-primary">{design.methodsHeading}</h2>
+        <div className="my-9 text-center"><h2 className="donate-methods-title inline-block rounded-full px-7 py-3 text-xl font-bold leading-8 sm:text-2xl">{design.methodsHeading}</h2></div>
         <div className="donate-methods grid gap-4 sm:gap-5" role="group" aria-label={donateContent.landingTitle}>
           <Button variant="outline" type="button" aria-expanded={choice === "online"} aria-controls="panel-online" disabled={mode === "blocked"} onClick={() => pick("online")} className={`${card} donate-online-choice ${choice === "online" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
-            <CreditCard className="donate-method-icon mt-1 text-gold-dark" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-lg font-bold text-primary">{donateContent.onlineChoiceTitle}</span>{mode !== "live" ? <span className="mt-2 inline-block text-xs font-bold text-destructive">{mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</span> : null}<span className="mt-2 block text-sm leading-6 text-muted-foreground">{mode === "live" ? design.onlineDescription : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.onlineChoiceBody}</span></span><ChevronDown aria-hidden="true" className="mt-1 text-primary" />
+            <span className="donate-online-symbol shrink-0" aria-hidden="true"><Laptop /><IndianRupee /></span><span className="min-w-0 flex-1"><span className="donate-choice-heading block text-2xl font-bold leading-9">{donateContent.onlineChoiceTitle}</span>{mode !== "live" ? <span className="mt-2 inline-block text-xs font-bold">{mode === "blocked" ? donateContent.checkoutUnavailableBadge : donateContent.testBadge}</span> : null}<span className="donate-choice-body mt-3 block text-base leading-7">{mode === "live" ? design.onlineDescription : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.onlineChoiceBody}</span></span><span className="donate-choice-arrow shrink-0" aria-hidden="true"><ArrowRight /></span>
           </Button>
           {choice === "online" ? <div id="panel-online" ref={panelRef} className="donate-form-panel scroll-mt-4"><OnlineForm mode={mode} /></div> : null}
           <Button variant="outline" type="button" aria-expanded={choice === "offline"} aria-controls="panel-offline" onClick={() => pick("offline")} className={`${card} donate-offline-choice ${choice === "offline" ? "border-primary bg-primary/5" : "border-border bg-card"}`}>
-            <Banknote className="donate-method-icon mt-1 text-gold-dark" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="block text-lg font-bold text-primary">{donateContent.offlineChoiceTitle}</span><span className="mt-2 block text-sm leading-6 text-muted-foreground">{donateContent.offlineChoiceBody}</span></span><ChevronDown aria-hidden="true" className="mt-1 text-primary" />
+            <Coins className="donate-method-icon shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1"><span className="donate-choice-heading block text-2xl font-bold leading-9">{donateContent.offlineChoiceTitle}</span><span className="donate-choice-body mt-3 block text-base leading-7">{donateContent.offlineChoiceBody}</span></span><span className="donate-choice-arrow shrink-0" aria-hidden="true"><ArrowRight /></span>
           </Button>
           {choice === "offline" ? <div id="panel-offline" ref={panelRef} className="donate-form-panel scroll-mt-4"><OfflineForm /></div> : null}
         </div>
+        <section className="donate-info mt-8 rounded-lg border border-border bg-card p-6 sm:p-8" aria-labelledby="offline-info-title">
+          <h2 id="offline-info-title" className="flex items-center gap-3 text-xl font-bold text-primary"><Coins className="h-6 w-6 shrink-0 text-gold-dark" aria-hidden="true" />{donateContent.offlineTitle}</h2>
+          <p className="mt-3 text-base leading-8 text-muted-foreground">{donateContent.offlineNotice}</p>
+        </section>
         <section aria-labelledby="trust-title" className="donate-info mt-10 rounded-lg border border-border bg-card p-5 sm:p-7">
           <h2 id="trust-title" className="flex items-center gap-2 text-xl font-bold text-primary"><ShieldCheck className="h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />{design.safetyTitle}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{donateTrust.map(t => <li key={t}>{t}</li>)}</ul>
@@ -91,7 +94,8 @@ function DonatePage() {
           </ul>
         </section>
       </div>
-      <footer className="mt-8 border-t-4 border-gold bg-footer px-5 py-10 text-center text-footer-foreground">
+      <footer className="donate-footer mt-14 bg-footer px-5 pb-10 pt-14 text-center text-footer-foreground">
+        <div className="donate-footer-motif mb-5 flex items-end justify-center gap-5 text-gold-light" aria-hidden="true"><Trees className="h-10 w-10" /><School className="h-14 w-14" /><GraduationCap className="h-10 w-10" /><Trees className="h-12 w-12" /></div>
         <p className="text-xl font-bold leading-8">{design.trust}</p><p className="mt-3 text-sm text-gold-light">{design.event} · {design.years}</p><p className="mt-3 text-sm text-footer-muted">{design.campusCaption}</p><p className="mt-5 text-sm text-footer-muted">{design.footerLine}</p>
       </footer>
     </main>
@@ -159,7 +163,7 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
           <div><Label htmlFor="d-address">નાણાં આપનારનું સરનામું <span className="text-xs font-normal text-muted-foreground">/ Donor Address</span> *</Label><textarea id="d-address" placeholder={donateContent.pageDesign.placeholders.address} rows={3} autoComplete="street-address" maxLength={300} value={form.address} onChange={set("address")} {...a11y("address")} className={`${field} rounded-md border border-input bg-background px-3 py-2 text-sm`} />{err("address")}</div>
           {error ? <p role="alert" className="text-sm font-bold text-destructive">{error}</p> : null}
           <p className="flex items-start gap-2 text-xs leading-6 text-muted-foreground"><ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-gold-dark" aria-hidden="true" />{donateContent.pageDesign.paymentNote}</p>
-          <Button type="submit" size="lg" disabled={busy || mode === "blocked"} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.redirecting : mode === "live" ? donateContent.pageDesign.onlineSubmit : donateContent.submit}</Button>
+          <Button type="submit" size="lg" disabled={busy || mode === "blocked"} className="donate-submit min-h-16 w-full whitespace-normal text-base font-bold sm:text-lg">{busy ? donateContent.redirecting : mode === "live" ? donateContent.pageDesign.onlineSubmit : donateContent.submit}<ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" /></Button>
         </form>
       </div>
     </section>

@@ -231,24 +231,54 @@ button { cursor: pointer; }
   --footer-muted: oklch(.85 .025 80);
 }
 .donate-hub .donate-anniversary { border-inline: 1px solid var(--gold); color: var(--gold-dark); padding: .3rem .75rem; flex: none; }
-.donate-hub .donate-campus { height: 250px; }
-.donate-hub .donate-campus img { object-position: center 48%; }
-.donate-hub .donate-method-icon { width: 26px; height: 26px; }
-.donate-hub .donate-method[aria-expanded="true"] { border-bottom: 3px solid var(--primary); }
-.donate-hub .donate-method[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
-.donate-hub .donate-form-panel { width: 100%; max-width: 720px; margin-inline: auto; }
-.donate-hub .donate-form { box-shadow: var(--shadow-soft); }
+.donate-hub .donate-header { position: relative; padding-bottom: 16px; overflow: hidden; }
+.donate-hub .donate-header::after { content: ''; position: absolute; inset: auto -2% 0; height: 20px; border-bottom: 6px solid var(--maroon); border-radius: 0 0 50% 50%; box-shadow: 0 3px 0 var(--gold); }
+.donate-hub .donate-campus { aspect-ratio: 3 / 1; }
+.donate-hub .donate-campus img { object-position: center; }
+.donate-hub .donate-methods-title { background: var(--gold-light); color: var(--maroon); border: 1px solid var(--gold); box-shadow: 0 4px 12px color-mix(in oklab, var(--gold-dark) 15%, transparent); }
+.donate-hub .donate-method { min-height: 235px; border-radius: 16px; box-shadow: var(--shadow-soft); }
+.donate-hub .donate-online-choice { background: var(--maroon); border-color: var(--maroon); color: var(--maroon-foreground); }
+.donate-hub .donate-online-choice:hover { background: color-mix(in oklab, var(--maroon) 94%, var(--gold)); }
+.donate-hub .donate-online-choice:disabled { opacity: 1; cursor: not-allowed; }
+.donate-hub .donate-online-choice .donate-choice-body { color: var(--maroon-muted); }
+.donate-hub .donate-offline-choice { background: var(--background); border: 2px solid var(--gold); color: var(--maroon); }
+.donate-hub .donate-offline-choice .donate-choice-body { color: var(--muted-foreground); }
+.donate-hub .donate-method-icon { width: 48px; height: 48px; color: var(--gold-dark); }
+.donate-hub .donate-online-symbol { position: relative; display: grid; place-items: center; width: 56px; height: 56px; }
+.donate-hub .donate-online-symbol svg:first-child { width: 56px; height: 56px; }
+.donate-hub .donate-online-symbol svg:last-child { position: absolute; width: 24px; height: 24px; top: 9px; }
+.donate-hub .donate-choice-arrow { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold); color: var(--maroon); }
+.donate-hub .donate-online-choice .donate-choice-arrow { background: var(--card); }
+.donate-hub .donate-choice-arrow svg { width: 22px; height: 22px; }
+.donate-hub .donate-form-panel { width: 100%; max-width: 900px; margin-inline: auto; }
+.donate-hub .donate-form { box-shadow: var(--shadow-soft); border-radius: 16px; padding: 32px; }
+.donate-hub .donate-form label { font-size: 16px; line-height: 1.7; font-weight: 600; }
+.donate-hub .donate-form input:not([type="radio"]), .donate-hub .donate-form select { min-height: 56px; font-size: 16px; }
+.donate-hub .donate-form textarea { font-size: 16px; min-height: 112px; }
+.donate-hub .donate-submit { border-radius: 10px; justify-content: center; gap: 16px; }
 .donate-hub .donate-form input:not([type="radio"]), .donate-hub .donate-form textarea, .donate-hub .donate-form select { background: var(--background); }
-.donate-hub .donate-info { max-width: 720px; margin-inline: auto; }
-.donate-hub .donate-info { box-shadow: var(--shadow-soft); }
+.donate-hub .donate-info { max-width: 900px; margin-inline: auto; border-radius: 16px; box-shadow: var(--shadow-soft); }
+.donate-hub .donate-footer { border-top: 5px solid var(--gold); border-radius: 50% 50% 0 0 / 35px 35px 0 0; }
 .donate-hub a:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 4px; }
 @media (min-width: 640px) {
-  .donate-hub .donate-campus { height: 330px; }
+  .donate-hub .donate-form { padding: 44px 48px; }
   .donate-hub .donate-anniversary { padding-inline: 1.25rem; }
   .donate-hub .donate-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .donate-hub .donate-online-choice { grid-column: 1; grid-row: 1; }
   .donate-hub .donate-offline-choice { grid-column: 2; grid-row: 1; }
   .donate-hub .donate-form-panel { grid-column: 1 / -1; grid-row: 2; margin-top: 1rem; }
+}
+@media (max-width: 639px) {
+  .donate-hub .donate-anniversary { padding-inline: 8px; }
+  .donate-hub .donate-campus { aspect-ratio: 2.5 / 1; }
+  .donate-hub .donate-method { min-height: 210px; gap: 14px; padding: 22px 18px; }
+  .donate-hub .donate-choice-heading { font-size: 20px; line-height: 1.7; }
+  .donate-hub .donate-choice-body { font-size: 14px; line-height: 1.8; }
+  .donate-hub .donate-online-symbol, .donate-hub .donate-online-symbol svg:first-child { width: 40px; height: 40px; }
+  .donate-hub .donate-online-symbol svg:last-child { width: 18px; height: 18px; top: 5px; }
+  .donate-hub .donate-method-icon { width: 36px; height: 36px; }
+  .donate-hub .donate-choice-arrow { width: 32px; height: 32px; }
+  .donate-hub .donate-form { padding: 26px 20px; }
 }
 
 /* Fixed landscape artwork prevents dialog/mobile widths from squeezing the PDF. */

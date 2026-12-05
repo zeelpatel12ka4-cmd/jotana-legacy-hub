@@ -33,6 +33,7 @@ import memoryTeachersInspiringPhoto from "@/assets/memory-teachers-inspiring.web
 import memoryTeachersGroupPhoto from "@/assets/memory-teachers-group.webp.asset.json";
 import memoryStudentsPhoto from "@/assets/memory-students-memories.webp.asset.json";
 import programmeImage from "@/assets/amrut-mahotsav-detail-programme.png.asset.json";
+import donationStudentBanner from "@/assets/students-learning-together.png.asset.json";
 
 export const programmeDownload = {
   url: programmeImage.url,
@@ -377,8 +378,8 @@ export const donateContent = {
       phone: "10 અંકનો મોબાઇલ નંબર લખો",
       address: "ઘર / શેરી, વિસ્તાર, શહેર / ગામ, રાજ્ય અને પિનકોડ લખો",
     },
-    campusImage: campusSidePhoto.url,
-    campusAlt: "શ્રી રામ સર્વ વિદ્યાલય, જોટાણાનું વાસ્તવિક કેમ્પસ",
+    campusImage: donationStudentBanner.url,
+    campusAlt: "સાથે અભ્યાસ કરતા વિદ્યાર્થીઓનું માલિક દ્વારા પસંદ કરાયેલ ચિત્ર",
     campusCaption: "શ્રી રામ સર્વ વિદ્યાલય કેમ્પસ, જોટાણા",
     logo: mandalLogo.url,
     safetyTitle: "સુરક્ષા અને પારદર્શિતા",
