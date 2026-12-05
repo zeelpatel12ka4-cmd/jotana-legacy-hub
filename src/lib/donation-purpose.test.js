@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { donateContent, donationPurposes } from "./event-content";
-import { donationInput } from "./donation-input";
+import { donationInput, donationFieldErrors } from "./donation-input";
 import { donationInterestInput } from "./donation-interest";
 import { recordCollectionInput } from "./admin-donations";
 
@@ -51,5 +51,25 @@ describe("approved donation purposes", () => {
     const result = recordCollectionInput.parse({ interestId: "00000000-0000-4000-8000-000000000001", amount: 10, collectedOn: "2026-01-01", mode: "cash", category: "Girls Hostel" });
     expect(result.interestId).toBe("00000000-0000-4000-8000-000000000001");
     expect(Object.hasOwn(result, "category")).toBe(false);
+  });
+  test("donation name accepts Gujarati, Hindi and English; rejects digits/symbols", () => {
+    const base = { email: "test@example.com", phone: "9999900000", amount: "1234", category: donationPurposes[0], address: "Kadi, Gujarat" };
+    for (const name of ["પટેલ રમેશભાઈ", "रमेश पटेल", "Ramesh K. Patel", "D'Souza-Shah"]) expect(donationInput.parse({ ...base, name }).name).toBe(name);
+    for (const name of ["", "R", "Ramesh1", "1234", "...", "Ram|esh", "@#$", "x".repeat(61)]) expect(donationInput.safeParse({ ...base, name }).success).toBe(false);
+  });
+  test("field-specific errors name only the invalid fields", () => {
+    const f = donateContent.fieldErrors;
+    const ok = { amount: "100", category: donationPurposes[0], name: "પટેલ", moneyDonorName: "", email: "a@b.co", phone: "9876543210", address: "Kadi, Gujarat" };
+    expect(donationFieldErrors(ok)).toEqual({});
+    expect(donationFieldErrors({ ...ok, amount: "" }).amount).toBe(f.amountRequired);
+    expect(donationFieldErrors({ ...ok, amount: "10.5" }).amount).toBe(f.amountDigits);
+    expect(donationFieldErrors({ ...ok, amount: "0" }).amount).toBe(f.amountRange);
+    expect(donationFieldErrors({ ...ok, amount: "10000001" }).amount).toBe(f.amountRange);
+    expect(donationFieldErrors({ ...ok, amount: "10000000" })).toEqual({});
+    expect(donationFieldErrors({ ...ok, category: "" }).category).toBe(f.categoryRequired);
+    expect(donationFieldErrors({ ...ok, moneyDonorName: "123" }).moneyDonorName).toBe(f.moneyDonorInvalid);
+    expect(donationFieldErrors({ ...ok, email: "bad" }).email).toBe(f.emailInvalid);
+    expect(donationFieldErrors({ ...ok, phone: "5876543210" }).phone).toBe(f.phoneInvalid);
+    expect(Object.keys(donationFieldErrors({ ...ok, phone: "", address: "Kadi" }))).toEqual(["phone", "address"]);
   });
 });

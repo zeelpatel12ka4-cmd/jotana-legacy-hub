@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Banknote, CreditCard, Mail, Phone, ShieldCheck } from "lucide-react";
@@ -10,7 +10,7 @@ import type { PayuModeSelection } from "@/lib/payu-hash";
 import { donationInterestInput } from "@/lib/donation-interest";
 import { submitDonationInterest } from "@/lib/donation-interest.functions";
 import { getPayuCheckoutMode, initiateDonation } from "@/lib/donation.functions";
-import { donationInput, addressLetterCount, ADDRESS_MIN_LETTERS, ADDRESS_MAX_CHARS } from "@/lib/donation-input";
+import { donationInput, donationFieldError, donationFieldErrors, DONATION_FIELD_ORDER, type DonationField } from "@/lib/donation-input";
 
 export const Route = createFileRoute("/donate/")({
   loader: () => getPayuCheckoutMode(),
@@ -82,37 +82,41 @@ function DonatePage() {
 function OnlineForm({ mode }: { mode: PayuModeSelection }) {
   const start = useServerFn(initiateDonation);
   const categories = categoriesList();
-  const [form, setForm] = useState({ amount: "", category: categories[0] as string, name: "", moneyDonorName: "", email: "", phone: "", address: "" });
+  const [form, setForm] = useState<Record<DonationField, string>>({ amount: "", category: categories[0] as string, name: "", moneyDonorName: "", email: "", phone: "", address: "" });
+  const [errors, setErrors] = useState<Partial<Record<DonationField, string>>>({});
   const [error, setError] = useState("");
-  const [addressError, setAddressError] = useState("");
   const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setForm({ ...form, [k]: e.target.value });
-    if (k === "address") setAddressError(""); else setError("");
+  const setFieldError = (k: DonationField, msg: string) => setErrors(prev => { const n = { ...prev }; if (msg) n[k] = msg; else delete n[k]; return n; });
+  const set = (k: DonationField) => (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setForm(prev => ({ ...prev, [k]: value }));
+    // Revalidate only this field when it already shows an error; other errors stay.
+    if (errors[k]) setFieldError(k, donationFieldError(k, value));
+    setError("");
   };
-  // The address rule belongs to its own field, so it is checked and shown on its own.
-  const checkAddress = (value: string) => {
-    const ok = addressLetterCount(value) >= ADDRESS_MIN_LETTERS && value.length <= ADDRESS_MAX_CHARS;
-    setAddressError(ok ? "" : donateContent.addressTooShort);
+  const blur = (k: DonationField) => (e: FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    if (e.target.value.trim() || errors[k]) setFieldError(k, donationFieldError(k, e.target.value));
   };
+  const a11y = (k: DonationField) => ({ "aria-invalid": errors[k] ? true : undefined, "aria-describedby": errors[k] ? `d-${k}-error` : undefined, onBlur: blur(k) });
+  const err = (k: DonationField) => errors[k] ? <p id={`d-${k}-error`} role="alert" className="mt-2 text-sm font-bold text-destructive">{errors[k]}</p> : null;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const result = donationInput.safeParse(form);
-    if (result.success) { setError(""); setAddressError(""); }
-    else {
-      const tooShort = addressLetterCount(form.address) < ADDRESS_MIN_LETTERS;
-      setAddressError(tooShort ? donateContent.addressTooShort : "");
-      const otherIssues = result.error.issues.filter(i => i.path[0] !== "address" || !tooShort);
-      setError(otherIssues.length ? donateContent.invalid : "");
+    const found = donationFieldErrors(form);
+    setErrors(found);
+    const first = DONATION_FIELD_ORDER.find(f => found[f]);
+    if (first || !donationInput.safeParse(form).success) {
+      setError("");
+      if (first) { const el = document.getElementById(`d-${first}`); el?.focus(); el?.scrollIntoView({ block: "center", behavior: "smooth" }); }
       return;
     }
+    setError("");
     setBusy(true);
     try {
-      const res = await start({ data: form });
+      const res = await start({ data: form as never });
       if ("error" in res) { setError(res.error === "not_configured" ? donateContent.notConfigured : res.error === "mode_unavailable" ? donateContent.checkoutUnavailable : donateContent.serverError); setBusy(false); return; }
       const f = document.createElement("form");
-      f.method = "POST"; f.action = res.action;
+      f.method = "POST"; f.action = res.action; f.acceptCharset = "UTF-8";
       for (const [k, v] of Object.entries(res.fields)) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); }
       document.body.appendChild(f); f.submit();
     } catch { setError(donateContent.serverError); setBusy(false); }
@@ -126,15 +130,14 @@ function OnlineForm({ mode }: { mode: PayuModeSelection }) {
         <h2 id="online-title" className="mt-4 text-2xl font-bold">{donateContent.title}</h2>
         <p className="mt-3 leading-7 text-muted-foreground">{mode === "live" ? donateContent.liveIntro : mode === "blocked" ? donateContent.checkoutUnavailable : donateContent.intro}</p>
         <form noValidate onSubmit={submit} className="mt-8 space-y-5">
-          <div><Label htmlFor="d-amount">{supportContent.amountLabel}</Label><Input id="d-amount" inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} className={field} /></div>
-          <div><Label htmlFor="d-cat">{donateContent.purposeLabel} *</Label>
-            <select id="d-cat" required value={form.category} onChange={set("category")} className={`${field} rounded-md border border-input bg-background px-3 text-sm`}>{categories.map(c => <option key={c}>{c}</option>)}</select></div>
-          <div><Label htmlFor="d-name">{donateContent.fillerNameLabel}</Label><Input id="d-name" autoComplete="name" maxLength={60} value={form.name} onChange={set("name")} className={field} /></div>
-          <div><Label htmlFor="d-money-donor">{donateContent.moneyDonorNameLabel}</Label><Input id="d-money-donor" maxLength={80} value={form.moneyDonorName} onChange={set("moneyDonorName")} className={field} /></div>
-          <div><Label htmlFor="d-email">{donateContent.emailLabel}</Label><Input id="d-email" type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} className={field} /></div>
-          <div><Label htmlFor="d-phone">{donateContent.phoneLabel}</Label><Input id="d-phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} className={field} /></div>
-          <div><Label htmlFor="d-address">નાણાં આપનારનું સરનામું <span className="text-xs font-normal text-muted-foreground">/ Donor Address</span> *</Label><textarea id="d-address" rows={3} autoComplete="street-address" maxLength={300} value={form.address} onChange={set("address")} onBlur={e => { if (e.target.value.trim()) checkAddress(e.target.value); }} aria-invalid={addressError ? true : undefined} aria-describedby={addressError ? "d-address-error" : undefined} className={`${field} rounded-md border border-input bg-background px-3 py-2 text-sm`} />
-            {addressError ? <p id="d-address-error" role="alert" className="mt-2 text-sm font-bold text-destructive">{addressError}</p> : null}</div>
+          <div><Label htmlFor="d-amount">{supportContent.amountLabel} *</Label><Input id="d-amount" inputMode="numeric" maxLength={9} value={form.amount} onChange={set("amount")} {...a11y("amount")} className={field} />{err("amount")}</div>
+          <div><Label htmlFor="d-category">{donateContent.purposeLabel} *</Label>
+            <select id="d-category" required value={form.category} onChange={set("category")} {...a11y("category")} className={`${field} rounded-md border border-input bg-background px-3 text-sm`}>{categories.map(c => <option key={c}>{c}</option>)}</select>{err("category")}</div>
+          <div><Label htmlFor="d-name">{donateContent.fillerNameLabel} *</Label><Input id="d-name" autoComplete="name" maxLength={60} value={form.name} onChange={set("name")} {...a11y("name")} className={field} />{err("name")}</div>
+          <div><Label htmlFor="d-moneyDonorName">{donateContent.moneyDonorNameLabel}</Label><Input id="d-moneyDonorName" maxLength={80} value={form.moneyDonorName} onChange={set("moneyDonorName")} {...a11y("moneyDonorName")} className={field} />{err("moneyDonorName")}</div>
+          <div><Label htmlFor="d-email">{donateContent.emailLabel} *</Label><Input id="d-email" type="email" autoComplete="email" maxLength={120} value={form.email} onChange={set("email")} {...a11y("email")} className={field} />{err("email")}</div>
+          <div><Label htmlFor="d-phone">{donateContent.phoneLabel} *</Label><Input id="d-phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={form.phone} onChange={set("phone")} {...a11y("phone")} className={field} />{err("phone")}</div>
+          <div><Label htmlFor="d-address">નાણાં આપનારનું સરનામું <span className="text-xs font-normal text-muted-foreground">/ Donor Address</span> *</Label><textarea id="d-address" rows={3} autoComplete="street-address" maxLength={300} value={form.address} onChange={set("address")} {...a11y("address")} className={`${field} rounded-md border border-input bg-background px-3 py-2 text-sm`} />{err("address")}</div>
           {error ? <p role="alert" className="text-sm font-bold text-destructive">{error}</p> : null}
           <Button type="submit" size="lg" disabled={busy || mode === "blocked"} className="min-h-13 w-full whitespace-normal">{busy ? donateContent.redirecting : mode === "live" ? donateContent.liveSubmit : donateContent.submit}</Button>
         </form>

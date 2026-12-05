@@ -20,12 +20,45 @@ export const donationAddressInput = z
   .max(ADDRESS_MAX_CHARS)
   .refine(v => addressLetterCount(v) >= ADDRESS_MIN_LETTERS, { message: donateContent.addressTooShort });
 
+// Donation (receipt) name: any script's letters/marks plus spaces and . ' ’ -;
+// at least 2 letters, at most 60 characters, no digits or other symbols.
+export const DONATION_NAME_MAX = 60;
+const NAME_CHARS = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u;
+export const donationNameInput = z.string().trim().max(DONATION_NAME_MAX).regex(NAME_CHARS).refine(v => addressLetterCount(v) >= 2);
+
 export const donationInput = z.object({
   amount: z.string().regex(/^[0-9]{1,9}$/).refine(v => Number(v) >= 1 && Number(v) <= MAX_DONATION_RUPEES),
   category: donationPurposeInput,
-  name: z.string().trim().regex(/^[A-Za-z][A-Za-z .]{1,59}$/),
+  name: donationNameInput,
   moneyDonorName: z.string().trim().max(80).regex(/^[\p{L}\p{M} .'’-]*$/u).optional(),
   email: z.string().trim().email().max(120),
   address: donationAddressInput,
   phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),
 });
+
+export type DonationField = "amount" | "category" | "name" | "moneyDonorName" | "email" | "phone" | "address";
+export const DONATION_FIELD_ORDER: DonationField[] = ["amount", "category", "name", "moneyDonorName", "email", "phone", "address"];
+
+/** Field-specific Gujarati error for one online-form field, or "" when valid. */
+export function donationFieldError(field: DonationField, raw: string): string {
+  const m = donateContent.fieldErrors;
+  const v = (raw ?? "").trim();
+  switch (field) {
+    case "amount":
+      if (!v) return m.amountRequired;
+      if (!/^[0-9]{1,9}$/.test(v)) return m.amountDigits;
+      return Number(v) >= 1 && Number(v) <= MAX_DONATION_RUPEES ? "" : m.amountRange;
+    case "category": return donationPurposeInput.safeParse(raw).success ? "" : m.categoryRequired;
+    case "name": return !v ? m.nameRequired : donationNameInput.safeParse(raw).success ? "" : m.nameInvalid;
+    case "moneyDonorName": return donationInput.shape.moneyDonorName.safeParse(raw).success ? "" : m.moneyDonorInvalid;
+    case "email": return !v ? m.emailRequired : donationInput.shape.email.safeParse(raw).success ? "" : m.emailInvalid;
+    case "phone": return !v ? m.phoneRequired : donationInput.shape.phone.safeParse(raw).success ? "" : m.phoneInvalid;
+    case "address": return donationAddressInput.safeParse(raw).success ? "" : donateContent.addressTooShort;
+  }
+}
+
+export function donationFieldErrors(form: Record<DonationField, string>): Partial<Record<DonationField, string>> {
+  const out: Partial<Record<DonationField, string>> = {};
+  for (const f of DONATION_FIELD_ORDER) { const e = donationFieldError(f, form[f]); if (e) out[f] = e; }
+  return out;
+}
