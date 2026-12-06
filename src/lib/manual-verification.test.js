@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { manualVerificationInput, manualVerificationProblem } from "./manual-verification";
+import { duplicatePayuIdProblem, manualVerificationInput, manualVerificationProblem } from "./manual-verification";
 
 const input = { txnid: "SJKM4f263993dfffaf11e82689d9", mihpayid: "32192159216", amount: "1", paymentDate: "2026-12-01", note: "Checked PayU dashboard: captured success" };
 const row = { mode: "live", status: "initiated", amount: 1, payu_mihpayid: null };
@@ -25,5 +25,13 @@ describe("manual PayU dashboard verification", () => {
     expect(manualVerificationProblem({ ...row, payu_mihpayid: "999" }, input, today)).toBeTruthy();
     expect(manualVerificationProblem(row, { ...input, paymentDate: "2026-12-07" }, today)).toBeTruthy();
     expect(manualVerificationProblem(row, { ...input, paymentDate: "2026-02-30" }, today)).toBeTruthy();
+  });
+  test("a PayU ID already stored on a different donation is refused, on the same row is not", () => {
+    expect(duplicatePayuIdProblem("SJKM0000000000000000000000ab", input.txnid)).toBe(
+      "This PayU payment ID is already recorded on donation SJKM0000000000000000000000ab.",
+    );
+    expect(duplicatePayuIdProblem(input.txnid, input.txnid)).toBeNull();
+    expect(duplicatePayuIdProblem(null, input.txnid)).toBeNull();
+    expect(duplicatePayuIdProblem(undefined, input.txnid)).toBeNull();
   });
 });

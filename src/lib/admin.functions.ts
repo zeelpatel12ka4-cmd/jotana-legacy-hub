@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { assertAdmin, collectionActionInput, followUpUpdateInput, recordCollectionInput, summarizeCollections, summarizeInterests, summarizeOnline } from "./admin-donations";
-import { manualVerificationInput, manualVerificationProblem } from "./manual-verification";
+import { duplicatePayuIdProblem, manualVerificationInput, manualVerificationProblem } from "./manual-verification";
 
 type Ctx = { supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: unknown }> }; userId: string };
 async function requireAdmin(context: Ctx) {
@@ -158,11 +158,14 @@ export const manuallyVerifyFromPayuDashboard = createServerFn({ method: "POST" }
     if (error || !row) return { verified: false, message: "Donation could not be loaded. No record was changed." };
     const problem = manualVerificationProblem({ ...row, amount: Number(row.amount) }, data, new Date().toISOString().slice(0, 10));
     if (problem) return { verified: false, message: `${problem} No record was changed.` };
+    const { data: clash } = await supabaseAdmin.from("donations").select("txnid").eq("payu_mihpayid", data.mihpayid).neq("txnid", data.txnid).limit(1).maybeSingle();
+    const duplicate = duplicatePayuIdProblem(clash?.txnid, data.txnid);
+    if (duplicate) return { verified: false, message: `${duplicate} No record was changed.` };
     const now = new Date().toISOString();
     const email = typeof context.claims?.email === "string" ? context.claims.email : null;
     const fields = {
       status: "success", verified_at: now, verification_source: "manual_admin", updated_at: now, payu_status: "success",
-      payu_mihpayid: data.mihpayid, payment_date: `${data.paymentDate}T00:00:00+05:30`,
+      payu_mihpayid: data.mihpayid, payment_date: data.paymentDate,
       manual_verified_by: context.userId, manual_verified_by_email: email, manual_verification_note: data.note,
     };
     // Columns manual_verified_* arrive with the pending migration; cast until types are regenerated.

@@ -372,8 +372,8 @@ export const donateContent = {
     onlineSubmit: "PayU દ્વારા ચુકવણી માટે આગળ વધો",
     placeholders: {
       amount: "પૂર્ણ રૂપિયામાં રકમ લખો",
-      name: "દાન જે નામે આપવાનું હોય તે નામ લખો",
-      moneyDonorName: "નાણાં આપનારનું નામ (વૈકલ્પિક)",
+      name: "Enter donor name in English",
+      moneyDonorName: "Enter money donor name in English (optional)",
       email: "તમારું ઇમેઇલ સરનામું લખો",
       phone: "10 અંકનો મોબાઇલ નંબર લખો",
       address: "ઘર / શેરી, વિસ્તાર, શહેર / ગામ, રાજ્ય અને પિનકોડ લખો",

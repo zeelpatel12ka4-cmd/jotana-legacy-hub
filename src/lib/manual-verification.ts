@@ -22,3 +22,9 @@ export function manualVerificationProblem(row: ManualRow, input: ManualVerificat
   if (input.paymentDate > today) return "Payment date cannot be in the future.";
   return null;
 }
+
+/** Returns a refusal when this PayU payment ID is already recorded on a different donation. */
+export function duplicatePayuIdProblem(otherTxnid: string | null | undefined, txnid: string): string | null {
+  if (otherTxnid && otherTxnid !== txnid) return `This PayU payment ID is already recorded on donation ${otherTxnid}.`;
+  return null;
+}
