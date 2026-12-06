@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Copy, Download, FileText, HeartHandshake, MessageCircle, Printer, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getDonorReceipt } from "@/lib/donor-receipt.functions";
+import { getDonorReceipt, recordDonorReceiptDownload } from "@/lib/donor-receipt.functions";
 import { donateContent, donationSuccessContent as c } from "@/lib/event-content";
 import { receiptCopy } from "@/lib/receipt";
 import { ReceiptSheet, downloadReceiptPdf } from "./receipt-sheet";
@@ -16,6 +16,7 @@ const date = (d: string) => { const [y, m, day] = d.slice(0, 10).split("-"); ret
 export function DonationSuccess({ txnid }: { txnid: string }) {
   const fetchReceipt = useServerFn(getDonorReceipt);
   const { data: r, isLoading, isError, refetch } = useQuery({ queryKey: ["donor-receipt", txnid], queryFn: () => fetchReceipt({ data: { txnid } }), retry: false, staleTime: Infinity });
+  const recordDownload = useServerFn(recordDonorReceiptDownload);
   const sheet = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -23,6 +24,7 @@ export function DonationSuccess({ txnid }: { txnid: string }) {
   const pdf = () => {
     if (!sheet.current || !r) return;
     setBusy(true); setError("");
+    recordDownload({ data: { txnid } }).catch(() => undefined);
     downloadReceiptPdf(sheet.current, r.receipt_number).catch(() => setError(donateContent.receiptDownloadError)).finally(() => setBusy(false));
   };
   const shareMsg = `${c.shareText} ${c.shareUrl}`;

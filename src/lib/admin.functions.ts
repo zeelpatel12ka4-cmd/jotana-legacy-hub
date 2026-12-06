@@ -24,7 +24,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" })
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [online, interests, collections] = await Promise.all([
-      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status")
+      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status, receipt_download_requested_at")
         .order("created_at", { ascending: false }).limit(500),
       supabaseAdmin.from("donation_interests").select("id, donor_name, donor_phone, donor_email, category, expected_amount, preferred_method, city, message, follow_up_status, created_at")
         .order("created_at", { ascending: false }).limit(500),
@@ -103,14 +103,15 @@ export const recheckDonationWithPayu = createServerFn({ method: "POST" })
     if (error || !row) return { verified: false, message: "Donation could not be loaded. No record was changed." };
     return recheckPendingLivePayment({ ...row, amount: Number(row.amount) }, {
       key: process.env["PAYU_LIVE_KEY"], salt: process.env["PAYU_LIVE_SALT"],
-      save: async verified => {
+      save: async (verified, previousPayuId) => {
         const now = new Date().toISOString();
-        const { data: saved, error: saveError } = await supabaseAdmin.from("donations").update({
+        const update = supabaseAdmin.from("donations").update({
           status: "success", verified_at: now, verification_source: "verify_payment", updated_at: now, payu_status: "success",
           payu_mihpayid: verified.id, payu_payment_mode: verified.mode,
           ...(verified.paymentDate ? { payment_date: verified.paymentDate } : {}),
-        }).eq("txnid", row.txnid).eq("mode", "live").eq("status", "pending")
-          .eq("payu_mihpayid", verified.id).select("txnid");
+        });
+        const guarded = update.eq("txnid", row.txnid).eq("mode", "live").in("status", ["initiated", "pending"]);
+        const { data: saved, error: saveError } = await (previousPayuId === null ? guarded.is("payu_mihpayid", null) : guarded.eq("payu_mihpayid", previousPayuId)).select("txnid");
         if (saveError) throw new Error("Verified update unavailable");
         return Boolean(saved?.length);
       },
@@ -135,9 +136,10 @@ export const getDonationReceipt = createServerFn({ method: "POST" })
     if (!row) throw new Error("Not found");
     const receipt = { ...row, receipt_number: num, amount: Number(row.amount) };
     let delivery = row.receipt_delivery_status;
-    if (data.resend) {
+    const { receiptEmailConfigured } = await import("./receipt-email.server");
+    if (data.resend && receiptEmailConfigured()) {
       delivery = await deliverReceipt(receipt);
       await supabaseAdmin.from("donations").update({ receipt_delivery_status: delivery }).eq("txnid", data.txnid);
     }
-    return { ...receipt, receipt_delivery_status: delivery };
+    return { ...receipt, receipt_delivery_status: delivery, email_configured: receiptEmailConfigured() };
   });

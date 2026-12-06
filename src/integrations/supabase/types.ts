@@ -77,6 +77,7 @@ export type Database = {
           payu_payment_mode: string | null
           payu_status: string | null
           receipt_delivery_status: string
+          receipt_download_requested_at: string | null
           receipt_issued_at: string | null
           receipt_number: string | null
           status: string
@@ -102,6 +103,7 @@ export type Database = {
           payu_payment_mode?: string | null
           payu_status?: string | null
           receipt_delivery_status?: string
+          receipt_download_requested_at?: string | null
           receipt_issued_at?: string | null
           receipt_number?: string | null
           status?: string
@@ -126,6 +128,7 @@ export type Database = {
           payu_payment_mode?: string | null
           payu_status?: string | null
           receipt_delivery_status?: string
+          receipt_download_requested_at?: string | null
           receipt_issued_at?: string | null
           receipt_number?: string | null
           status?: string

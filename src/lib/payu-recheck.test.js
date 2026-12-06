@@ -10,7 +10,7 @@ function setup(change = {}) {
   const deps = {
     key: "SYNTHETIC_KEY", salt: "SYNTHETIC_SALT",
     fetch: async (url, options) => { calls.push(["fetch", url, options.body.get("var1"), options.redirect]); return Response.json({ status: 1, transaction_details: { [row.txnid]: { ...tx, ...change } } }); },
-    save: async verified => { calls.push(["save", verified]); return true; },
+    save: async (verified, previous) => { calls.push(["save", verified, previous]); return true; },
     receipt: async () => { calls.push(["receipt"]); return "SJKM-R-SYNTHETIC"; },
   };
   return { calls, deps };
@@ -19,11 +19,11 @@ describe("admin pending LIVE reconciliation", () => {
   test("₹100 captured payment matches stored PayU ID and saves before idempotent receipt", async () => {
     const { calls, deps } = setup();
     expect((await recheckPendingLivePayment(row, deps)).verified).toBe(true);
-    expect(calls).toEqual([["fetch", "https://info.payu.in/merchant/postservice.php?form=2", row.txnid, "manual"], ["save", { id: "123", mode: "UPI" }], ["receipt"]]);
+    expect(calls).toEqual([["fetch", "https://info.payu.in/merchant/postservice.php?form=2", row.txnid, "manual"], ["save", { id: "123", mode: "UPI" }, "123"], ["receipt"]]);
   });
   test("only pending LIVE is eligible; TEST, failures and success cannot be rechecked or downgraded", async () => {
     expect(canRecheckPayu(row)).toBe(true);
-    for (const change of [{ mode: "test" }, { mode: "unknown" }, { status: "success" }, { status: "failure" }, { status: "initiated" }]) {
+    for (const change of [{ mode: "test" }, { mode: "unknown" }, { status: "success" }, { status: "failure" }]) {
       const { calls, deps } = setup();
       expect(canRecheckPayu({ ...row, ...change })).toBe(false);
       expect((await recheckPendingLivePayment({ ...row, ...change }, deps)).verified).toBe(false);
@@ -39,7 +39,7 @@ describe("admin pending LIVE reconciliation", () => {
     }
   });
   test("missing stored PayU ID or credentials fails without contacting PayU", async () => {
-    for (const id of [null, "Not Found", ""]) {
+    for (const id of ["Not Found", "0", "12a"]) {
       const { calls, deps } = setup();
       expect((await recheckPendingLivePayment({ ...row, payu_mihpayid: id }, deps)).verified).toBe(false); expect(calls).toEqual([]);
     }
@@ -66,5 +66,36 @@ describe("admin pending LIVE reconciliation", () => {
     const { deps } = setup(); deps.receipt = async () => null;
     const result = await recheckPendingLivePayment(row, deps);
     expect(result.verified).toBe(true); expect(result.message).toContain("Receipt issuance is unavailable");
+  });
+});
+describe("recheck without a stored PayU ID", () => {
+  for (const status of ["initiated", "pending"]) test(`${status} + missing ID adopts PayU's verified numeric ID and guards on null`, async () => {
+    const { calls, deps } = setup({ mihpayid: "32192159216" });
+    const res = await recheckPendingLivePayment({ ...row, status, payu_mihpayid: null }, deps);
+    expect(res.verified).toBe(true);
+    expect(calls.slice(1)).toEqual([["save", { id: "32192159216", mode: "UPI" }, null], ["receipt"]]);
+  });
+  test("stored ID mismatch never writes", async () => {
+    const { calls, deps } = setup({ mihpayid: "999" });
+    expect((await recheckPendingLivePayment(row, deps)).verified).toBe(false); expect(calls.map(c => c[0])).toEqual(["fetch"]);
+  });
+  test("invalid or missing provider ID, amount/order mismatch, non-captured never write", async () => {
+    for (const change of [{ mihpayid: undefined }, { mihpayid: "abc" }, { mihpayid: "0" }, { transaction_amount: "2.00" }, { txnid: "other" }, { unmappedstatus: "auth" }]) {
+      const { calls, deps } = setup(change);
+      expect((await recheckPendingLivePayment({ ...row, status: "initiated", payu_mihpayid: null }, deps)).verified).toBe(false);
+      expect(calls.map(c => c[0])).toEqual(["fetch"]);
+    }
+  });
+  test("PayU 403/503 leaves record unchanged", async () => {
+    for (const status of [403, 503]) {
+      const { calls, deps } = setup(); deps.fetch = async () => new Response("no", { status });
+      const res = await recheckPendingLivePayment({ ...row, status: "initiated", payu_mihpayid: null }, deps);
+      expect(res.verified).toBe(false); expect(res.message).toContain(String(status)); expect(calls).toEqual([]);
+    }
+  });
+  test("concurrent state change (guarded update finds nothing) issues no receipt", async () => {
+    const { calls, deps } = setup(); deps.save = async () => false;
+    expect((await recheckPendingLivePayment({ ...row, status: "initiated", payu_mihpayid: null }, deps)).verified).toBe(false);
+    expect(calls.map(c => c[0])).toEqual(["fetch"]);
   });
 });

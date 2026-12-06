@@ -7,6 +7,8 @@ function getProvider(): Provider | null {
   return null; // Wire a provider here once email sending is configured; never place credentials in code.
 }
 
+export function receiptEmailConfigured() { return getProvider() !== null; }
+
 export async function deliverReceipt(r: ReceiptData): Promise<ReceiptDelivery> {
   const provider = getProvider();
   const decision = receiptDeliveryDecision(r.mode, provider !== null);

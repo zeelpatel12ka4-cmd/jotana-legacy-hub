@@ -1,0 +1,2 @@
+ALTER TABLE public.donations ADD COLUMN IF NOT EXISTS receipt_download_requested_at timestamptz;
+COMMENT ON COLUMN public.donations.receipt_download_requested_at IS 'Latest time the verified donor requested the receipt PDF download from their owner-bound browser session; not proof the file was saved.';

@@ -29,7 +29,9 @@ const transaction = z.object({
 const response = z.object({ status: z.literal(1), transaction_details: z.record(z.unknown()) });
 
 // Missing, malformed, mismatched, authorized-only or unavailable responses never establish success.
-export function verifiedPayuPayment(payload: unknown, row: StoredOrder, callbackPayuId: string) {
+// expectedPayuId: a callback/stored PayU ID that must match, or null only for the authenticated admin
+// Verify Payment recheck where no ID was ever stored; then PayU's own validated numeric mihpayid is adopted.
+export function verifiedPayuPayment(payload: unknown, row: StoredOrder, expectedPayuId: string | null) {
   const parsed = response.safeParse(payload);
   if (!parsed.success || (row.mode !== "test" && row.mode !== "live")) return null;
   const result = transaction.safeParse(parsed.data.transaction_details[row.txnid]);
@@ -39,7 +41,7 @@ export function verifiedPayuPayment(payload: unknown, row: StoredOrder, callback
     || t.firstname !== row.donor_name || (t.email !== undefined && t.email !== row.donor_email)
     || (t.udf1 !== undefined && t.udf1 !== (donationPurposes.some(p => p === row.category) ? row.category : ""))
     || [t.udf2, t.udf3, t.udf4, t.udf5].some(v => v !== undefined && v !== "")
-    || t.mihpayid !== callbackPayuId || t.status !== "success" || t.unmappedstatus !== "captured") return null;
+    || (expectedPayuId !== null && t.mihpayid !== expectedPayuId) || t.status !== "success" || t.unmappedstatus !== "captured") return null;
   const paymentDate = payuPaymentDate(t.addedon);
   return { id: t.mihpayid, mode: t.mode ?? null, ...(paymentDate ? { paymentDate } : {}) };
 }
@@ -49,5 +51,5 @@ export function shouldProcessPayuReturn(status: string) {
 }
 
 export function canRecheckPayu(row: { status: string; mode: string }) {
-  return row.status === "pending" && row.mode === "live";
+  return (row.status === "pending" || row.status === "initiated") && row.mode === "live";
 }
