@@ -1,11 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { matchesCallbackOrder, verifiedPayuPayment, verifyPaymentHashString, PAYU_TEST_VERIFY_ENDPOINT, PAYU_LIVE_VERIFY_ENDPOINT, getPayuVerificationEndpoint, shouldProcessPayuReturn } from "./payu-verification";
+import { callbackOrderMismatches, matchesCallbackOrder, verifiedPayuPayment, verifyPaymentHashString, PAYU_TEST_VERIFY_ENDPOINT, PAYU_LIVE_VERIFY_ENDPOINT, getPayuVerificationEndpoint, shouldProcessPayuReturn } from "./payu-verification";
 
 const row = { txnid: "SJKM000000000000000000000001", amount: 10, donor_name: "Test Donor", donor_email: "test@example.com", category: "General Donation", mode: "test" };
 const callback = { key: "TEST_KEY", txnid: row.txnid, amount: "10.00", productinfo: "SJKM Donation", firstname: row.donor_name, email: row.donor_email, udf1: row.category };
 const tx = { txnid: row.txnid, transaction_amount: "10.00", productinfo: "SJKM Donation", firstname: row.donor_name, udf1: row.category, mihpayid: "123", status: "success", unmappedstatus: "captured", mode: "CC" };
 const payload = (t = tx) => ({ status: 1, transaction_details: { [row.txnid]: t } });
 describe("authoritative PayU verification", () => {
+  test("order diagnostics report exact mismatched fields without accepting changed blank email or donor name", () => {
+    expect(callbackOrderMismatches({ ...callback, email: "", firstname: "Changed" }, row, "TEST_KEY")).toEqual(["firstname", "email"]);
+    expect(matchesCallbackOrder({ ...callback, email: "payer@example.com" }, { ...row, donor_email: "" }, "TEST_KEY")).toBe(false);
+  });
   test("mode-specific endpoints and documented command hash", () => {
     expect(PAYU_TEST_VERIFY_ENDPOINT).toBe("https://test.payu.in/merchant/postservice?form=2");
     expect(PAYU_LIVE_VERIFY_ENDPOINT).toBe("https://info.payu.in/merchant/postservice.php?form=2");

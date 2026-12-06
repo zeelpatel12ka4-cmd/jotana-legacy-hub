@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { responseHashString, resolvePayuMode, safeEqualHex, sha512Hex } from "@/lib/payu-hash";
-import { matchesCallbackOrder, shouldProcessPayuReturn, verifiedPayuPayment } from "@/lib/payu-verification";
+import { callbackOrderMismatches, shouldProcessPayuReturn, verifiedPayuPayment } from "@/lib/payu-verification";
 import { requestPayuVerification, safeErrorDetail } from "@/lib/payu-verify-request";
 
 // PayU posts the donor's browser here (surl/furl). Status is trusted only after reverse-hash
@@ -34,9 +34,10 @@ export const Route = createFileRoute("/api/public/payu/return")({
           udf1: get("udf1"), udf2: get("udf2"), udf3: get("udf3"), udf4: get("udf4"), udf5: get("udf5"), status, additional_charges: get("additional_charges") || undefined };
         const expected = await sha512Hex(responseHashString(fields, salt));
         const order = { ...row, amount: Number(row.amount) };
-        const matchesStored = matchesCallbackOrder({ ...fields, key: get("key") }, order, key);
-        if (!safeEqualHex(get("hash"), expected) || !matchesStored) {
-          console.error("PayU return rejected: hash or field mismatch", txnid);
+        const mismatches = callbackOrderMismatches({ ...fields, key: get("key") }, order, key);
+        const hashMatches = safeEqualHex(get("hash"), expected);
+        if (!hashMatches || mismatches.length) {
+          console.log(JSON.stringify({ scope: "payu_return", order_ref: (await sha512Hex(txnid)).slice(0, 16), stage: hashMatches ? "order_match" : "signature", category: hashMatches ? "order_mismatch" : "hash_mismatch", fields: mismatches.join(",") }));
           return back(txnid);
         }
 

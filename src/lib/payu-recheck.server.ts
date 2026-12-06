@@ -19,7 +19,10 @@ export async function recheckPendingLivePayment(row: Order, deps: Dependencies) 
   let verified: Verified | null;
   try {
     const result = await requestPayuVerification({ mode: "live", key: deps.key, salt: deps.salt, txnid: row.txnid, fetcher: deps.fetch });
-    if (!result.ok) return failed(`PayU refused or could not answer the verification request (HTTP ${result.http}). No record was changed; the donation stays pending.`);
+    if (!result.ok) {
+      console.log(JSON.stringify({ scope: "payu_recheck", stage: "verify_payment", category: "provider_http", mode: "live", http: result.http }));
+      return failed(`PayU refused or could not answer the recovery verification request (HTTP ${result.http}). No record was changed; the donation remains unconfirmed.`);
+    }
     verified = verifiedPayuPayment(result.payload, row, storedId);
   } catch (e) {
     const detail = safeErrorDetail(e);

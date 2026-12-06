@@ -9,13 +9,21 @@ export const verifyPaymentHashString = (key: string, txnid: string, salt: string
 export const getPayuVerificationEndpoint = (mode: PayuMode) => mode === "live" ? PAYU_LIVE_VERIFY_ENDPOINT : PAYU_TEST_VERIFY_ENDPOINT;
 export type StoredOrder = { txnid: string; amount: number; donor_name: string; donor_email: string; category: string; mode: string };
 export function matchesCallbackOrder(fields: Record<string, string | undefined>, row: StoredOrder, key: string) {
-  if (row.mode !== "test" && row.mode !== "live") return false;
+  return callbackOrderMismatches(fields, row, key).length === 0;
+}
+
+// Field names only, never donor/provider values: diagnose without relaxing exact order matching.
+export function callbackOrderMismatches(fields: Record<string, string | undefined>, row: StoredOrder, key: string): string[] {
   const purpose = donationPurposes.some(p => p === row.category) ? row.category : "";
-  return fields["key"] === key && fields["txnid"] === row.txnid
-    && /^\d+(\.\d{1,2})?$/.test(fields["amount"] ?? "") && Number(fields["amount"]) === row.amount
-    && fields["productinfo"] === PAYU_PRODUCT_INFO && fields["firstname"] === row.donor_name
-    && fields["email"] === row.donor_email && (fields["udf1"] ?? "") === purpose
-    && ["udf2", "udf3", "udf4", "udf5"].every(k => !fields[k]);
+  const checks: [string, boolean][] = [
+    ["mode", row.mode === "test" || row.mode === "live"], ["key", fields["key"] === key],
+    ["txnid", fields["txnid"] === row.txnid],
+    ["amount", /^\d+(\.\d{1,2})?$/.test(fields["amount"] ?? "") && Number(fields["amount"]) === row.amount],
+    ["productinfo", fields["productinfo"] === PAYU_PRODUCT_INFO], ["firstname", fields["firstname"] === row.donor_name],
+    ["email", fields["email"] === row.donor_email], ["udf1", (fields["udf1"] ?? "") === purpose],
+    ...["udf2", "udf3", "udf4", "udf5"].map(k => [k, !fields[k]] as [string, boolean]),
+  ];
+  return checks.filter(([, matched]) => !matched).map(([name]) => name);
 }
 
 const transaction = z.object({
