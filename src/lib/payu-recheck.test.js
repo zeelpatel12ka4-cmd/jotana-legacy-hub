@@ -99,3 +99,9 @@ describe("recheck without a stored PayU ID", () => {
     expect(calls.map(c => c[0])).toEqual(["fetch"]);
   });
 });
+describe("admin mobile card recheck visibility rule", () => {
+  test("initiated or pending LIVE with no PayU ID shows Recheck; TEST, success and failure do not", () => {
+    for (const status of ["initiated", "pending"]) expect(canRecheckPayu({ status, mode: "live", payu_mihpayid: null })).toBe(true);
+    for (const r of [{ status: "initiated", mode: "test" }, { status: "success", mode: "live" }, { status: "failure", mode: "live" }]) expect(canRecheckPayu(r)).toBe(false);
+  });
+});
