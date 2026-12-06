@@ -11,6 +11,7 @@ describe("receipt WhatsApp number", () => {
   test("link targets donor and mentions the receipt number", () => {
     const l = receiptWhatsappLink("9081388830", "Donor", "SJKM-R-000009");
     expect(l?.startsWith("https://wa.me/919081388830?text=")).toBe(true);
-    expect(decodeURIComponent(l ?? "")).toContain("SJKM-R-000009");
+    const msg = decodeURIComponent(l ?? "");
+    expect(msg).toContain("SJKM-R-000009"); expect(msg).toContain("will be attached separately"); expect(msg).not.toContain("shared with this message");
   });
 });
