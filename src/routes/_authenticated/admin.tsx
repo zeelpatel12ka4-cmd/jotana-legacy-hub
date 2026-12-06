@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { ReceiptButton } from "@/components/donation-receipt";
 import { PayuRecheckButton } from "@/components/payu-recheck";
+import { ManualVerifyButton } from "@/components/manual-verify";
 import { canRecheckPayu } from "@/lib/payu-verification";
 import { OfflineCollections } from "@/components/offline-collections";
 import { FOLLOW_UP_STATUSES, summarizeCollections, summarizeInterests, summarizeOnline } from "@/lib/admin-donations";
@@ -104,14 +105,14 @@ function AdminPage() {
                 {r.status === "success" && r.verified_at ? <RecordField label="Donor receipt download">{donorDownload(r.receipt_download_requested_at)}</RecordField> : null}
               </dl>
               {r.status === "success" && r.verified_at ? <div className="mt-3"><ReceiptButton txnid={r.txnid} receiptNumber={r.receipt_number} /></div> : null}
-              {canRecheckPayu(r) ? <div className="mt-3"><PayuRecheckButton txnid={r.txnid} /></div> : null}
+              {canRecheckPayu(r) ? <div className="mt-3 grid gap-3"><PayuRecheckButton txnid={r.txnid} /><ManualVerifyButton txnid={r.txnid} amount={r.amount} /></div> : null}
             </article>
           ))}
         </div>
          <div className="mt-4 hidden min-w-0 overflow-x-auto lg:block"><table className="w-full min-w-[720px] text-left text-sm"><thead><tr className="border-b">{["Verified / status", "Donor", "Contact", "Purpose", "Amount", "Mode", "PayU ID / Txn", "Receipt"].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
           <tbody>{d.online.length === 0 ? <tr><td colSpan={8} className="p-4 text-muted-foreground">No verified online donations yet.</td></tr> : d.online.map(r => (
              <tr key={r.txnid} className="border-b align-top"><td className="p-2">{date(r.verified_at)}<br />{r.status}</td><td className="p-2">{r.donor_name}</td><td className="p-2">{r.donor_phone}<br />{r.donor_email}</td><td className="p-2">{r.category}</td>
-              <td className="p-2 font-bold">{inr(r.amount)}</td><td className="p-2">{r.mode === "live" ? "Live" : "TEST"}</td><td className="p-2 break-all">{r.payu_mihpayid ?? "—"}<br />{r.txnid}</td><td className="p-2">{r.status === "success" && r.verified_at ? <><ReceiptButton txnid={r.txnid} receiptNumber={r.receipt_number} /><p className="mt-1 text-xs text-muted-foreground">{donorDownload(r.receipt_download_requested_at)}</p></> : canRecheckPayu(r) ? <PayuRecheckButton txnid={r.txnid} /> : "—"}</td></tr>))}</tbody></table></div>
+              <td className="p-2 font-bold">{inr(r.amount)}</td><td className="p-2">{r.mode === "live" ? "Live" : "TEST"}</td><td className="p-2 break-all">{r.payu_mihpayid ?? "—"}<br />{r.txnid}</td><td className="p-2">{r.status === "success" && r.verified_at ? <><ReceiptButton txnid={r.txnid} receiptNumber={r.receipt_number} /><p className="mt-1 text-xs text-muted-foreground">{donorDownload(r.receipt_download_requested_at)}</p></> : canRecheckPayu(r) ? <div className="grid gap-2"><PayuRecheckButton txnid={r.txnid} /><ManualVerifyButton txnid={r.txnid} amount={r.amount} /></div> : "—"}</td></tr>))}</tbody></table></div>
       </TabsContent>
       <TabsContent value="offline" className="min-w-0">
         <p role="note" className="mt-4 rounded-md border border-destructive p-3 text-sm font-bold text-destructive">Interest only — not money received. These expected amounts are never included in received totals and are not receipts.</p>
