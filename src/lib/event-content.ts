@@ -374,6 +374,7 @@ export const donateContent = {
       amount: "પૂર્ણ રૂપિયામાં રકમ લખો",
       name: "Enter donor name in English",
       moneyDonorName: "Enter money donor name in English (optional)",
+      nameEnglishHint: "કૃપા કરીને નામ અંગ્રેજીમાં (A–Z) લખો — રસીદ પર આ જ નામ છપાશે. / Please type the name in English (A–Z).",
       email: "તમારું ઇમેઇલ સરનામું લખો",
       phone: "10 અંકનો મોબાઇલ નંબર લખો",
       address: "ઘર / શેરી, વિસ્તાર, શહેર / ગામ, રાજ્ય અને પિનકોડ લખો",

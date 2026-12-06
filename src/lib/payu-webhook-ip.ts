@@ -1,5 +1,4 @@
-// PayU payment webhook IPs, checked against the official list on 2026-12-06:
-// https://docs.payu.in/docs/webhook-events-and-sample-payloads (not the separate Payouts product list).
+// PayU-published webhook source IPs, separated by environment (supplied by PayU support).
 export const PAYU_WEBHOOK_SOURCE_IPS = {
   live: ["3.7.89.1", "3.7.89.2", "3.7.89.3", "52.140.8.88", "52.140.8.89", "52.140.8.64"],
   test: ["180.179.174.1", "3.6.73.183", "3.6.83.44"],

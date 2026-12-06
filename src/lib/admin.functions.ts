@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { assertAdmin, collectionActionInput, followUpUpdateInput, recordCollectionInput, summarizeCollections, summarizeInterests, summarizeOnline } from "./admin-donations";
-import { duplicatePayuIdProblem, manualVerificationInput, manualVerificationProblem } from "./manual-verification";
 
 type Ctx = { supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: unknown }> }; userId: string };
 async function requireAdmin(context: Ctx) {
@@ -25,7 +24,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" })
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [online, interests, collections] = await Promise.all([
-      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status, receipt_download_requested_at")
+      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status")
         .order("created_at", { ascending: false }).limit(500),
       supabaseAdmin.from("donation_interests").select("id, donor_name, donor_phone, donor_email, category, expected_amount, preferred_method, city, message, follow_up_status, created_at")
         .order("created_at", { ascending: false }).limit(500),
@@ -104,15 +103,14 @@ export const recheckDonationWithPayu = createServerFn({ method: "POST" })
     if (error || !row) return { verified: false, message: "Donation could not be loaded. No record was changed." };
     return recheckPendingLivePayment({ ...row, amount: Number(row.amount) }, {
       key: process.env["PAYU_LIVE_KEY"], salt: process.env["PAYU_LIVE_SALT"],
-      save: async (verified, previousPayuId) => {
+      save: async verified => {
         const now = new Date().toISOString();
-        const update = supabaseAdmin.from("donations").update({
+        const { data: saved, error: saveError } = await supabaseAdmin.from("donations").update({
           status: "success", verified_at: now, verification_source: "verify_payment", updated_at: now, payu_status: "success",
           payu_mihpayid: verified.id, payu_payment_mode: verified.mode,
           ...(verified.paymentDate ? { payment_date: verified.paymentDate } : {}),
-        });
-        const guarded = update.eq("txnid", row.txnid).eq("mode", "live").in("status", ["initiated", "pending"]);
-        const { data: saved, error: saveError } = await (previousPayuId === null ? guarded.is("payu_mihpayid", null) : guarded.eq("payu_mihpayid", previousPayuId)).select("txnid");
+        }).eq("txnid", row.txnid).eq("mode", "live").eq("status", "pending")
+          .eq("payu_mihpayid", verified.id).select("txnid");
         if (saveError) throw new Error("Verified update unavailable");
         return Boolean(saved?.length);
       },
@@ -137,46 +135,9 @@ export const getDonationReceipt = createServerFn({ method: "POST" })
     if (!row) throw new Error("Not found");
     const receipt = { ...row, receipt_number: num, amount: Number(row.amount) };
     let delivery = row.receipt_delivery_status;
-    const { receiptEmailConfigured } = await import("./receipt-email.server");
-    if (data.resend && receiptEmailConfigured()) {
+    if (data.resend) {
       delivery = await deliverReceipt(receipt);
       await supabaseAdmin.from("donations").update({ receipt_delivery_status: delivery }).eq("txnid", data.txnid);
     }
-    return { ...receipt, receipt_delivery_status: delivery, email_configured: receiptEmailConfigured() };
-  });
-
-// Explicit admin attestation from the PayU dashboard for an initiated/pending LIVE order. Not a PayU callback.
-export const manuallyVerifyFromPayuDashboard = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => manualVerificationInput.parse(input))
-  .handler(async ({ data, context }) => {
-    await requireAdmin(context);
-    const { setResponseHeader } = await import("@tanstack/react-start/server");
-    setResponseHeader("Cache-Control", "no-store");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error } = await supabaseAdmin.from("donations").select("txnid, amount, status, mode, payu_mihpayid").eq("txnid", data.txnid).maybeSingle();
-    if (error || !row) return { verified: false, message: "Donation could not be loaded. No record was changed." };
-    const problem = manualVerificationProblem({ ...row, amount: Number(row.amount) }, data, new Date().toISOString().slice(0, 10));
-    if (problem) return { verified: false, message: `${problem} No record was changed.` };
-    const { data: clash } = await supabaseAdmin.from("donations").select("txnid").eq("payu_mihpayid", data.mihpayid).neq("txnid", data.txnid).limit(1).maybeSingle();
-    const duplicate = duplicatePayuIdProblem(clash?.txnid, data.txnid);
-    if (duplicate) return { verified: false, message: `${duplicate} No record was changed.` };
-    const now = new Date().toISOString();
-    const email = typeof context.claims?.email === "string" ? context.claims.email : null;
-    const fields = {
-      status: "success", verified_at: now, verification_source: "manual_admin", updated_at: now, payu_status: "success",
-      payu_mihpayid: data.mihpayid, payment_date: data.paymentDate,
-      manual_verified_by: context.userId, manual_verified_by_email: email, manual_verification_note: data.note,
-    };
-    // Columns manual_verified_* arrive with the pending migration; cast until types are regenerated.
-    const guarded = supabaseAdmin.from("donations").update(fields as never)
-      .eq("txnid", row.txnid).eq("mode", "live").in("status", ["initiated", "pending"]);
-    const { data: saved, error: saveError } = await (row.payu_mihpayid ? guarded.eq("payu_mihpayid", row.payu_mihpayid) : guarded.is("payu_mihpayid", null)).select("txnid");
-    if (saveError) return { verified: false, message: "Manual verification could not be saved (database update required or unavailable). No record was changed." };
-    if (!saved?.length) return { verified: false, message: "The record changed meanwhile. Refresh the dashboard. No record was changed." };
-    try {
-      const { issueAndDeliverReceipt } = await import("./receipt-email.server");
-      const num = await issueAndDeliverReceipt(supabaseAdmin, row.txnid);
-      return { verified: true, message: num ? `Manually verified. Receipt ${num} issued.` : "Manually verified. Receipt issuance unavailable; use Generate / View Receipt." };
-    } catch { return { verified: true, message: "Manually verified. Receipt issuance unavailable; use Generate / View Receipt." }; }
+    return { ...receipt, receipt_delivery_status: delivery };
   });

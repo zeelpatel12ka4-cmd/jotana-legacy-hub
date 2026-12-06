@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Download, FileText, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getDonorReceipt, recordDonorReceiptDownload } from "@/lib/donor-receipt.functions";
+import { getDonorReceipt } from "@/lib/donor-receipt.functions";
 import { donateContent } from "@/lib/event-content";
 import type { DonorReceiptData } from "@/lib/receipt";
 import { ReceiptSheet, downloadReceiptPdf } from "./receipt-sheet";
@@ -13,7 +13,6 @@ export function DonorReceiptButton({ txnid }: { txnid: string }) {
   const [receipt, setReceipt] = useState<DonorReceiptData | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const recordDownload = useServerFn(recordDonorReceiptDownload);
   const sheet = useRef<HTMLDivElement>(null);
   const load = async () => {
     setBusy(true); setError("");
@@ -24,7 +23,6 @@ export function DonorReceiptButton({ txnid }: { txnid: string }) {
   const pdf = () => {
     if (!sheet.current || !receipt) return;
     setBusy(true); setError("");
-    recordDownload({ data: { txnid } }).catch(() => undefined);
     downloadReceiptPdf(sheet.current, receipt.receipt_number).catch(() => setError(donateContent.receiptDownloadError)).finally(() => setBusy(false));
   };
   return <div className="mt-6">

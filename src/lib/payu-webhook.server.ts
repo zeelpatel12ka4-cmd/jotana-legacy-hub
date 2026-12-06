@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { responseHashString, resolvePayuMode, safeEqualHex, sha512Hex } from "./payu-hash";
-import { callbackOrderMismatches, verifiedPayuPayment, type StoredOrder } from "./payu-verification";
+import { matchesCallbackOrder, verifiedPayuPayment, type StoredOrder } from "./payu-verification";
 import { checkWebhookSourceIp, resolveIpPolicy, webhookSourceIp, type IpPolicy } from "./payu-webhook-ip";
 import { platformFetch, requestPayuVerification, safeErrorDetail } from "./payu-verify-request";
 import { payuPaymentDate } from "./payu-payment-date";
@@ -13,7 +13,7 @@ const notification = z.object({
   key: field.min(1), hash: z.string().regex(/^[0-9a-fA-F]{128}$/),
   amount: z.string().regex(/^\d+(\.\d{1,2})?$/).max(20),
   productinfo: field, firstname: field, email: field,
-  status: z.string().min(1).max(32), mihpayid: z.string().regex(/^[1-9]\d*$/).max(64),
+  status: z.string().min(1).max(32), mihpayid: z.string().min(1).max(64),
   // Not part of the reverse hash; trusted only together with a valid hash and an allowlisted PayU source address.
   unmappedstatus: z.string().max(32).optional(), mode: z.string().max(32).optional(),
   addedon: z.string().optional().catch(undefined),
@@ -31,14 +31,14 @@ export type WebhookDependencies = {
   load: (txnid: string) => Promise<Order | null>;
   credentials: (mode: "test" | "live") => { key: string | undefined; salt: string | undefined };
   fetch: (input: string, init: RequestInit) => Promise<Response>;
-  save: (txnid: string, verified: Verified | null, providerStatus: string, source: VerificationSource | null, previous: Order) => Promise<boolean>;
+  save: (txnid: string, verified: Verified | null, providerStatus: string, source: VerificationSource | null) => Promise<void>;
   receipt: (txnid: string) => Promise<string | null>;
   log?: (entry: Record<string, string | number | boolean>) => void;
   /** Source-IP allowlist: "observe" logs decisions only; "enforce" rejects non-PayU sources with 403. */
   ipPolicy?: IpPolicy;
 };
 
-// Privacy-safe diagnostics: correlation, one-way order reference and mismatched field names; never payloads or donor contact.
+// Privacy-safe diagnostics: correlation ID, stage and category only; never keys, salts, hashes, payloads or donor contact.
 const defaultLog = (entry: Record<string, string | number | boolean>) => console.log(JSON.stringify({ scope: "payu_webhook", ...entry }));
 
 async function readNotification(request: Request) {
@@ -76,9 +76,8 @@ async function readNotification(request: Request) {
 export async function handlePayuWebhook(request: Request, deps: WebhookDependencies): Promise<Response> {
   const cid = crypto.randomUUID();
   const log = deps.log ?? defaultLog;
-  let orderRef = "";
   let stage = "parse";
-  const reply = (status: number, category = "ok") => { log({ cid, order_ref: orderRef, stage, category, status }); return new Response(status === 200 ? "OK" : "Notification not accepted", {
+  const reply = (status: number, category = "ok") => { log({ cid, stage, category, status }); return new Response(status === 200 ? "OK" : "Notification not accepted", {
     status, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain", "X-Correlation-Id": cid },
   }); };
   const policy = deps.ipPolicy ?? "observe";
@@ -96,7 +95,6 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     const parsed = await readNotification(request);
     if ("error" in parsed) return reply(parsed.error, parsed.category);
     const event = parsed.data;
-    orderRef = (await sha512Hex(event.txnid)).slice(0, 16);
     stage = "load";
     const row = await deps.load(event.txnid);
     if (!row || (row.mode !== "test" && row.mode !== "live")) return reply(400, "unknown_order");
@@ -112,24 +110,8 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     const fields = { ...event, additional_charges: event.additional_charges ?? event.additionalCharges };
     const expected = await sha512Hex(responseHashString(fields, salt));
     if (!safeEqualHex(event.hash, expected)) return reply(401, "hash_mismatch");
-    log({ cid, order_ref: orderRef, stage, category: "accepted" });
     stage = "order_match";
-    const mismatches = callbackOrderMismatches(event, row, key);
-    if (mismatches.length) {
-      log({ cid, order_ref: orderRef, stage, category: "mismatched_fields", fields: mismatches.join(",") });
-      return reply(401, "order_mismatch");
-    }
-
-    // The persisted verification is authoritative: redelivery retries receipt issuance, not PayU verification.
-    // Never rewrite a settled payment or adopt a conflicting callback provider ID.
-    if (row.status === "success") {
-      if (!row.verified_at || row.payu_mihpayid !== event.mihpayid) return reply(503, "settled_order_conflict");
-      if (event.status === "success") {
-        stage = "receipt";
-        if (!await deps.receipt(row.txnid)) return reply(503, "receipt_failed");
-      }
-      return reply(200, "already_verified");
-    }
+    if (!matchesCallbackOrder(event, row, key)) return reply(401, "order_mismatch");
 
     // Authenticated server-to-server capture: valid salted reverse hash (status is signed), stored order/amount/key
     // match, PayU source address on the stored mode's allowlist, and captured state. This is recorded without the
@@ -144,7 +126,6 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
       source = "webhook_signed_captured";
       log({ cid, stage: "signed_capture", category: "accepted" });
     } else {
-      log({ cid, order_ref: orderRef, stage: "signed_capture", category: !fromPayu ? "source_untrusted" : event.status !== "success" || event.unmappedstatus !== "captured" ? "not_captured_success" : "provider_id_conflict" });
       stage = "verify_payment";
       // Single verification per delivery: no in-handler sleep or re-query; PayU redelivers unconfirmed successes.
       const result = await requestPayuVerification({ mode: row.mode, key, salt, txnid: row.txnid, fetcher: deps.fetch });
@@ -158,7 +139,7 @@ export async function handlePayuWebhook(request: Request, deps: WebhookDependenc
     stage = "save";
     // Unsigned failures never reach here. Even signed failures/unknowns stay pending unless
     // independent verification proves captured success; success is never downgraded.
-    if (!await deps.save(row.txnid, verified, verified ? "success" : event.status, source, row)) return reply(503, "concurrent_state_change");
+    if (row.status !== "success") await deps.save(row.txnid, verified, event.status, source);
     stage = "receipt";
     if (verified && !await deps.receipt(row.txnid)) return reply(503, "receipt_failed");
     // Ask PayU to retry a success notification that could not yet be independently confirmed.
@@ -187,17 +168,14 @@ export async function receivePayuWebhook(request: Request): Promise<Response> {
       if (error) throw new Error("Webhook lookup unavailable");
       return data ? { ...data, amount: Number(data.amount) } : null;
     },
-    save: async (txnid, verified, providerStatus, source, previous) => {
+    save: async (txnid, verified, providerStatus, source) => {
       const now = new Date().toISOString();
-      const update = supabaseAdmin.from("donations").update({
+      const { error } = await supabaseAdmin.from("donations").update({
         status: verified ? "success" : "pending", payu_status: providerStatus,
         ...(verified ? { payu_mihpayid: verified.id, payu_payment_mode: verified.mode, verified_at: now, verification_source: source, ...(verified.paymentDate ? { payment_date: verified.paymentDate } : {}) } : {}),
         updated_at: now,
-      }).eq("txnid", txnid).eq("mode", previous.mode).eq("status", previous.status).neq("status", "success");
-      const guarded = previous.payu_mihpayid == null ? update.is("payu_mihpayid", null) : update.eq("payu_mihpayid", previous.payu_mihpayid);
-      const { data: saved, error } = await guarded.select("txnid");
+      }).eq("txnid", txnid).neq("status", "success");
       if (error) throw new Error("Webhook update unavailable"); // retryable 503 via the handler catch
-      return Boolean(saved?.length);
     },
     receipt: async txnid => {
       const { issueAndDeliverReceipt } = await import("./receipt-email.server");

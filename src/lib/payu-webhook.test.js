@@ -13,7 +13,7 @@ async function request(change = {}, url = "https://sjkmjotana.org/api/public/pay
   return new Request(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ ...fields, hash }) });
 }
 function dependencies(row = order, tx = transaction) {
-  const calls = { fetch: [], save: [], guards: [], receipt: [], modes: [] };
+  const calls = { fetch: [], save: [], receipt: [], modes: [] };
   const deps = {
     load: async () => row,
     credentials: mode => { calls.modes.push(mode); return { key: "SYNTHETIC_KEY", salt: "SYNTHETIC_SALT" }; },
@@ -21,7 +21,7 @@ function dependencies(row = order, tx = transaction) {
       calls.fetch.push({ url, options });
       return Response.json({ status: 1, transaction_details: { [order.txnid]: tx } });
     },
-    save: async (...args) => { calls.save.push(args.slice(0, 4)); calls.guards.push(args[4]); return true; },
+    save: async (...args) => { calls.save.push(args); },
     receipt: async txnid => { calls.receipt.push(txnid); return "SYNTHETIC-R-1"; },
     log: entry => { (calls.log ??= []).push(entry); },
   };
@@ -95,16 +95,15 @@ describe("secure PayU server-to-server webhook", () => {
     }
   });
   test("duplicates retry the same idempotent receipt, including after prior receipt failure", async () => {
-    const { deps, calls } = dependencies({ ...order, status: "success", verified_at: "2026-12-03T00:00:00Z", payu_mihpayid: "123" });
+    const { deps, calls } = dependencies({ ...order, status: "success", verified_at: "2026-12-03T00:00:00Z" });
     deps.receipt = async txnid => { calls.receipt.push(txnid); return calls.receipt.length === 1 ? null : "SYNTHETIC-R-1"; };
     expect((await handlePayuWebhook(await request(), deps)).status).toBe(503);
     expect((await handlePayuWebhook(await request(), deps)).status).toBe(200);
     expect(calls.receipt).toEqual([order.txnid, order.txnid]);
     expect(calls.save.length).toBe(0);
-    expect(calls.fetch.length).toBe(0);
   });
   test("late failed notifications never downgrade an existing success", async () => {
-    const { deps, calls } = dependencies({ ...order, status: "success", verified_at: "2026-12-03T00:00:00Z", payu_mihpayid: "123" }, { ...transaction, status: "failure", unmappedstatus: "failed" });
+    const { deps, calls } = dependencies({ ...order, status: "success", verified_at: "2026-12-03T00:00:00Z" }, { ...transaction, status: "failure", unmappedstatus: "failed" });
     expect((await handlePayuWebhook(await request({ status: "failure" }), deps)).status).toBe(200);
     expect(calls.save.length).toBe(0);
     expect(calls.receipt.length).toBe(0);
@@ -194,10 +193,9 @@ describe("signed captured webhook from PayU source (no outbound verify_payment)"
     expect(calls.receipt).toEqual([order.txnid]);
   });
   test("repeated signed callback for an existing success reuses the receipt and writes nothing", async () => {
-    const { deps, calls } = dependencies({ ...live, status: "success", verified_at: "2026-12-04T00:00:00Z", payu_mihpayid: "123" });
+    const { deps, calls } = dependencies({ ...live, status: "success", verified_at: "2026-12-04T00:00:00Z" });
     for (let i = 0; i < 2; i++) expect((await handlePayuWebhook(await signed(), deps)).status).toBe(200);
     expect(calls.save.length).toBe(0); expect(calls.receipt).toEqual([order.txnid, order.txnid]);
-    expect(calls.fetch.length).toBe(0);
   });
   test("only a trusted captured webhook supplies its provider payment date", async () => {
     const trusted = dependencies(live);
@@ -238,68 +236,5 @@ describe("signed captured webhook from PayU source (no outbound verify_payment)"
     const { deps, calls } = dependencies(live, { ...transaction, unmappedstatus: "in progress" });
     await handlePayuWebhook(await signed({}, "180.179.174.1"), deps);
     expect(calls.fetch.length).toBe(1);
-  });
-  test("initiated + null provider ID is saved before receipt, with the loaded state as race guard", async () => {
-    const row = { ...live, status: "initiated" };
-    const { deps, calls } = dependencies(row);
-    const sequence = [];
-    const save = deps.save;
-    deps.save = async (...args) => { sequence.push("save"); return save(...args); };
-    deps.receipt = async () => { sequence.push("receipt"); return "SYNTHETIC-R-1"; };
-    expect((await handlePayuWebhook(await signed(), deps)).status).toBe(200);
-    expect(sequence).toEqual(["save", "receipt"]);
-    expect(calls.guards).toEqual([row]);
-    expect(calls.save[0][1]).toEqual({ id: "123", mode: "UPI" });
-    expect(calls.fetch.length).toBe(0);
-  });
-  test("receipt failure preserves saved success; redelivery retries receipt without PayU even from unknown IP", async () => {
-    let row = { ...live, status: "initiated" };
-    const { deps, calls } = dependencies(row);
-    deps.load = async () => row;
-    deps.save = async (txnid, verified) => {
-      calls.save.push([txnid, verified]);
-      row = { ...row, status: "success", verified_at: "2026-12-06T00:00:00Z", payu_mihpayid: verified.id };
-      return true;
-    };
-    deps.receipt = async txnid => { calls.receipt.push(txnid); return calls.receipt.length === 1 ? null : "SYNTHETIC-R-1"; };
-    expect((await handlePayuWebhook(await signed(), deps)).status).toBe(503);
-    expect(row.status).toBe("success");
-    expect((await handlePayuWebhook(await signed({}, "203.0.113.9"), deps)).status).toBe(200);
-    expect(calls.fetch.length).toBe(0);
-    expect(calls.save.length).toBe(1);
-    expect(calls.receipt).toEqual([order.txnid, order.txnid]);
-  });
-  test("concurrent state/provider ID change fails the guard and never issues a receipt", async () => {
-    const { deps, calls } = dependencies(live);
-    deps.save = async () => false;
-    expect((await handlePayuWebhook(await signed(), deps)).status).toBe(503);
-    expect(calls.fetch.length).toBe(0); expect(calls.receipt.length).toBe(0);
-    expect(calls.log.at(-1).category).toBe("concurrent_state_change");
-  });
-  test("invalid numeric provider IDs cannot use signed capture", async () => {
-    for (const mihpayid of ["0", "-1", "abc", "", "1.5"]) {
-      const { deps, calls } = dependencies(live);
-      expect((await handlePayuWebhook(await signed({ mihpayid }), deps)).status).toBe(400);
-      expect(calls.save.length).toBe(0); expect(calls.fetch.length).toBe(0); expect(calls.receipt.length).toBe(0);
-    }
-  });
-  test("unknown source in observe needs independent capture; enforce rejects without verification", async () => {
-    for (const ipPolicy of ["observe", "enforce"]) {
-      const { deps, calls } = dependencies(live);
-      deps.ipPolicy = ipPolicy;
-      deps.fetch = async () => { calls.fetch.push(1); return new Response(null, { status: 403 }); };
-      expect((await handlePayuWebhook(await signed({}, "203.0.113.9"), deps)).status).toBe(ipPolicy === "enforce" ? 403 : 503);
-      expect(calls.fetch.length).toBe(ipPolicy === "enforce" ? 0 : 1);
-      expect(calls.save.every(c => c[1] === null)).toBe(true);
-      expect(calls.receipt.length).toBe(0);
-    }
-  });
-  test("valid signature but exact order mismatch logs only the failing field names", async () => {
-    const { deps, calls } = dependencies(live);
-    expect((await handlePayuWebhook(await signed({ email: "different@example.com" }), deps)).status).toBe(401);
-    expect(calls.log).toContainEqual(expect.objectContaining({ stage: "signature", category: "accepted" }));
-    expect(calls.log).toContainEqual(expect.objectContaining({ stage: "order_match", category: "mismatched_fields", fields: "email" }));
-    expect(JSON.stringify(calls.log)).not.toContain("different@example.com");
-    expect(calls.fetch.length).toBe(0); expect(calls.save.length).toBe(0);
   });
 });
