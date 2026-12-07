@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ReceiptButton } from "@/components/donation-receipt";
 import { donationPurposes, supportTicketContent } from "@/lib/event-content";
 import { ticketReceiptCopy, ticketReceiptWhatsappUrl } from "@/lib/ticket-receipt";
-import { TICKET_STATUSES, ticketStatusLabel } from "@/lib/support-ticket";
+import { TICKET_STATUSES, ticketReceiptTarget, ticketStatusLabel } from "@/lib/support-ticket";
 import { createManualDonation, createTicketReceiptLink, findDonationForTicket, revokeTicketReceiptLink, listSupportTickets, updateSupportTicket } from "@/lib/support-ticket.functions";
 
 type Ticket = Awaited<ReturnType<typeof listSupportTickets>>[number];
@@ -67,10 +67,10 @@ function TicketDetail({ t, onDone }: { t: Ticket; onDone: () => void }) {
       {lookup.isSuccess && !lookup.data ? <p className="text-sm">No matching donation record. Verify the payment in PayU, then use Create Manual Donation Record.</p> : null}
       {lookup.data ? <div className="text-sm">
         <p>{lookup.data.txnid} · ₹{lookup.data.amount.toLocaleString("en-IN")} · {lookup.data.mode} · {lookup.data.status}{lookup.data.verification_source === "manual_admin" ? " · Manual record" : ""}</p>
-        {lookup.data.eligible ? <div className="mt-2"><ReceiptButton txnid={lookup.data.txnid} receiptNumber={lookup.data.receipt_number} label="Regenerate Receipt" /></div>
-          : <p className="mt-1 text-muted-foreground">Regenerate Receipt is available only for LIVE, successful, verified donations.</p>}
+        {ticketReceiptTarget(lookup.data) ? null
+          : <p className="mt-1 text-muted-foreground">Receipt actions are available only for LIVE, successful, verified donations. – રસીદ ફક્ત LIVE, સફળ અને ચકાસાયેલ દાન માટે ઉપલબ્ધ છે.</p>}
       </div> : null}
-      {lookup.data?.eligible ? <TicketShare t={t} txnid={lookup.data.txnid} /> : null}
+      {ticketReceiptTarget(lookup.data) ? <TicketReceiptArea t={t} txnid={lookup.data!.txnid} receiptNumber={lookup.data!.receipt_number} /> : null}
       <Button variant="outline" className="min-h-11" onClick={() => setManual(m => !m)}>{manual ? "Hide manual record form" : "Create Manual Donation Record"}</Button>
       {manual ? <ManualDonationForm ticket={t} /> : null}
     </section>
@@ -92,7 +92,10 @@ function ManualDonationForm({ ticket }: { ticket: Ticket }) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-dashboard"] }) });
   const inp = (k: keyof typeof f, label: string, extra: Record<string, unknown> = {}) => <label className="grid gap-1 text-sm font-medium">{label}
     <Input className="min-h-11" value={f[k]} onChange={e => setF(p => ({ ...p, [k]: e.target.value }))} {...extra} /></label>;
-  if (m.data) return <p role="status" className="rounded-md border border-primary p-3 text-sm">Manual record {m.data.txnid} created{m.data.receiptNumber ? ` with receipt ${m.data.receiptNumber}` : " — receipt not issued yet; retry from Online records"}. You can now mark the ticket Resolved.</p>;
+  if (m.data) return <div className="grid gap-2">
+    <p role="status" className="rounded-md border border-primary p-3 text-sm">Manual record {m.data.txnid} created{m.data.linked ? " and linked to this ticket" : ""}. – મેન્યુઅલ રેકોર્ડ બનાવાયો.</p>
+    <TicketReceiptArea t={ticket} txnid={m.data.txnid} receiptNumber={m.data.receiptNumber} />
+  </div>;
   return <div className="grid gap-3 rounded-md border border-destructive/50 p-3">
     <p className="text-sm font-bold text-destructive">Only for payments you have personally confirmed as successful in the PayU dashboard. This creates a LIVE donation marked "Manual (admin-verified)" and issues a real receipt.</p>
     {inp("payuId", "PayU ID (mihpayid) *", { inputMode: "numeric" })}
@@ -109,6 +112,15 @@ function ManualDonationForm({ ticket }: { ticket: Ticket }) {
     <label className="flex items-start gap-2 text-sm font-medium"><input type="checkbox" className="mt-1 h-5 w-5" checked={attested} onChange={e => setAttested(e.target.checked)} />I confirm I checked this payment in the PayU dashboard and it shows a successful captured payment for this exact amount.</label>
     {m.isError ? <p role="alert" className="text-sm text-destructive">{m.error instanceof Error ? m.error.message : "Could not create record"}</p> : null}
     <Button className="min-h-11" disabled={!attested || m.isPending} onClick={() => m.mutate()}>Create record and issue receipt</Button>
+  </div>;
+}
+
+function TicketReceiptArea({ t, txnid, receiptNumber }: { t: Ticket; txnid: string; receiptNumber: string | null }) {
+  return <div className="grid gap-2 rounded-md border p-3 text-sm">
+    <p className="font-bold">Receipt – રસીદ</p>
+    <p>{receiptNumber ? `Receipt No. – રસીદ નંબર: ${receiptNumber}` : "Receipt not issued yet – રસીદ હજુ જારી થઈ નથી. Open below to issue/retry. – નીચે ખોલીને ફરી પ્રયાસ કરો."}</p>
+    <ReceiptButton txnid={txnid} receiptNumber={receiptNumber} label="Open receipt / Download PDF – PDF ડાઉનલોડ કરો" />
+    <TicketShare t={t} txnid={txnid} />
   </div>;
 }
 

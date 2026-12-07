@@ -51,3 +51,15 @@ describe("manual donation record", () => {
     expect(duplicatePayuMessage(null)).toBeNull();
   });
 });
+
+import { ticketReceiptTarget as target } from "./support-ticket";
+import { test as t2, expect as e2 } from "bun:test";
+t2("ticket receipt actions only for LIVE successful verified donations", () => {
+  const ok = { txnid: "SJKMa", mode: "live", status: "success", verified_at: "2026-12-07" };
+  e2(target(ok)).toBe("SJKMa");
+  e2(target({ ...ok, status: "pending" })).toBe(null);
+  e2(target({ ...ok, status: "failed" })).toBe(null);
+  e2(target({ ...ok, mode: "test" })).toBe(null);
+  e2(target({ ...ok, verified_at: null })).toBe(null);
+  e2(target(null)).toBe(null);
+});

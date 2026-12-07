@@ -48,6 +48,11 @@ export function canRegenerateReceipt(r: { mode: string; status: string; verified
   return r.mode === "live" && r.status === "success" && Boolean(r.verified_at);
 }
 
+// Receipt actions in a ticket appear only for an eligible donation (found or manually created).
+export function ticketReceiptTarget(r: { txnid: string; mode: string; status: string; verified_at: string | null } | null | undefined) {
+  return r && canRegenerateReceipt(r) ? r.txnid : null;
+}
+
 export const donationLookupInput = z.object({ reference: z.string().trim().min(4).max(100) });
 
 const today = () => new Date().toISOString().slice(0, 10);

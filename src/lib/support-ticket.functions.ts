@@ -88,8 +88,15 @@ export const createManualDonation = createServerFn({ method: "POST" })
     // The unique PayU ID index blocks a concurrent duplicate even if the check above raced.
     if (error) throw new Error(error.code === "23505" ? "This PayU ID is already recorded on another donation." : "Manual record could not be created");
     const { issueAndDeliverReceipt } = await import("./receipt-email.server");
-    const receiptNumber = await issueAndDeliverReceipt(supabaseAdmin, txnid);
-    return { txnid, receiptNumber };
+    const receiptNumber = await issueAndDeliverReceipt(supabaseAdmin, txnid).catch(() => null);
+    // Link only after the attested record exists; receipt issuance can be retried from the ticket.
+    let linked = false;
+    if (data.ticketId) {
+      const { error: linkErr } = await supabaseAdmin.from("support_tickets")
+        .update({ receipt_txnid: txnid, updated_by: context.userId }).eq("id", data.ticketId);
+      linked = !linkErr;
+    }
+    return { txnid, receiptNumber, linked };
   });
 
 // Admin links a verified donation's receipt to the ticket and rotates a fresh secret share link (only its hash is stored).
