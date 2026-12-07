@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { donateContent, donationPurposes } from "./event-content";
 import { MAX_DONATION_RUPEES } from "./payu-hash";
+import { payuName } from "./payu-name";
 
 export const donationPurposeInput = z.enum(donationPurposes);
 
@@ -27,7 +28,7 @@ const LETTER = "A-Za-z\\u0A81-\\u0A83\\u0A85-\\u0AB9\\u0ABC-\\u0ACD\\u0AD0\\u0AE
 const NAME_CHARS = new RegExp(`^[${LETTER}][${LETTER} .'’-]*$`, "u");
 const MONEY_DONOR_CHARS = new RegExp(`^[${LETTER} .'’-]*$`, "u");
 const nfc = (v: string) => v.normalize("NFC").trim();
-export const donationNameInput = z.string().transform(nfc).pipe(z.string().max(DONATION_NAME_MAX).regex(NAME_CHARS).refine(v => addressLetterCount(v) >= 2));
+export const donationNameInput = z.string().transform(nfc).pipe(z.string().max(DONATION_NAME_MAX).regex(NAME_CHARS).refine(v => addressLetterCount(v) >= 2).refine(v => payuName(v) !== null));
 
 export const donationInput = z.object({
   amount: z.string().regex(/^[0-9]{1,9}$/).refine(v => Number(v) >= 1 && Number(v) <= MAX_DONATION_RUPEES),

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { formatPayuAmount, getPayuPaymentEndpoint, PAYU_PRODUCT_INFO, newTxnId, requestHashString, resolvePayuMode, sha512Hex } from "./payu-hash";
 import { donationInput } from "./donation-input";
 import { canDownloadDonorReceipt } from "./receipt";
+import { payuName } from "./payu-name";
 
 export const getPayuCheckoutMode = createServerFn({ method: "GET" }).handler(async () => {
   const requestUrl = new URL(getRequest().url);
@@ -22,10 +23,11 @@ export const initiateDonation = createServerFn({ method: "POST" })
     const salt = mode === "live" ? process.env["PAYU_LIVE_SALT"] : process.env["PAYU_TEST_SALT"];
     if (!key || !salt) return { error: "not_configured" as const };
 
+    if (!payuName(data.name)) return { error: "server" as const };
     const origin = requestUrl.origin;
     const txnid = newTxnId();
     const amount = formatPayuAmount(data.amount);
-    const fields = { key, txnid, amount, productinfo: PAYU_PRODUCT_INFO, firstname: data.name, email: data.email, phone: data.phone,
+    const fields = { key, txnid, amount, productinfo: PAYU_PRODUCT_INFO, firstname: payuName(data.name) ?? "", email: data.email, phone: data.phone,
       udf1: data.category, surl: `${origin}/api/public/payu/return`, furl: `${origin}/api/public/payu/return` };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

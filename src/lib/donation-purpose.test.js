@@ -61,7 +61,8 @@ describe("approved donation purposes", () => {
     for (const name of ["Ramesh K. Patel", "D'Souza-Shah", "O’Brien", "Al"]) expect(donationInput.parse({ ...base, name }).name).toBe(name);
     for (const name of ["ધવલ પટેલ", "પટેલ રમેશભાઈ", "શ્રીમતી કૃષ્ણા", "દિવ્યાંગ", "D. પટેલ"]) expect(donationInput.parse({ ...base, name }).name).toBe(name);
     expect(donationInput.parse({ ...base, name: "  ધવલ પટેલ  " }).name).toBe("ધવલ પટેલ");
-    expect(donationInput.parse({ ...base, name: "ધ".repeat(60) }).name.length).toBe(60);
+    expect(donationInput.parse({ ...base, name: "ધ".repeat(20) }).name.length).toBe(20);
+    expect(donationInput.safeParse({ ...base, name: "ધ".repeat(60) }).success).toBe(false); // PayU spelling would exceed 60
     expect(donationInput.safeParse({ ...base, name: "ધ".repeat(61) }).success).toBe(false);
     expect(donationInput.safeParse({ ...base, moneyDonorName: "ર".repeat(81) }).success).toBe(false);
     for (const name of ["ધવલ૧", "ધ", "ા", "ધવલ@", "रमेश पटेल", "José", "Иван", "", "R", "Ramesh1", "1234", "...", "Ram|esh", "@#$", "x".repeat(61)]) expect(donationInput.safeParse({ ...base, name }).success).toBe(false);

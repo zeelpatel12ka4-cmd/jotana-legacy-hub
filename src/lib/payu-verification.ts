@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { donationPurposes } from "./event-content";
+import { payuName } from "./payu-name";
 import { payuPaymentDate } from "./payu-payment-date";
 import { PAYU_PRODUCT_INFO, type PayuMode } from "./payu-hash";
 
@@ -13,7 +14,7 @@ export function matchesCallbackOrder(fields: Record<string, string | undefined>,
   const purpose = donationPurposes.some(p => p === row.category) ? row.category : "";
   return fields["key"] === key && fields["txnid"] === row.txnid
     && /^\d+(\.\d{1,2})?$/.test(fields["amount"] ?? "") && Number(fields["amount"]) === row.amount
-    && fields["productinfo"] === PAYU_PRODUCT_INFO && fields["firstname"] === row.donor_name
+    && fields["productinfo"] === PAYU_PRODUCT_INFO && fields["firstname"] === payuName(row.donor_name)
     && fields["email"] === row.donor_email && (fields["udf1"] ?? "") === purpose
     && ["udf2", "udf3", "udf4", "udf5"].every(k => !fields[k]);
 }
@@ -36,7 +37,7 @@ export function verifiedPayuPayment(payload: unknown, row: StoredOrder, callback
   if (!result.success) return null;
   const t = result.data;
   if (t.txnid !== row.txnid || Number(t.transaction_amount) !== row.amount || t.productinfo !== PAYU_PRODUCT_INFO
-    || t.firstname !== row.donor_name || (t.email !== undefined && t.email !== row.donor_email)
+    || t.firstname !== payuName(row.donor_name) || (t.email !== undefined && t.email !== row.donor_email)
     || (t.udf1 !== undefined && t.udf1 !== (donationPurposes.some(p => p === row.category) ? row.category : ""))
     || [t.udf2, t.udf3, t.udf4, t.udf5].some(v => v !== undefined && v !== "")
     || t.mihpayid !== callbackPayuId || t.status !== "success" || t.unmappedstatus !== "captured") return null;
