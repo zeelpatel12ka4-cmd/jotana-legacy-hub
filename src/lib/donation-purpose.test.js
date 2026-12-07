@@ -10,7 +10,8 @@ describe("approved donation purposes", () => {
     expect(donationInput.parse(base).moneyDonorName).toBe("Ramesh Patel");
     expect(donationInput.parse({ ...base, moneyDonorName: "" }).moneyDonorName).toBe("");
     expect(donationInput.safeParse({ ...base, moneyDonorName: undefined }).success).toBe(true);
-    for (const m of ["નાણાં આપનાર પટેલ", "रमेश पटेल", "Renée", "Ram1"]) expect(donationInput.safeParse({ ...base, moneyDonorName: m }).success).toBe(false);
+    expect(donationInput.parse({ ...base, moneyDonorName: "રમેશ પટેલ" }).moneyDonorName).toBe("રમેશ પટેલ");
+    for (const m of ["रमेश पटेल", "Renée", "Ram1", "રમેશ૧"]) expect(donationInput.safeParse({ ...base, moneyDonorName: m }).success).toBe(false);
     expect(donationInput.parse(base).name).toBe("Form Filler");
     expect(donationInput.safeParse({ ...base, moneyDonorName: "x".repeat(81) }).success).toBe(false);
   });
@@ -55,10 +56,15 @@ describe("approved donation purposes", () => {
     expect(result.interestId).toBe("00000000-0000-4000-8000-000000000001");
     expect(Object.hasOwn(result, "category")).toBe(false);
   });
-  test("donation name accepts English only; rejects Gujarati, Hindi, other scripts, digits/symbols", () => {
+  test("donation name accepts English and Gujarati; rejects Hindi, other scripts, digits/symbols", () => {
     const base = { email: "test@example.com", phone: "9999900000", amount: "1234", category: donationPurposes[0], address: "Kadi, Gujarat" };
     for (const name of ["Ramesh K. Patel", "D'Souza-Shah", "O’Brien", "Al"]) expect(donationInput.parse({ ...base, name }).name).toBe(name);
-    for (const name of ["પટેલ રમેશભાઈ", "रमेश पटेल", "José", "Иван", "", "R", "Ramesh1", "1234", "...", "Ram|esh", "@#$", "x".repeat(61)]) expect(donationInput.safeParse({ ...base, name }).success).toBe(false);
+    for (const name of ["ધવલ પટેલ", "પટેલ રમેશભાઈ", "શ્રીમતી કૃષ્ણા", "દિવ્યાંગ", "D. પટેલ"]) expect(donationInput.parse({ ...base, name }).name).toBe(name);
+    expect(donationInput.parse({ ...base, name: "  ધવલ પટેલ  " }).name).toBe("ધવલ પટેલ");
+    expect(donationInput.parse({ ...base, name: "ધ".repeat(60) }).name.length).toBe(60);
+    expect(donationInput.safeParse({ ...base, name: "ધ".repeat(61) }).success).toBe(false);
+    expect(donationInput.safeParse({ ...base, moneyDonorName: "ર".repeat(81) }).success).toBe(false);
+    for (const name of ["ધવલ૧", "ધ", "ા", "ધવલ@", "रमेश पटेल", "José", "Иван", "", "R", "Ramesh1", "1234", "...", "Ram|esh", "@#$", "x".repeat(61)]) expect(donationInput.safeParse({ ...base, name }).success).toBe(false);
   });
   test("field-specific errors name only the invalid fields", () => {
     const f = donateContent.fieldErrors;
@@ -71,8 +77,9 @@ describe("approved donation purposes", () => {
     expect(donationFieldErrors({ ...ok, amount: "10000000" })).toEqual({});
     expect(donationFieldErrors({ ...ok, category: "" }).category).toBe(f.categoryRequired);
     expect(donationFieldErrors({ ...ok, moneyDonorName: "123" }).moneyDonorName).toBe(f.moneyDonorInvalid);
-    expect(donationFieldErrors({ ...ok, moneyDonorName: "પટેલ" }).moneyDonorName).toBe(f.moneyDonorInvalid);
-    expect(donationFieldErrors({ ...ok, name: "પટેલ" }).name).toBe(f.nameInvalid);
+    expect(donationFieldErrors({ ...ok, moneyDonorName: "પટેલ" })).toEqual({});
+    expect(donationFieldErrors({ ...ok, name: "ધવલ પટેલ" })).toEqual({});
+    expect(donationFieldErrors({ ...ok, name: "ધવલ#" }).name).toBe(f.nameInvalid);
     expect(donationFieldErrors({ ...ok, email: "bad" }).email).toBe(f.emailInvalid);
     expect(donationFieldErrors({ ...ok, phone: "5876543210" }).phone).toBe(f.phoneInvalid);
     expect(Object.keys(donationFieldErrors({ ...ok, phone: "", address: "Kadi" }))).toEqual(["phone", "address"]);

@@ -25,7 +25,7 @@ export function ReceiptSheet({ r, sheetRef }: { r: ReceiptData | DonorReceiptDat
   const fields = masterReceiptFields(r);
   useEffect(() => {
     let active = true;
-    void document.fonts.ready.then(() => {
+    void loadReceiptFonts().then(() => {
       if (active && localSheet.current) fitFields(localSheet.current);
     });
     return () => { active = false; };
@@ -42,12 +42,18 @@ export function ReceiptSheet({ r, sheetRef }: { r: ReceiptData | DonorReceiptDat
   </div>;
 }
 
-export async function downloadReceiptPdf(sheet: HTMLDivElement, number: string) {
+export async function loadReceiptFonts() {
+  await Promise.all(["400", "700"].map(w => document.fonts.load(`${w} 20px "Noto Sans Gujarati"`, "ધવલ પટેલ")));
   await document.fonts.ready;
+}
+
+export async function downloadReceiptPdf(sheet: HTMLDivElement, number: string) {
+  await loadReceiptFonts();
   await Promise.all(Array.from(sheet.querySelectorAll("img"), image => image.decode()));
   fitFields(sheet);
-  const [{ toPng }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
-  const png = await toPng(sheet, { pixelRatio: 3, width: RECEIPT_PAGE.widthPx, height: RECEIPT_PAGE.heightPx, backgroundColor: getComputedStyle(sheet).backgroundColor });
+  const [{ toPng, getFontEmbedCSS }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+  const fontEmbedCSS = await getFontEmbedCSS(sheet);
+  const png = await toPng(sheet, { fontEmbedCSS, pixelRatio: 3, width: RECEIPT_PAGE.widthPx, height: RECEIPT_PAGE.heightPx, backgroundColor: getComputedStyle(sheet).backgroundColor });
   const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   pdf.addImage(png, "PNG", 0, 0, RECEIPT_PAGE.widthMm, RECEIPT_PAGE.heightMm);
   pdf.save(`${number}.pdf`);

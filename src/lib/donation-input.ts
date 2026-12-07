@@ -20,18 +20,20 @@ export const donationAddressInput = z
   .max(ADDRESS_MAX_CHARS)
   .refine(v => addressLetterCount(v) >= ADDRESS_MIN_LETTERS, { message: donateContent.addressTooShort });
 
-// Donation (receipt) names: English (ASCII) letters only plus spaces and . ' ’ -;
-// at least 2 letters, at most 60 characters. Gujarati/Hindi/other scripts, digits and symbols are rejected.
+// Donation (receipt) names: English (A–Z) or Gujarati letters with their matras/signs, plus spaces and . ' ’ -;
+// NFC-normalized; at least 2 letters, at most 60 characters. Digits (incl. Gujarati digits), other scripts and symbols are rejected.
 export const DONATION_NAME_MAX = 60;
-const NAME_CHARS = /^[A-Za-z][A-Za-z .'’-]*$/;
-export const donationNameInput = z.string().trim().max(DONATION_NAME_MAX).regex(NAME_CHARS).refine(v => addressLetterCount(v) >= 2);
-const MONEY_DONOR_CHARS = /^[A-Za-z .'’-]*$/;
+const LETTER = "A-Za-z\\u0A81-\\u0A83\\u0A85-\\u0AB9\\u0ABC-\\u0ACD\\u0AD0\\u0AE0-\\u0AE3\\u0AF9-\\u0AFF";
+const NAME_CHARS = new RegExp(`^[${LETTER}][${LETTER} .'’-]*$`, "u");
+const MONEY_DONOR_CHARS = new RegExp(`^[${LETTER} .'’-]*$`, "u");
+const nfc = (v: string) => v.normalize("NFC").trim();
+export const donationNameInput = z.string().transform(nfc).pipe(z.string().max(DONATION_NAME_MAX).regex(NAME_CHARS).refine(v => addressLetterCount(v) >= 2));
 
 export const donationInput = z.object({
   amount: z.string().regex(/^[0-9]{1,9}$/).refine(v => Number(v) >= 1 && Number(v) <= MAX_DONATION_RUPEES),
   category: donationPurposeInput,
   name: donationNameInput,
-  moneyDonorName: z.string().trim().max(80).regex(MONEY_DONOR_CHARS).optional(),
+  moneyDonorName: z.string().transform(nfc).pipe(z.string().max(80).regex(MONEY_DONOR_CHARS)).optional(),
   email: z.union([z.literal(""), z.string().trim().email().max(120)]).optional().transform(v => v ?? ""),
   address: donationAddressInput,
   phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),
