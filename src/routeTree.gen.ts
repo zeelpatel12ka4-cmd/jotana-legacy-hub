@@ -17,6 +17,7 @@ import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as DonateIndexRouteImport } from './routes/donate.index'
+import { Route as DonateReceiptRouteImport } from './routes/donate.receipt'
 import { Route as DonateResultRouteImport } from './routes/donate.result'
 import { Route as ApiPublicPayuReturnRouteImport } from './routes/api/public/payu/return'
 import { Route as ApiPublicPayuWebhookRouteImport } from './routes/api/public/payu/webhook'
@@ -62,6 +63,11 @@ const DonateIndexRoute = DonateIndexRouteImport.update({
   path: '/donate/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DonateReceiptRoute = DonateReceiptRouteImport.update({
+  id: '/donate/receipt',
+  path: '/donate/receipt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DonateResultRoute = DonateResultRouteImport.update({
   id: '/donate/result',
   path: '/donate/result',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/donate/receipt': typeof DonateReceiptRoute
   '/donate/result': typeof DonateResultRoute
   '/donate/': typeof DonateIndexRoute
   '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByTo {
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/donate/receipt': typeof DonateReceiptRoute
   '/donate/result': typeof DonateResultRoute
   '/donate': typeof DonateIndexRoute
   '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
@@ -119,6 +127,7 @@ export interface FileRoutesById {
   '/connect': typeof ConnectRoute
   '/support': typeof SupportRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/donate/receipt': typeof DonateReceiptRoute
   '/donate/result': typeof DonateResultRoute
   '/donate/': typeof DonateIndexRoute
   '/api/public/payu/return': typeof ApiPublicPayuReturnRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/support'
     | '/admin'
+    | '/donate/receipt'
     | '/donate/result'
     | '/donate/'
     | '/api/public/payu/return'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/support'
     | '/admin'
+    | '/donate/receipt'
     | '/donate/result'
     | '/donate'
     | '/api/public/payu/return'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/connect'
     | '/support'
     | '/_authenticated/admin'
+    | '/donate/receipt'
     | '/donate/result'
     | '/donate/'
     | '/api/public/payu/return'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ConnectRoute: typeof ConnectRoute
   SupportRoute: typeof SupportRoute
+  DonateReceiptRoute: typeof DonateReceiptRoute
   DonateResultRoute: typeof DonateResultRoute
   DonateIndexRoute: typeof DonateIndexRoute
   ApiPublicPayuReturnRoute: typeof ApiPublicPayuReturnRoute
@@ -240,6 +253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DonateIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/donate/receipt': {
+      id: '/donate/receipt'
+      path: '/donate/receipt'
+      fullPath: '/donate/receipt'
+      preLoaderRoute: typeof DonateReceiptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/donate/result': {
       id: '/donate/result'
       path: '/donate/result'
@@ -290,6 +310,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ConnectRoute: ConnectRoute,
   SupportRoute: SupportRoute,
+  DonateReceiptRoute: DonateReceiptRoute,
   DonateResultRoute: DonateResultRoute,
   DonateIndexRoute: DonateIndexRoute,
   ApiPublicPayuReturnRoute: ApiPublicPayuReturnRoute,

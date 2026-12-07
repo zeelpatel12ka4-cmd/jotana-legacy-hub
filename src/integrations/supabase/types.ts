@@ -227,6 +227,10 @@ export type Database = {
           donor_phone: string
           id: string
           problem_type: string
+          receipt_link_created_at: string | null
+          receipt_link_revoked_at: string | null
+          receipt_token_hash: string | null
+          receipt_txnid: string | null
           reference: string | null
           status: string
           ticket_number: string
@@ -243,6 +247,10 @@ export type Database = {
           donor_phone: string
           id?: string
           problem_type: string
+          receipt_link_created_at?: string | null
+          receipt_link_revoked_at?: string | null
+          receipt_token_hash?: string | null
+          receipt_txnid?: string | null
           reference?: string | null
           status?: string
           ticket_number?: string
@@ -258,6 +266,10 @@ export type Database = {
           donor_phone?: string
           id?: string
           problem_type?: string
+          receipt_link_created_at?: string | null
+          receipt_link_revoked_at?: string | null
+          receipt_token_hash?: string | null
+          receipt_txnid?: string | null
           reference?: string | null
           status?: string
           ticket_number?: string

@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ReceiptButton } from "@/components/donation-receipt";
 import { donationPurposes, supportTicketContent } from "@/lib/event-content";
+import { ticketReceiptCopy, ticketReceiptWhatsappUrl } from "@/lib/ticket-receipt";
 import { TICKET_STATUSES, ticketStatusLabel } from "@/lib/support-ticket";
-import { createManualDonation, findDonationForTicket, listSupportTickets, updateSupportTicket } from "@/lib/support-ticket.functions";
+import { createManualDonation, createTicketReceiptLink, findDonationForTicket, revokeTicketReceiptLink, listSupportTickets, updateSupportTicket } from "@/lib/support-ticket.functions";
 
 type Ticket = Awaited<ReturnType<typeof listSupportTickets>>[number];
 const when = (s: string) => new Date(s).toLocaleString("en-IN");
@@ -69,6 +70,7 @@ function TicketDetail({ t, onDone }: { t: Ticket; onDone: () => void }) {
         {lookup.data.eligible ? <div className="mt-2"><ReceiptButton txnid={lookup.data.txnid} receiptNumber={lookup.data.receipt_number} label="Regenerate Receipt" /></div>
           : <p className="mt-1 text-muted-foreground">Regenerate Receipt is available only for LIVE, successful, verified donations.</p>}
       </div> : null}
+      {lookup.data?.eligible ? <TicketShare t={t} txnid={lookup.data.txnid} /> : null}
       <Button variant="outline" className="min-h-11" onClick={() => setManual(m => !m)}>{manual ? "Hide manual record form" : "Create Manual Donation Record"}</Button>
       {manual ? <ManualDonationForm ticket={t} /> : null}
     </section>
@@ -107,5 +109,37 @@ function ManualDonationForm({ ticket }: { ticket: Ticket }) {
     <label className="flex items-start gap-2 text-sm font-medium"><input type="checkbox" className="mt-1 h-5 w-5" checked={attested} onChange={e => setAttested(e.target.checked)} />I confirm I checked this payment in the PayU dashboard and it shows a successful captured payment for this exact amount.</label>
     {m.isError ? <p role="alert" className="text-sm text-destructive">{m.error instanceof Error ? m.error.message : "Could not create record"}</p> : null}
     <Button className="min-h-11" disabled={!attested || m.isPending} onClick={() => m.mutate()}>Create record and issue receipt</Button>
+  </div>;
+}
+
+// Links the verified receipt to this ticket, then opens WhatsApp to the ticket's stored mobile; the admin presses Send.
+function TicketShare({ t, txnid }: { t: Ticket; txnid: string }) {
+  const qc = useQueryClient();
+  const link = useServerFn(createTicketReceiptLink);
+  const revoke = useServerFn(revokeTicketReceiptLink);
+  const [url, setUrl] = useState<string | null>(null);
+  const [err, setErr] = useState("");
+  const make = useMutation({ mutationFn: () => link({ data: { ticketId: t.id, txnid } }),
+    onSuccess: r => { setErr(""); setUrl(`${window.location.origin}/donate/receipt#t=${r.token}`); qc.invalidateQueries({ queryKey: ["admin-tickets"] }); },
+    onError: e => setErr(e instanceof Error ? e.message : "Failed") });
+  const stop = useMutation({ mutationFn: () => revoke({ data: { ticketId: t.id } }),
+    onSuccess: () => { setUrl(null); qc.invalidateQueries({ queryKey: ["admin-tickets"] }); } });
+  const share = () => {
+    const r = ticketReceiptWhatsappUrl({ phone: t.donor_phone, name: t.donor_name, ticketNumber: t.ticket_number, receiptUrl: url });
+    if (!r.ok) { setErr(r.error); return; }
+    setErr(""); window.open(r.url, "_blank", "noopener,noreferrer");
+  };
+  return <div className="grid gap-2 rounded-md border border-primary/40 p-3 text-sm">
+    <p className="font-bold">Donor receipt link</p>
+    {t.receipt_txnid ? <p className="text-muted-foreground">Linked {t.receipt_txnid}{t.receipt_link_revoked_at ? " · link revoked" : ""}. Creating a new link replaces the old one.</p> : null}
+    <Button variant="outline" className="min-h-11" disabled={make.isPending} onClick={() => make.mutate()}>{url ? "Create new link" : "Prepare secure receipt link"}</Button>
+    {url ? <>
+      <Input readOnly aria-label="Secure receipt link" value={url} className="min-h-11" onFocus={e => e.currentTarget.select()} />
+      <Button variant="outline" className="min-h-11" onClick={() => navigator.clipboard?.writeText(url)}>Copy link</Button>
+    </> : null}
+    <Button className="min-h-11 h-auto whitespace-normal" onClick={share}>{ticketReceiptCopy.share}</Button>
+    <p className="text-muted-foreground">{ticketReceiptCopy.manualSend}</p>
+    {t.receipt_txnid && !t.receipt_link_revoked_at ? <Button variant="outline" className="min-h-11" disabled={stop.isPending} onClick={() => stop.mutate()}>Revoke link</Button> : null}
+    {err ? <p role="alert" className="text-destructive">{err}</p> : null}
   </div>;
 }

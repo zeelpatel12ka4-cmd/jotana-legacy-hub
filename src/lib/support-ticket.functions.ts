@@ -3,6 +3,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin-donations";
 import { canRegenerateReceipt, donationLookupInput, duplicatePayuMessage, manualDonationInput, supportTicketInput, ticketUpdateInput } from "./support-ticket";
 import { newTxnId } from "./payu-hash";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { hashReceiptToken, newReceiptToken, receiptTokenPattern, ticketLookupInput, ticketLookupOutcome } from "./ticket-receipt";
 
 type Ctx = { supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: unknown }> }; userId: string };
 async function requireAdmin(context: Ctx) {
@@ -29,7 +32,7 @@ export const listSupportTickets = createServerFn({ method: "GET" })
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin.from("support_tickets")
-      .select("id, ticket_number, donor_name, donor_phone, donor_email, problem_type, reference, description, status, admin_notes, created_at, updated_at")
+      .select("id, ticket_number, donor_name, donor_phone, donor_email, problem_type, reference, description, status, admin_notes, created_at, updated_at, receipt_txnid, receipt_link_created_at, receipt_link_revoked_at")
       .order("created_at", { ascending: false }).limit(500);
     if (error) throw new Error("Could not load tickets");
     return data;
@@ -87,4 +90,63 @@ export const createManualDonation = createServerFn({ method: "POST" })
     const { issueAndDeliverReceipt } = await import("./receipt-email.server");
     const receiptNumber = await issueAndDeliverReceipt(supabaseAdmin, txnid);
     return { txnid, receiptNumber };
+  });
+
+// Admin links a verified donation's receipt to the ticket and rotates a fresh secret share link (only its hash is stored).
+export const createTicketReceiptLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ ticketId: z.string().uuid(), txnid: z.string().regex(/^SJKM[0-9a-f]{24}$/) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { eligibleReceipt } = await import("./ticket-receipt.server");
+    const r = await eligibleReceipt(supabaseAdmin, data.txnid);
+    if (!r) throw new Error("Receipt is available only for LIVE, successful, verified donations.");
+    const token = newReceiptToken();
+    const { error } = await supabaseAdmin.from("support_tickets").update({
+      receipt_txnid: data.txnid, receipt_token_hash: await hashReceiptToken(token),
+      receipt_link_created_at: new Date().toISOString(), receipt_link_revoked_at: null, updated_by: context.userId,
+    }).eq("id", data.ticketId);
+    if (error) throw new Error("Receipt link could not be saved");
+    return { token, receiptNumber: r.receipt_number };
+  });
+
+export const revokeTicketReceiptLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ ticketId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("support_tickets")
+      .update({ receipt_token_hash: null, receipt_link_revoked_at: new Date().toISOString(), updated_by: context.userId }).eq("id", data.ticketId);
+    if (error) throw new Error("Link could not be revoked");
+    return { ok: true };
+  });
+
+// Public: the secret link token alone grants access to exactly the one linked receipt.
+export const getReceiptByToken = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ token: z.string().regex(receiptTokenPattern) }).parse(input))
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: t } = await supabaseAdmin.from("support_tickets").select("receipt_txnid")
+      .eq("receipt_token_hash", await hashReceiptToken(data.token)).is("receipt_link_revoked_at", null).maybeSingle();
+    if (!t?.receipt_txnid) return null;
+    const { eligibleReceipt } = await import("./ticket-receipt.server");
+    return eligibleReceipt(supabaseAdmin, t.receipt_txnid);
+  });
+
+// Public: ticket number AND original mobile must both match; unknown ticket and mismatch return the same answer.
+export const lookupTicketReceipt = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => ticketLookupInput.parse(input))
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: t } = await supabaseAdmin.from("support_tickets").select("donor_phone, status, receipt_txnid")
+      .eq("ticket_number", data.ticketNumber).maybeSingle();
+    const outcome = ticketLookupOutcome(t, data.phone);
+    if (outcome !== "ready" || !t?.receipt_txnid) return { outcome, receipt: null };
+    const { eligibleReceipt } = await import("./ticket-receipt.server");
+    const receipt = await eligibleReceipt(supabaseAdmin, t.receipt_txnid);
+    return receipt ? { outcome, receipt } : { outcome: "not_ready" as const, receipt: null };
   });
