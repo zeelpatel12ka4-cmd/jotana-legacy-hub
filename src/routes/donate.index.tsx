@@ -12,6 +12,7 @@ import type { PayuModeSelection } from "@/lib/payu-hash";
 import { donationInterestInput } from "@/lib/donation-interest";
 import { submitDonationInterest } from "@/lib/donation-interest.functions";
 import { getPayuCheckoutMode, initiateDonation } from "@/lib/donation.functions";
+import { SupportTicketSection } from "@/components/support-ticket-form";
 import { donationInput, donationFieldError, donationFieldErrors, DONATION_FIELD_ORDER, type DonationField } from "@/lib/donation-input";
 
 export const Route = createFileRoute("/donate/")({
@@ -79,6 +80,7 @@ function DonatePage() {
           </Button>
           {choice === "offline" ? <div id="panel-offline" ref={panelRef} className="donate-form-panel scroll-mt-4"><OfflineForm /></div> : null}
         </div>
+        <SupportTicketSection />
         <section aria-labelledby="trust-title" className="donate-info mt-10 rounded-lg border border-border bg-card p-5 sm:p-7">
           <h2 id="trust-title" className="flex items-center gap-2 text-xl font-bold text-primary"><ShieldCheck className="h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true" />{design.safetyTitle}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">{donateTrust.map(t => <li key={t}>{t}</li>)}</ul>

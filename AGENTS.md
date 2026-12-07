@@ -37,3 +37,4 @@
 - Webhook IP allowlist (`src/lib/payu-webhook-ip.ts`) trusts only `CF-Connecting-IP`, picks lists by stored mode, and blocks only with `PAYU_WEBHOOK_IP_ALLOWLIST=enforce`, so callbacks are never broken by an unverified header.
 - All PayU webhook URLs share `payuWebhookPost` (`src/lib/payu-webhook-route.ts`) so aliases verify identically.
 - Shared receipt rendering overlays the approved artwork at fixed landscape dimensions for identical donor/admin PDFs; store separate money_donor_name and trusted PayU addedon date, never verification time.
+- Donor support tickets live in `support_tickets` (RLS, no policies, server-only via `src/lib/support-ticket.functions.ts`) and never touch donations; admin-only manual donation records carry `verification_source=manual_admin` plus creator audit columns and rely on the unique PayU-ID index, because manual entries must be attested, distinguishable and never duplicated.

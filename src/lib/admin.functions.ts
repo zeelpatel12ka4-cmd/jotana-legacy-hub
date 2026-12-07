@@ -24,7 +24,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" })
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [online, interests, collections] = await Promise.all([
-      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status")
+      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status, verification_source")
         .order("created_at", { ascending: false }).limit(500),
       supabaseAdmin.from("donation_interests").select("id, donor_name, donor_phone, donor_email, category, expected_amount, preferred_method, city, message, follow_up_status, created_at")
         .order("created_at", { ascending: false }).limit(500),

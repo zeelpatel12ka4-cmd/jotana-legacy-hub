@@ -1,0 +1,71 @@
+import { z } from "zod";
+import { supportTicketContent as c } from "./event-content";
+import { donationAddressInput, donationNameInput, donationPurposeInput } from "./donation-input";
+import { MAX_DONATION_RUPEES } from "./payu-hash";
+
+// Browser-safe rules shared by the ticket form, server functions and tests.
+export const PROBLEM_TYPES = ["receipt_not_received", "deducted_not_updated", "payment_pending", "failed_but_deducted", "other"] as const;
+export const TICKET_STATUSES = ["new", "under_review", "awaiting_information", "resolved", "rejected"] as const;
+export const ticketStatusLabel: Record<(typeof TICKET_STATUSES)[number], string> = {
+  new: "New", under_review: "Under Review", awaiting_information: "Awaiting Information", resolved: "Resolved", rejected: "Rejected",
+};
+
+const nfc = (v: string) => v.normalize("NFC").trim();
+const optText = (max: number) => z.string().transform(nfc).pipe(z.string().max(max)).optional().transform(v => v || null);
+// Gujarati or English (any letters with their combining marks), spaces and . ' ’ -; at least 2 letters.
+export const ticketNameInput = z.string().transform(nfc).pipe(z.string().max(80).regex(/^[\p{L}\p{M} .'’-]+$/u).refine(v => (v.match(/\p{L}/gu)?.length ?? 0) >= 2));
+
+export const supportTicketInput = z.object({
+  name: ticketNameInput,
+  phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),
+  email: z.union([z.literal(""), z.string().trim().email().max(120)]).optional().transform(v => v || null),
+  problemType: z.enum(PROBLEM_TYPES),
+  reference: optText(100),
+  description: optText(1000),
+  // Hidden honeypot: real donors never fill it; automated submissions that do are rejected.
+  website: z.string().max(0).optional(),
+});
+
+export type TicketField = "name" | "phone" | "email" | "problemType" | "reference" | "description";
+export const TICKET_FIELD_ORDER: TicketField[] = ["name", "phone", "email", "problemType", "reference", "description"];
+const fieldError: Record<TicketField, string> = { name: c.errName, phone: c.errPhone, email: c.errEmail, problemType: c.errProblem, reference: c.errReference, description: c.errDescription };
+export function ticketFieldErrors(form: Record<TicketField, string>): Partial<Record<TicketField, string>> {
+  const r = supportTicketInput.safeParse(form);
+  if (r.success) return {};
+  const out: Partial<Record<TicketField, string>> = {};
+  for (const i of r.error.issues) { const f = i.path[0] as TicketField; if (f in fieldError) out[f] = fieldError[f]; }
+  return out;
+}
+
+export const ticketUpdateInput = z.object({
+  id: z.string().uuid(),
+  status: z.enum(TICKET_STATUSES),
+  adminNotes: z.string().trim().max(2000).optional().transform(v => v || null),
+});
+
+// Admin "Regenerate Receipt" is offered only for an existing LIVE, successful, verified donation.
+export function canRegenerateReceipt(r: { mode: string; status: string; verified_at: string | null }) {
+  return r.mode === "live" && r.status === "success" && Boolean(r.verified_at);
+}
+
+export const donationLookupInput = z.object({ reference: z.string().trim().min(4).max(100) });
+
+const today = () => new Date().toISOString().slice(0, 10);
+export const manualDonationInput = z.object({
+  ticketId: z.string().uuid().optional(),
+  name: donationNameInput,
+  moneyDonorName: z.string().trim().max(80).optional().transform(v => v || null),
+  address: donationAddressInput,
+  phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),
+  email: z.union([z.literal(""), z.string().trim().email().max(120)]).optional().transform(v => v ?? ""),
+  amount: z.coerce.number().positive().max(MAX_DONATION_RUPEES).refine(n => Math.round(n * 100) === n * 100, "Max 2 decimals"),
+  category: donationPurposeInput,
+  paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !Number.isNaN(Date.parse(d)) && d <= today(), "Payment date cannot be in the future"),
+  payuId: z.string().trim().regex(/^[0-9]{6,20}$/, "PayU ID (mihpayid) must be 6–20 digits"),
+  attested: z.literal(true, { errorMap: () => ({ message: "Confirm that you checked this payment in PayU" }) }),
+});
+
+/** Blocks a manual record when the PayU ID already belongs to any donation. */
+export function duplicatePayuMessage(existing: { txnid: string } | null) {
+  return existing ? `This PayU ID is already recorded on donation ${existing.txnid}. Use Regenerate Receipt on that record instead.` : null;
+}

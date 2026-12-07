@@ -700,3 +700,46 @@ export const donationSuccessContent = {
   trust: "શ્રી જોટાણા કેળવણી મંડળ, જોટાણા",
   event: "અમૃત મહોત્સવ ૨૦૨૬ | ૧૯૫૨–૨૦૨૬",
 } as const;
+
+// Donor payment/receipt support tickets: every donor-facing string is English first, then " – " and Gujarati.
+const bi = (en: string, gu: string) => `${en} – ${gu}`;
+export const supportTicketContent = {
+  heading: bi("Payment or Receipt Problem?", "પેમેન્ટ અથવા રસીદ સંબંધિત સમસ્યા?"),
+  intro: bi(
+    "Use this form if you paid but did not receive a receipt, your payment status did not update, the amount was deducted but the payment shows failed or pending, or you have another payment issue. Submitting creates a support ticket and the SJKM team will investigate.",
+    "જો આપે ચુકવણી કરી હોય પણ રસીદ ન મળી હોય, ચુકવણીની સ્થિતિ અપડેટ ન થઈ હોય, રકમ કપાઈ ગઈ હોય પણ ચુકવણી નિષ્ફળ અથવા બાકી દેખાતી હોય, અથવા અન્ય કોઈ ચુકવણી સમસ્યા હોય તો આ ફોર્મ ભરો. ફોર્મ મોકલવાથી ટિકિટ બનશે અને SJKM ટીમ તપાસ કરશે.",
+  ),
+  open: bi("Report a problem", "સમસ્યા જણાવો"),
+  notPayment: bi("This form does not take or confirm any payment.", "આ ફોર્મ કોઈ ચુકવણી લેતું કે પુષ્ટિ કરતું નથી."),
+  name: bi("Donor Full Name", "દાતાનું પૂરું નામ"),
+  namePlaceholder: bi("Enter full name", "પૂરું નામ લખો"),
+  phone: bi("Mobile Number (10 digits)", "મોબાઇલ નંબર (10 અંક)"),
+  phonePlaceholder: bi("10-digit mobile number", "10 અંકનો મોબાઇલ નંબર"),
+  email: bi("Email (optional)", "ઇમેઇલ (વૈકલ્પિક)"),
+  emailPlaceholder: bi("name@example.com", "ઇમેઇલ સરનામું"),
+  problemType: bi("Problem Type", "સમસ્યાનો પ્રકાર"),
+  problemPlaceholder: bi("Select problem type", "સમસ્યાનો પ્રકાર પસંદ કરો"),
+  reference: bi("Transaction ID / PayU Reference (optional)", "ટ્રાન્ઝેક્શન ID / PayU સંદર્ભ (વૈકલ્પિક)"),
+  referencePlaceholder: bi("e.g. SJKM… or PayU ID", "ઉદા. SJKM… અથવા PayU ID"),
+  description: bi("Problem Description (optional)", "સમસ્યાનું વર્ણન (વૈકલ્પિક)"),
+  descriptionPlaceholder: bi("Describe what happened", "શું થયું તે લખો"),
+  submit: bi("Submit Ticket", "ટિકિટ મોકલો"),
+  submitting: bi("Submitting…", "મોકલાઈ રહ્યું છે…"),
+  errName: bi("Please enter your full name (at least 2 letters).", "કૃપા કરીને આપનું પૂરું નામ લખો (ઓછામાં ઓછા 2 અક્ષર)."),
+  errPhone: bi("Please enter a valid 10-digit mobile number.", "કૃપા કરીને માન્ય 10 અંકનો મોબાઇલ નંબર લખો."),
+  errEmail: bi("Please enter a valid email or leave it blank.", "કૃપા કરીને માન્ય ઇમેઇલ લખો અથવા ખાલી રાખો."),
+  errProblem: bi("Please select a problem type.", "કૃપા કરીને સમસ્યાનો પ્રકાર પસંદ કરો."),
+  errReference: bi("Reference must be 100 characters or fewer.", "સંદર્ભ 100 અક્ષર સુધી જ હોવો જોઈએ."),
+  errDescription: bi("Description must be 1000 characters or fewer.", "વર્ણન 1000 અક્ષર સુધી જ હોવું જોઈએ."),
+  errSubmit: bi("The ticket could not be submitted. Please try again or call the helpline.", "ટિકિટ મોકલી શકાઈ નહીં. કૃપા કરીને ફરી પ્રયાસ કરો અથવા હેલ્પલાઇન પર ફોન કરો."),
+  doneTitle: bi("Ticket submitted", "ટિકિટ મોકલાઈ ગઈ"),
+  doneNumber: bi("Your ticket number", "આપનો ટિકિટ નંબર"),
+  doneBody: bi("Please save this ticket number. The SJKM team will investigate and contact you.", "કૃપા કરીને આ ટિકિટ નંબર સાચવી રાખો. SJKM ટીમ તપાસ કરીને આપનો સંપર્ક કરશે."),
+  problemTypes: {
+    receipt_not_received: bi("Payment successful but receipt not received", "ચુકવણી સફળ પણ રસીદ મળી નથી"),
+    deducted_not_updated: bi("Amount deducted but payment not updated", "રકમ કપાઈ પણ ચુકવણી અપડેટ થઈ નથી"),
+    payment_pending: bi("Payment pending", "ચુકવણી બાકી દેખાય છે"),
+    failed_but_deducted: bi("Payment failed but amount deducted", "ચુકવણી નિષ્ફળ પણ રકમ કપાઈ"),
+    other: bi("Other", "અન્ય"),
+  },
+} as const;

@@ -70,6 +70,9 @@ export type Database = {
           donor_name: string
           donor_phone: string
           id: string
+          manual_created_at: string | null
+          manual_created_by: string | null
+          manual_created_by_email: string | null
           mode: string
           money_donor_name: string | null
           payment_date: string | null
@@ -96,6 +99,9 @@ export type Database = {
           donor_name: string
           donor_phone: string
           id?: string
+          manual_created_at?: string | null
+          manual_created_by?: string | null
+          manual_created_by_email?: string | null
           mode?: string
           money_donor_name?: string | null
           payment_date?: string | null
@@ -121,6 +127,9 @@ export type Database = {
           donor_name?: string
           donor_phone?: string
           id?: string
+          manual_created_at?: string | null
+          manual_created_by?: string | null
+          manual_created_by_email?: string | null
           mode?: string
           money_donor_name?: string | null
           payment_date?: string | null
@@ -207,6 +216,55 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      support_tickets: {
+        Row: {
+          admin_notes: string | null
+          created_at: string
+          description: string | null
+          donor_email: string | null
+          donor_name: string
+          donor_phone: string
+          id: string
+          problem_type: string
+          reference: string | null
+          status: string
+          ticket_number: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          created_at?: string
+          description?: string | null
+          donor_email?: string | null
+          donor_name: string
+          donor_phone: string
+          id?: string
+          problem_type: string
+          reference?: string | null
+          status?: string
+          ticket_number?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          created_at?: string
+          description?: string | null
+          donor_email?: string | null
+          donor_name?: string
+          donor_phone?: string
+          id?: string
+          problem_type?: string
+          reference?: string | null
+          status?: string
+          ticket_number?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {

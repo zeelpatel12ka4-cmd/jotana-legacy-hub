@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ReceiptButton } from "@/components/donation-receipt";
+import { donationPurposes, supportTicketContent } from "@/lib/event-content";
+import { TICKET_STATUSES, ticketStatusLabel } from "@/lib/support-ticket";
+import { createManualDonation, findDonationForTicket, listSupportTickets, updateSupportTicket } from "@/lib/support-ticket.functions";
+
+type Ticket = Awaited<ReturnType<typeof listSupportTickets>>[number];
+const when = (s: string) => new Date(s).toLocaleString("en-IN");
+const problem = (p: string) => (supportTicketContent.problemTypes as Record<string, string>)[p]?.split(" – ")[0] ?? p;
+
+export function AdminSupportTickets() {
+  const list = useServerFn(listSupportTickets);
+  const q = useQuery({ queryKey: ["admin-tickets"], queryFn: () => list() });
+  const [open, setOpen] = useState<Ticket | null>(null);
+  if (q.isLoading) return <p className="mt-4">Loading tickets…</p>;
+  if (q.isError || !q.data) return <p role="alert" className="mt-4 text-destructive">Tickets could not be loaded.</p>;
+  return <div className="mt-4 grid gap-3">
+    <p className="text-sm text-muted-foreground">Tickets are donor reports only. They never change donation records or prove payment.</p>
+    {q.data.length === 0 ? <p className="text-muted-foreground">No support tickets yet.</p> : q.data.map(t => (
+      <article key={t.id} className="grid gap-2 rounded-lg border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="min-w-0 text-sm leading-6 [overflow-wrap:anywhere]">
+          <p className="text-base font-bold">{t.ticket_number} · {ticketStatusLabel[t.status as keyof typeof ticketStatusLabel] ?? t.status}</p>
+          <p>{t.donor_name} · {t.donor_phone}</p>
+          <p className="text-muted-foreground">{problem(t.problem_type)} · {when(t.created_at)}</p>
+        </div>
+        <Button variant="outline" className="min-h-11" onClick={() => setOpen(t)}>Open</Button>
+      </article>
+    ))}
+    <Dialog open={open !== null} onOpenChange={o => { if (!o) setOpen(null); }}>
+      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+        {open ? <TicketDetail key={open.id} t={open} onDone={() => setOpen(null)} /> : null}
+      </DialogContent>
+    </Dialog>
+  </div>;
+}
+
+function TicketDetail({ t, onDone }: { t: Ticket; onDone: () => void }) {
+  const qc = useQueryClient();
+  const update = useServerFn(updateSupportTicket);
+  const find = useServerFn(findDonationForTicket);
+  const [status, setStatus] = useState(t.status);
+  const [notes, setNotes] = useState(t.admin_notes ?? "");
+  const [ref, setRef] = useState(t.reference ?? "");
+  const save = useMutation({ mutationFn: () => update({ data: { id: t.id, status: status as (typeof TICKET_STATUSES)[number], adminNotes: notes } }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-tickets"] }); onDone(); } });
+  const lookup = useMutation({ mutationFn: () => find({ data: { reference: ref } }) });
+  const [manual, setManual] = useState(false);
+  return <>
+    <DialogHeader><DialogTitle>{t.ticket_number}</DialogTitle><DialogDescription>Submitted {when(t.created_at)}</DialogDescription></DialogHeader>
+    <dl className="grid gap-2 text-sm [overflow-wrap:anywhere]">
+      <div><dt className="font-medium text-muted-foreground">Donor</dt><dd>{t.donor_name} · {t.donor_phone}{t.donor_email ? ` · ${t.donor_email}` : ""}</dd></div>
+      <div><dt className="font-medium text-muted-foreground">Problem</dt><dd>{problem(t.problem_type)}</dd></div>
+      <div><dt className="font-medium text-muted-foreground">Reference given</dt><dd>{t.reference || "—"}</dd></div>
+      <div><dt className="font-medium text-muted-foreground">Description</dt><dd className="whitespace-pre-wrap">{t.description || "—"}</dd></div>
+    </dl>
+    <section className="grid gap-2 rounded-md border p-3">
+      <p className="font-bold">Find existing donation</p>
+      <div className="flex flex-wrap gap-2"><Input aria-label="Transaction ID or PayU ID" className="min-h-11 flex-1" value={ref} onChange={e => setRef(e.target.value)} placeholder="SJKM… or PayU ID" />
+        <Button variant="outline" className="min-h-11" disabled={lookup.isPending || ref.trim().length < 4} onClick={() => lookup.mutate()}>Search</Button></div>
+      {lookup.isError ? <p role="alert" className="text-sm text-destructive">Lookup failed.</p> : null}
+      {lookup.isSuccess && !lookup.data ? <p className="text-sm">No matching donation record. Verify the payment in PayU, then use Create Manual Donation Record.</p> : null}
+      {lookup.data ? <div className="text-sm">
+        <p>{lookup.data.txnid} · ₹{lookup.data.amount.toLocaleString("en-IN")} · {lookup.data.mode} · {lookup.data.status}{lookup.data.verification_source === "manual_admin" ? " · Manual record" : ""}</p>
+        {lookup.data.eligible ? <div className="mt-2"><ReceiptButton txnid={lookup.data.txnid} receiptNumber={lookup.data.receipt_number} label="Regenerate Receipt" /></div>
+          : <p className="mt-1 text-muted-foreground">Regenerate Receipt is available only for LIVE, successful, verified donations.</p>}
+      </div> : null}
+      <Button variant="outline" className="min-h-11" onClick={() => setManual(m => !m)}>{manual ? "Hide manual record form" : "Create Manual Donation Record"}</Button>
+      {manual ? <ManualDonationForm ticket={t} /> : null}
+    </section>
+    <label className="grid gap-1 text-sm font-medium">Status
+      <select value={status} onChange={e => setStatus(e.target.value)} className="min-h-11 rounded-md border border-input bg-background px-3">{TICKET_STATUSES.map(s => <option key={s} value={s}>{ticketStatusLabel[s]}</option>)}</select></label>
+    <label className="grid gap-1 text-sm font-medium">Internal admin notes
+      <textarea rows={3} maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2" /></label>
+    {save.isError ? <p role="alert" className="text-sm text-destructive">Ticket could not be saved.</p> : null}
+    <Button className="min-h-11" disabled={save.isPending} onClick={() => save.mutate()}>Save ticket</Button>
+  </>;
+}
+
+function ManualDonationForm({ ticket }: { ticket: Ticket }) {
+  const create = useServerFn(createManualDonation);
+  const qc = useQueryClient();
+  const [f, setF] = useState({ name: ticket.donor_name, moneyDonorName: "", address: "", phone: ticket.donor_phone, email: ticket.donor_email ?? "", amount: "", category: donationPurposes[0] as string, paymentDate: "", payuId: "" });
+  const [attested, setAttested] = useState(false);
+  const m = useMutation({ mutationFn: () => create({ data: { ...f, ticketId: ticket.id, attested } as never }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-dashboard"] }) });
+  const inp = (k: keyof typeof f, label: string, extra: Record<string, unknown> = {}) => <label className="grid gap-1 text-sm font-medium">{label}
+    <Input className="min-h-11" value={f[k]} onChange={e => setF(p => ({ ...p, [k]: e.target.value }))} {...extra} /></label>;
+  if (m.data) return <p role="status" className="rounded-md border border-primary p-3 text-sm">Manual record {m.data.txnid} created{m.data.receiptNumber ? ` with receipt ${m.data.receiptNumber}` : " — receipt not issued yet; retry from Online records"}. You can now mark the ticket Resolved.</p>;
+  return <div className="grid gap-3 rounded-md border border-destructive/50 p-3">
+    <p className="text-sm font-bold text-destructive">Only for payments you have personally confirmed as successful in the PayU dashboard. This creates a LIVE donation marked "Manual (admin-verified)" and issues a real receipt.</p>
+    {inp("payuId", "PayU ID (mihpayid) *", { inputMode: "numeric" })}
+    {inp("amount", "Amount (₹) exactly as in PayU *", { inputMode: "decimal" })}
+    {inp("paymentDate", "Payment date *", { type: "date" })}
+    <label className="grid gap-1 text-sm font-medium">Purpose *
+      <select value={f.category} onChange={e => setF(p => ({ ...p, category: e.target.value }))} className="min-h-11 rounded-md border border-input bg-background px-3">{donationPurposes.map(p => <option key={p}>{p}</option>)}</select></label>
+    {inp("name", "Donor name (receipt) *")}
+    {inp("moneyDonorName", "Money donor name (optional)")}
+    {inp("phone", "Mobile *", { inputMode: "numeric", maxLength: 10 })}
+    {inp("email", "Email (optional)", { type: "email" })}
+    <label className="grid gap-1 text-sm font-medium">Address *
+      <textarea rows={3} maxLength={300} value={f.address} onChange={e => setF(p => ({ ...p, address: e.target.value }))} className="rounded-md border border-input bg-background px-3 py-2" /></label>
+    <label className="flex items-start gap-2 text-sm font-medium"><input type="checkbox" className="mt-1 h-5 w-5" checked={attested} onChange={e => setAttested(e.target.checked)} />I confirm I checked this payment in the PayU dashboard and it shows a successful captured payment for this exact amount.</label>
+    {m.isError ? <p role="alert" className="text-sm text-destructive">{m.error instanceof Error ? m.error.message : "Could not create record"}</p> : null}
+    <Button className="min-h-11" disabled={!attested || m.isPending} onClick={() => m.mutate()}>Create record and issue receipt</Button>
+  </div>;
+}
