@@ -49,3 +49,10 @@ describe("offline collections", () => {
     expect(collectionActionInput.safeParse({ id, action: "verify" }).success).toBe(true);
   });
 });
+
+import { isOfflineAdminRecord } from "./admin-donations";
+test("offline admin receipts are offline; PayU UPI stays online", () => {
+  expect(isOfflineAdminRecord({ verification_source: "offline_admin" })).toBe(true);
+  expect(isOfflineAdminRecord({ verification_source: "verify_payment", payu_payment_mode: "UPI" })).toBe(false);
+  expect(isOfflineAdminRecord({ verification_source: "manual_admin" })).toBe(false);
+});

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { assertAdmin, collectionActionInput, followUpUpdateInput, recordCollectionInput, summarizeCollections, summarizeInterests, summarizeOnline } from "./admin-donations";
+import { assertAdmin, collectionActionInput, isOfflineAdminRecord, followUpUpdateInput, recordCollectionInput, summarizeCollections, summarizeInterests, summarizeOnline } from "./admin-donations";
 
 type Ctx = { supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: unknown }> }; userId: string };
 async function requireAdmin(context: Ctx) {
@@ -42,7 +42,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" })
     // Outstanding/excess must be per-interest sums, not derived from the grand totals.
     offlineSummary.outstanding = interestRows.reduce((t, r) => t + r.collection.outstanding, 0);
     offlineSummary.excess = interestRows.reduce((t, r) => t + r.collection.excess, 0);
-    return { online: onlineRows, onlineSummary: summarizeOnline(onlineRows), interests: interestRows, interestSummary: summarizeInterests(interestRows), offlineSummary };
+    return { online: onlineRows, onlineSummary: summarizeOnline(onlineRows.filter(r => !isOfflineAdminRecord(r))), interests: interestRows, interestSummary: summarizeInterests(interestRows), offlineSummary };
   });
 
 export const updateInterestStatus = createServerFn({ method: "POST" })

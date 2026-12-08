@@ -9,6 +9,9 @@ export type InterestRow = { expected_amount: number | string };
 
 // Received total counts only PayU-verified successes in live mode. Test-mode successes are reported separately
 // and offline interests are never part of any received figure.
+// Offline admin receipts are identified by verification_source, never by payment method (PayU UPI stays online).
+export const isOfflineAdminRecord = (r: { verification_source?: string | null }) => r.verification_source === "offline_admin";
+
 export function summarizeOnline(rows: OnlineRow[]) {
   const verified = rows.filter(r => r.status === "success" && Boolean(r.verified_at));
   const sum = (xs: OnlineRow[]) => xs.reduce((t, r) => t + Number(r.amount), 0);
