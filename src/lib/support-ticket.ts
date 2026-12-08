@@ -74,3 +74,32 @@ export const manualDonationInput = z.object({
 export function duplicatePayuMessage(existing: { txnid: string } | null) {
   return existing ? `This PayU ID is already recorded on donation ${existing.txnid}. Use Regenerate Receipt on that record instead.` : null;
 }
+
+// Standalone admin offline donation (funds already received). Never a PayU transaction.
+export const OFFLINE_METHODS = ["cash", "cheque", "bank_transfer", "upi"] as const;
+export const offlineMethodLabel: Record<(typeof OFFLINE_METHODS)[number], string> = {
+  cash: "Cash – રોકડ", cheque: "Cheque – ચેક", bank_transfer: "Bank Transfer – બેંક ટ્રાન્સફર", upi: "UPI – યુપીઆઈ",
+};
+export const offlineDonationInput = z.object({
+  name: donationNameInput,
+  moneyDonorName: z.string().trim().max(80).optional().transform(v => v || null),
+  address: donationAddressInput,
+  phone: z.string().trim().regex(/^[6-9][0-9]{9}$/),
+  email: z.union([z.literal(""), z.string().trim().email().max(120)]).optional().transform(v => v ?? ""),
+  amount: z.coerce.number().positive().max(MAX_DONATION_RUPEES).refine(n => Math.round(n * 100) === n * 100, "Max 2 decimals"),
+  category: donationPurposeInput,
+  paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !Number.isNaN(Date.parse(d)) && d <= today(), "Donation date cannot be in the future"),
+  method: z.enum(OFFLINE_METHODS),
+  reference: z.string().trim().max(100).optional().transform(v => v || null),
+  attested: z.literal(true, { errorMap: () => ({ message: "Confirm that the funds have actually been received" }) }),
+}).refine(d => d.method !== "cheque" || Boolean(d.reference), { path: ["reference"], message: "Cheque number is required for cheque donations" });
+
+/** Click-to-chat thank-you only; WhatsApp cannot attach files, so the admin attaches the downloaded PDF manually. */
+export function offlineThankYouWhatsappUrl(phone: string, name: string, receiptNumber: string | null) {
+  const d = phone.replace(/\D/g, "").replace(/^(91|0)(?=[6-9]\d{9}$)/, "");
+  if (!/^[6-9]\d{9}$/.test(d)) return null;
+  const text = [`Namaste ${name} – નમસ્તે ${name},`,
+    `Thank you for your donation to Shree Jotana Kelavani Mandal.${receiptNumber ? ` Receipt No. ${receiptNumber}.` : ""} – શ્રી જોટાણા કેળવણી મંડળને આપેલા સહયોગ બદલ આભાર.`,
+    "We will share your receipt PDF in this chat. – આપની રસીદ PDF આ ચેટમાં મોકલીશું."].join("\n\n");
+  return `https://wa.me/91${d}?text=${encodeURIComponent(text)}`;
+}

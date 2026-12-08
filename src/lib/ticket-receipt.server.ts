@@ -8,7 +8,7 @@ export async function eligibleReceipt(db: Admin, txnid: string) {
   const { data: number, error } = await db.rpc("issue_donation_receipt", { _txnid: txnid });
   if (error || !number) return null;
   const { data: row } = await db.from("donations")
-    .select("receipt_number, receipt_issued_at, donor_name, money_donor_name, payment_date, donor_address, donor_phone, category, amount, txnid, payu_mihpayid, payu_payment_mode, verified_at, mode")
+    .select("receipt_number, receipt_issued_at, donor_name, money_donor_name, payment_date, donor_address, donor_phone, category, amount, txnid, payu_mihpayid, payu_payment_mode, offline_payment_method, offline_payment_reference, verified_at, mode")
     .eq("txnid", txnid).eq("status", "success").eq("mode", "live").not("verified_at", "is", null).maybeSingle();
   if (!row?.receipt_number) return null;
   return { ...row, receipt_number: row.receipt_number, amount: Number(row.amount) };

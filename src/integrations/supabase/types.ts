@@ -75,6 +75,8 @@ export type Database = {
           manual_created_by_email: string | null
           mode: string
           money_donor_name: string | null
+          offline_payment_method: string | null
+          offline_payment_reference: string | null
           payment_date: string | null
           payu_mihpayid: string | null
           payu_payment_mode: string | null
@@ -104,6 +106,8 @@ export type Database = {
           manual_created_by_email?: string | null
           mode?: string
           money_donor_name?: string | null
+          offline_payment_method?: string | null
+          offline_payment_reference?: string | null
           payment_date?: string | null
           payu_mihpayid?: string | null
           payu_payment_mode?: string | null
@@ -132,6 +136,8 @@ export type Database = {
           manual_created_by_email?: string | null
           mode?: string
           money_donor_name?: string | null
+          offline_payment_method?: string | null
+          offline_payment_reference?: string | null
           payment_date?: string | null
           payu_mihpayid?: string | null
           payu_payment_mode?: string | null

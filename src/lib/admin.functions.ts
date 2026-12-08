@@ -24,7 +24,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" })
     await requireAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [online, interests, collections] = await Promise.all([
-      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status, verification_source")
+      supabaseAdmin.from("donations").select("txnid, amount, category, donor_name, donor_email, donor_phone, status, mode, payu_mihpayid, payu_payment_mode, verified_at, receipt_number, receipt_issued_at, receipt_delivery_status, verification_source, offline_payment_method, offline_payment_reference")
         .order("created_at", { ascending: false }).limit(500),
       supabaseAdmin.from("donation_interests").select("id, donor_name, donor_phone, donor_email, category, expected_amount, preferred_method, city, message, follow_up_status, created_at")
         .order("created_at", { ascending: false }).limit(500),
@@ -131,7 +131,7 @@ export const getDonationReceipt = createServerFn({ method: "POST" })
     const { issueAndDeliverReceipt, deliverReceipt } = await import("./receipt-email.server");
     const num = await issueAndDeliverReceipt(supabaseAdmin, data.txnid);
     if (!num) throw new Error("Receipt is available only for PayU-verified successful donations");
-    const { data: row } = await supabaseAdmin.from("donations").select("receipt_number, receipt_issued_at, receipt_delivery_status, donor_name, money_donor_name, payment_date, donor_email, donor_phone, donor_address, category, amount, txnid, payu_mihpayid, payu_payment_mode, verified_at, mode").eq("txnid", data.txnid).single();
+    const { data: row } = await supabaseAdmin.from("donations").select("receipt_number, receipt_issued_at, receipt_delivery_status, donor_name, money_donor_name, payment_date, donor_email, donor_phone, donor_address, category, amount, txnid, payu_mihpayid, payu_payment_mode, offline_payment_method, offline_payment_reference, verified_at, mode").eq("txnid", data.txnid).single();
     if (!row) throw new Error("Not found");
     const receipt = { ...row, receipt_number: num, amount: Number(row.amount) };
     let delivery = row.receipt_delivery_status;

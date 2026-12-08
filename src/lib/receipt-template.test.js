@@ -37,4 +37,9 @@ describe("approved receipt data mapping", () => {
     expect(RECEIPT_PAGE.widthMm).toBe(297);
     expect(RECEIPT_PAGE.heightMm).toBe(210);
   });
+});describe("offline receipt payment detail", () => {
+  test("shows offline method and cheque number instead of PayU", () => {
+    const v = values({ ...receipt, payu_mihpayid: null, payu_payment_mode: null, offline_payment_method: "cheque", offline_payment_reference: "004512" });
+    expect(v.payment).toBe("ચેક / Cheque · 004512");
+  });
 });

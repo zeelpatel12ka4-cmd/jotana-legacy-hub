@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAdmin } from "./admin-donations";
-import { canRegenerateReceipt, donationLookupInput, duplicatePayuMessage, manualDonationInput, supportTicketInput, ticketUpdateInput } from "./support-ticket";
+import { canRegenerateReceipt, donationLookupInput, duplicatePayuMessage, manualDonationInput, offlineDonationInput, supportTicketInput, ticketUpdateInput } from "./support-ticket";
 import { newTxnId } from "./payu-hash";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
@@ -156,4 +156,27 @@ export const lookupTicketReceipt = createServerFn({ method: "POST" })
     const { eligibleReceipt } = await import("./ticket-receipt.server");
     const receipt = await eligibleReceipt(supabaseAdmin, t.receipt_txnid);
     return receipt ? { outcome, receipt } : { outcome: "not_ready" as const, receipt: null };
+  });
+
+// Admin attests offline funds were received; creates one LIVE record marked offline_admin (no PayU ID), then issues the receipt from the shared LIVE sequence.
+export const createOfflineDonation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => offlineDonationInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const now = new Date().toISOString();
+    const txnid = newTxnId();
+    const email = typeof context.claims?.email === "string" ? context.claims.email : null;
+    const { error } = await supabaseAdmin.from("donations").insert({
+      txnid, amount: data.amount, category: data.category, donor_name: data.name, money_donor_name: data.moneyDonorName,
+      donor_email: data.email, donor_phone: data.phone, donor_address: data.address, status: "success", mode: "live",
+      payment_date: data.paymentDate, verified_at: now, verification_source: "offline_admin",
+      offline_payment_method: data.method, offline_payment_reference: data.reference,
+      manual_created_by: context.userId, manual_created_by_email: email, manual_created_at: now,
+    });
+    if (error) throw new Error("Offline donation could not be saved");
+    const { issueAndDeliverReceipt } = await import("./receipt-email.server");
+    const receiptNumber = await issueAndDeliverReceipt(supabaseAdmin, txnid).catch(() => null);
+    return { txnid, receiptNumber };
   });

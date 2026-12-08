@@ -78,6 +78,13 @@
       "when": 1796645487397,
       "tag": "0010_ticket_receipt_link",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796724266615,
+      "tag": "0011_offline_admin_donations",
+      "breakpoints": true
     }
   ]
 }

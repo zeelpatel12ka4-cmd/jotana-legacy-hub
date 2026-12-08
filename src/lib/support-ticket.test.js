@@ -63,3 +63,27 @@ t2("ticket receipt actions only for LIVE successful verified donations", () => {
   e2(target({ ...ok, verified_at: null })).toBe(null);
   e2(target(null)).toBe(null);
 });
+
+import { offlineDonationInput, offlineThankYouWhatsappUrl } from "./support-ticket";
+describe("offline admin donation", () => {
+  const base = { name: "Dhaval Patel", phone: "9876543210", email: "", address: "12 Station Road, Jotana", amount: "501", category: donationPurposes[0], paymentDate: "2026-12-01", method: "cash", reference: "", attested: true };
+  test("requires confirmation that funds were received", () => {
+    expect(offlineDonationInput.safeParse(base).success).toBe(true);
+    expect(offlineDonationInput.safeParse({ ...base, attested: false }).success).toBe(false);
+  });
+  test("cheque requires a cheque number; only the four methods are allowed", () => {
+    expect(offlineDonationInput.safeParse({ ...base, method: "cheque" }).success).toBe(false);
+    expect(offlineDonationInput.safeParse({ ...base, method: "cheque", reference: "004512" }).success).toBe(true);
+    expect(offlineDonationInput.safeParse({ ...base, method: "payu" }).success).toBe(false);
+  });
+  test("rejects future date and bad mobile", () => {
+    expect(offlineDonationInput.safeParse({ ...base, paymentDate: "2999-01-01" }).success).toBe(false);
+    expect(offlineDonationInput.safeParse({ ...base, phone: "12345" }).success).toBe(false);
+  });
+  test("WhatsApp link opens donor chat without any receipt link", () => {
+    const url = offlineThankYouWhatsappUrl("9876543210", "Dhaval", "SJKM-R-000010");
+    expect(url.startsWith("https://wa.me/919876543210?text=")).toBe(true);
+    expect(decodeURIComponent(url.split("?text=")[1])).not.toContain("http");
+    expect(offlineThankYouWhatsappUrl("123", "x", null)).toBe(null);
+  });
+});

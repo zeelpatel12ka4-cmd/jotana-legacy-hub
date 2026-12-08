@@ -7,8 +7,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ReceiptButton } from "@/components/donation-receipt";
 import { donationPurposes, supportTicketContent } from "@/lib/event-content";
 import { ticketReceiptCopy, ticketReceiptWhatsappUrl } from "@/lib/ticket-receipt";
-import { TICKET_STATUSES, ticketReceiptTarget, ticketStatusLabel } from "@/lib/support-ticket";
-import { createManualDonation, createTicketReceiptLink, findDonationForTicket, revokeTicketReceiptLink, listSupportTickets, updateSupportTicket } from "@/lib/support-ticket.functions";
+import { OFFLINE_METHODS, offlineMethodLabel, offlineThankYouWhatsappUrl, TICKET_STATUSES, ticketReceiptTarget, ticketStatusLabel } from "@/lib/support-ticket";
+import { createManualDonation, createOfflineDonation, createTicketReceiptLink, findDonationForTicket, revokeTicketReceiptLink, listSupportTickets, updateSupportTicket } from "@/lib/support-ticket.functions";
 
 type Ticket = Awaited<ReturnType<typeof listSupportTickets>>[number];
 const when = (s: string) => new Date(s).toLocaleString("en-IN");
@@ -153,5 +153,47 @@ function TicketShare({ t, txnid }: { t: Ticket; txnid: string }) {
     <p className="text-muted-foreground">{ticketReceiptCopy.manualSend}</p>
     {t.receipt_txnid && !t.receipt_link_revoked_at ? <Button variant="outline" className="min-h-11" disabled={stop.isPending} onClick={() => stop.mutate()}>Revoke link</Button> : null}
     {err ? <p role="alert" className="text-destructive">{err}</p> : null}
+  </div>;
+}
+
+// Standalone admin record of offline funds already received (no PayU). Receipt uses the same PDF and LIVE number sequence.
+export function OfflineDonationForm() {
+  const create = useServerFn(createOfflineDonation);
+  const qc = useQueryClient();
+  const blank = { name: "", moneyDonorName: "", address: "", phone: "", email: "", amount: "", category: donationPurposes[0] as string, paymentDate: "", method: "cash" as (typeof OFFLINE_METHODS)[number], reference: "" };
+  const [f, setF] = useState(blank);
+  const [attested, setAttested] = useState(false);
+  const m = useMutation({ mutationFn: () => create({ data: { ...f, attested } as never }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-dashboard"] }) });
+  const inp = (k: "name" | "moneyDonorName" | "phone" | "email" | "amount" | "paymentDate" | "reference", label: string, extra: Record<string, unknown> = {}) => <label className="grid gap-1 text-sm font-medium">{label}
+    <Input className="min-h-11" value={f[k]} onChange={e => setF(p => ({ ...p, [k]: e.target.value }))} {...extra} /></label>;
+  if (m.data) {
+    const wa = offlineThankYouWhatsappUrl(f.phone, f.name, m.data.receiptNumber);
+    return <div className="grid gap-2 rounded-md border border-primary p-3 text-sm">
+      <p role="status">Offline donation saved ({m.data.txnid}). – ઓફલાઇન સહયોગ નોંધાયો. {m.data.receiptNumber ? `Receipt No. – રસીદ નંબર: ${m.data.receiptNumber}` : "Receipt not issued yet – open below to retry. – નીચે ખોલીને ફરી પ્રયાસ કરો."}</p>
+      <ReceiptButton txnid={m.data.txnid} receiptNumber={m.data.receiptNumber} label="Download PDF – PDF ડાઉનલોડ કરો" />
+      {wa ? <Button asChild variant="outline" className="min-h-11"><a href={wa} target="_blank" rel="noopener noreferrer">Open WhatsApp – વોટ્સએપ ખોલો</a></Button> : <p role="alert" className="text-destructive">Mobile number is not a valid Indian mobile. – મોબાઇલ નંબર માન્ય નથી.</p>}
+      <p className="text-muted-foreground">WhatsApp cannot attach files automatically: download the PDF first, then attach it manually in the chat. – PDF પહેલાં ડાઉનલોડ કરો અને ચેટમાં જાતે જોડો.</p>
+      <Button variant="ghost" className="min-h-11" onClick={() => { m.reset(); setF(blank); setAttested(false); }}>Record another – બીજું નોંધો</Button>
+    </div>;
+  }
+  return <div className="grid gap-3 rounded-md border p-3">
+    <p className="text-sm font-bold">Only for money the trust has actually received (cash, cheque, bank transfer or UPI). This creates a real LIVE donation marked "Offline (admin-recorded)" and issues a receipt. No PayU transaction is created. – ફક્ત ખરેખર મળેલી રકમ માટે.</p>
+    {inp("name", "Donor full name (receipt) – દાતાનું પૂરું નામ *")}
+    {inp("moneyDonorName", "Money donor name (optional) – રકમ આપનારનું નામ")}
+    {inp("phone", "Mobile – મોબાઇલ *", { inputMode: "numeric", maxLength: 10 })}
+    {inp("email", "Email (optional) – ઇમેઇલ", { type: "email" })}
+    <label className="grid gap-1 text-sm font-medium">Address – સરનામું *
+      <textarea rows={3} maxLength={300} value={f.address} onChange={e => setF(p => ({ ...p, address: e.target.value }))} className="rounded-md border border-input bg-background px-3 py-2" /></label>
+    {inp("amount", "Amount (₹) – રકમ *", { inputMode: "decimal" })}
+    {inp("paymentDate", "Donation date – તારીખ *", { type: "date" })}
+    <label className="grid gap-1 text-sm font-medium">Payment method – ચુકવણી પદ્ધતિ *
+      <select value={f.method} onChange={e => setF(p => ({ ...p, method: e.target.value as typeof p.method }))} className="min-h-11 rounded-md border border-input bg-background px-3">{OFFLINE_METHODS.map(x => <option key={x} value={x}>{offlineMethodLabel[x]}</option>)}</select></label>
+    {f.method !== "cash" ? inp("reference", f.method === "cheque" ? "Cheque number – ચેક નંબર *" : "Payment reference (optional) – સંદર્ભ") : null}
+    <label className="grid gap-1 text-sm font-medium">Purpose – હેતુ *
+      <select value={f.category} onChange={e => setF(p => ({ ...p, category: e.target.value }))} className="min-h-11 rounded-md border border-input bg-background px-3">{donationPurposes.map(p => <option key={p}>{p}</option>)}</select></label>
+    <label className="flex items-start gap-2 text-sm font-medium"><input type="checkbox" className="mt-1 h-5 w-5" checked={attested} onChange={e => setAttested(e.target.checked)} />I confirm these funds have actually been received by the trust. – હું પુષ્ટિ કરું છું કે આ રકમ ખરેખર મળી ગઈ છે.</label>
+    {m.isError ? <p role="alert" className="text-sm text-destructive">{m.error instanceof Error ? m.error.message : "Could not save"}</p> : null}
+    <Button className="min-h-11" disabled={!attested || m.isPending} onClick={() => m.mutate()}>{m.isPending ? "Saving… – સાચવી રહ્યા છીએ…" : "Save donation and issue receipt – સાચવો અને રસીદ બનાવો"}</Button>
   </div>;
 }
