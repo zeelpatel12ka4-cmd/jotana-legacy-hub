@@ -53,8 +53,8 @@ export async function downloadReceiptPdf(sheet: HTMLDivElement, number: string) 
   fitFields(sheet);
   const [{ toPng, getFontEmbedCSS }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
   const fontEmbedCSS = await getFontEmbedCSS(sheet);
-  const png = await toPng(sheet, { fontEmbedCSS, pixelRatio: 3, width: RECEIPT_PAGE.widthPx, height: RECEIPT_PAGE.heightPx, backgroundColor: getComputedStyle(sheet).backgroundColor });
-  const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  pdf.addImage(png, "PNG", 0, 0, RECEIPT_PAGE.widthMm, RECEIPT_PAGE.heightMm);
+  const png = await toPng(sheet, { fontEmbedCSS, pixelRatio: 2, width: RECEIPT_PAGE.widthPx, height: RECEIPT_PAGE.heightPx, backgroundColor: getComputedStyle(sheet).backgroundColor });
+  const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+  pdf.addImage(png, "PNG", 0, 0, RECEIPT_PAGE.widthMm, RECEIPT_PAGE.heightMm, undefined, "FAST");
   pdf.save(`${number}.pdf`);
 }
