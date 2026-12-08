@@ -86,6 +86,7 @@ export const homeContent = {
   memoryTitle: "તમારી યાદો, આપણો વારસો",
   memoryIntro: "શાળા, શિક્ષકો, મિત્રો અને છાત્રાલય સાથે જોડાયેલી તમારી યાદો અને જૂના ફોટા અમારી સાથે શેર કરો.",
   contactIntro: "સામાન્ય માહિતી: 90813 88830 • વિકાસ અને સહયોગ: 90813 88831 • યાદો અને ફોટા: 90813 88832",
+  connectQrUrl: "https://sjkmjotana.org/connect",
   documentsNotice: programmeDownload.description,
   proposalPhotoNotice: "વિકાસ સંકલ્પ માટે અપલોડ કરેલું ચિત્ર — અંતિમ વિગતોની પુષ્ટિ બાકી",
 };
@@ -108,7 +109,7 @@ export const event = {
   whatsapp: ["919081388830", "919081388831", "919081388832"],
   primaryWhatsapp: "919081388831",
   storyWhatsapp: "919081388830",
-  email: "amrutpurv26@gmail.com",
+  email: "amrutparv26@gmail.com",
   instagram: "https://www.instagram.com/amrutparv26/",
   facebook: "https://www.facebook.com/profile.php?id=61594921593981",
   alumniForm: "https://tinyurl.com/Jotanaschool",

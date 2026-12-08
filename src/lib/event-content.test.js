@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { event, institutionalPhotos, connectCard, connectPosterNavigation, supportStoryMoments, memoryGallery } from "./event-content";
+import { event, homeContent, institutionalPhotos, connectCard, connectPosterNavigation, supportStoryMoments, memoryGallery } from "./event-content";
 
 describe("Final master approved facts", () => {
   test("trust-confirmed anniversary range is 1952–2026", () => {
@@ -40,4 +40,6 @@ describe("Final master approved facts", () => {
   test("poster location keeps the approved Maps link", () => { expect(connectPosterNavigation[4].href).toBe("https://maps.app.goo.gl/oxhKV8WUVWYMDqs9A"); });
   test("poster Community keeps the approved invite", () => { expect(connectPosterNavigation[5].href).toBe("https://chat.whatsapp.com/KoAWprLmNFuEzkLk6Dnd9p"); });
   test("contact categories keep their exact international numbers", () => { expect(connectCard.contacts.map(contact => contact.international)).toEqual(["919081388830", "919081388831", "919081388832"]); });
+  test("help desk email is spelled exactly amrutparv26@gmail.com", () => { expect(event.email).toBe("amrutparv26@gmail.com"); });
+  test("homepage QR opens exactly the canonical Digital Connect address", () => { expect(homeContent.connectQrUrl).toBe("https://sjkmjotana.org/connect"); });
 });

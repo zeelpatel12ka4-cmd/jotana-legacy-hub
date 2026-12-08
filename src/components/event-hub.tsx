@@ -268,7 +268,7 @@ function ShareHub({ pageUrl }: { pageUrl: string }) {
 }
 
 function EventHub() {
-  const connectUrl = "https://jotana-amrut-mahotsav-2026.lovable.app/connect";
+  const connectUrl = homeContent.connectQrUrl;
   return (
     <main id="top" className="home-hub overflow-x-hidden">
       <Header />
