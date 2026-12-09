@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { getDonorReceipt } from "@/lib/donor-receipt.functions";
 import { donateContent, donationSuccessContent as c } from "@/lib/event-content";
 import { receiptCopy } from "@/lib/receipt";
-import { ReceiptSheet, downloadReceiptPdf } from "./receipt-sheet";
+import { ReceiptSheet, downloadReceiptPdf, downloadReceiptJpeg } from "./receipt-sheet";
 
 const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(n);
 const date = (d: string) => { const [y, m, day] = d.slice(0, 10).split("-"); return y && m && day ? `${day}/${m}/${y}` : null; };
@@ -19,6 +19,13 @@ export function DonationSuccess({ txnid }: { txnid: string }) {
   const sheet = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [jpegBusy, setJpegBusy] = useState(false);
+  const [jpegError, setJpegError] = useState("");
+  const jpeg = () => {
+    if (!sheet.current || !r) return;
+    setJpegBusy(true); setJpegError("");
+    downloadReceiptJpeg(sheet.current, r.receipt_number).catch(() => setJpegError(donateContent.receiptJpegError)).finally(() => setJpegBusy(false));
+  };
   const [copied, setCopied] = useState(false);
   const pdf = () => {
     if (!sheet.current || !r) return;
@@ -57,8 +64,10 @@ export function DonationSuccess({ txnid }: { txnid: string }) {
       <div className="mt-5 flex flex-wrap gap-3 print:hidden">
         <Button className="min-h-12 h-auto whitespace-normal" disabled={busy} onClick={pdf}><Download aria-hidden="true" />{busy ? donateContent.receiptPreparing : c.receiptDownload}</Button>
         <Button variant="outline" className="min-h-12" onClick={() => window.print()}><Printer aria-hidden="true" />{donateContent.receiptPrint}</Button>
+        <Button variant="outline" className="min-h-12 h-auto whitespace-normal" disabled={jpegBusy} onClick={jpeg}><Download aria-hidden="true" />{jpegBusy ? donateContent.receiptPreparing : donateContent.receiptDownloadJpeg}</Button>
       </div>
       {error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
+      {jpegError ? <p role="alert" className="mt-3 text-sm text-destructive">{jpegError}</p> : null}
       <p className="mt-4 text-xs text-muted-foreground">{receiptCopy.note}</p>
       <div className="receipt-preview mt-5 rounded-lg border border-border bg-card"><ReceiptSheet r={r} sheetRef={sheet} /></div>
     </section> : null}

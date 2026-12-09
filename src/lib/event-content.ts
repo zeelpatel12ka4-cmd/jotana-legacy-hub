@@ -391,6 +391,8 @@ export const donateContent = {
   receiptDownload: "Download Donation Receipt (PDF)",
   receiptView: "View Donation Receipt / રસીદ જુઓ",
   receiptPrint: "Print / છાપો",
+  receiptDownloadJpeg: "Download Receipt – JPEG",
+  receiptJpegError: "JPEG રસીદ બનાવી શકાઈ નહીં. કૃપા કરીને ફરી પ્રયાસ કરો અથવા PDF ડાઉનલોડ કરો.",
   receiptNumberLabel: "Receipt No. / રસીદ નં.",
   statusRefresh: "Refresh status / સ્થિતિ ફરી તપાસો",
   successThanks: "આપનો સહયોગ મળ્યો છે. હૃદયપૂર્વક આભાર. / Your contribution has been received. Thank you.",

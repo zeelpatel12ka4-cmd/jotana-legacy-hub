@@ -58,3 +58,15 @@ export async function downloadReceiptPdf(sheet: HTMLDivElement, number: string) 
   pdf.addImage(png, "PNG", 0, 0, RECEIPT_PAGE.widthMm, RECEIPT_PAGE.heightMm, undefined, "FAST");
   pdf.save(`${number}.pdf`);
 }
+
+export async function downloadReceiptJpeg(sheet: HTMLDivElement, number: string) {
+  await loadReceiptFonts();
+  await Promise.all(Array.from(sheet.querySelectorAll("img"), image => image.decode()));
+  fitFields(sheet);
+  const { toJpeg, getFontEmbedCSS } = await import("html-to-image");
+  const fontEmbedCSS = await getFontEmbedCSS(sheet);
+  const jpeg = await toJpeg(sheet, { fontEmbedCSS, pixelRatio: 2, quality: 0.95, width: RECEIPT_PAGE.widthPx, height: RECEIPT_PAGE.heightPx, backgroundColor: "#ffffff" });
+  const link = document.createElement("a");
+  link.href = jpeg; link.download = `${number}.jpg`;
+  document.body.appendChild(link); link.click(); link.remove();
+}
