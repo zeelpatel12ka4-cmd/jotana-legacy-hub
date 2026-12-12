@@ -10,12 +10,18 @@ import { PayuRecheckButton } from "@/components/payu-recheck";
 import { canRecheckPayu } from "@/lib/payu-verification";
 import { AdminSupportTickets, OfflineDonationForm } from "@/components/admin-support-tickets";
 import { OfflineCollections } from "@/components/offline-collections";
+import { AdminAlumni } from "@/components/admin-alumni";
 import { AdminAlumniRegistrations } from "@/components/admin-alumni-registrations";
 import { FOLLOW_UP_STATUSES, isOfflineAdminRecord, summarizeCollections, summarizeInterests, summarizeOnline } from "@/lib/admin-donations";
 import { donationPurposes } from "@/lib/event-content";
 import { claimInitialAdmin, getAdminDashboard, updateInterestStatus } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: (search: Record<string, unknown>): { alumniSearch?: string; alumniYear?: string; alumniPage?: number } => ({
+    ...(typeof search["alumniSearch"] === "string" ? { alumniSearch: search["alumniSearch"] } : {}),
+    ...(typeof search["alumniYear"] === "string" ? { alumniYear: search["alumniYear"] } : {}),
+    ...(typeof search["alumniPage"] === "number" && Number.isFinite(search["alumniPage"]) ? { alumniPage: search["alumniPage"] } : {}),
+  }),
   head: () => ({ meta: [
     { title: "Donation records | SJKM committee" }, { name: "description", content: "Committee view of donation records." },
     { property: "og:title", content: "Donation records | SJKM" }, { property: "og:description", content: "Committee only." },
@@ -159,7 +165,7 @@ function AdminPage() {
         {recordList(offlineAdmin)}
         <OfflineCollections interests={d.interests} summary={d.offlineSummary} /></TabsContent>
       <TabsContent value="tickets" className="min-w-0"><AdminSupportTickets /></TabsContent>
-      <TabsContent value="posters" className="min-w-0"><AdminAlumniRegistrations /></TabsContent>
+      <TabsContent value="posters" className="min-w-0"><AdminAlumniRegistrations /><details className="mt-6"><summary>Study-year filters and paginated CSV</summary><AdminAlumni /></details></TabsContent>
     </Tabs>
   </>);
 }

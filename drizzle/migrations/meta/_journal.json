@@ -92,6 +92,13 @@
       "when": 1797074236377,
       "tag": "0012_alumni_registrations",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797075412746,
+      "tag": "0013_create_alumni_registrations",
+      "breakpoints": true
     }
   ]
 }

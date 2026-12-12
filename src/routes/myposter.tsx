@@ -1,3 +1,4 @@
+import posterCss from "@/components/poster/poster.css?url";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
@@ -17,13 +18,7 @@ import { registerAlumni } from "@/lib/alumni.functions";
 
 export const Route = createFileRoute("/myposter")({
   head: () => ({
-    links: [
-      { rel: "canonical", href: "https://sjkmjotana.org/myposter" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;800&family=Noto+Serif+Gujarati:wght@700&display=swap",
-      },
-    ],
+    links: [{ rel: "stylesheet", href: posterCss }, { rel: "canonical", href: "https://sjkmjotana.org/myposter" }, { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;600;800&family=Noto+Serif+Gujarati:wght@700&display=swap" }],
     meta: [
       { title: "અમૃત મહોત્સવ 2026 – મારું પોસ્ટર | Amrut Mahotsav Poster" },
       {
@@ -133,6 +128,7 @@ function PosterPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [website, setWebsite] = useState("");
 
   const register = useServerFn(registerAlumni);
   const save = useMutation({ mutationFn: register });
@@ -225,7 +221,7 @@ function PosterPage() {
       if (!saved) {
         const parsed = detailsSchema.parse(form);
         try {
-          const res = await save.mutateAsync({ data: parsed });
+          const res = await save.mutateAsync({ data: { ...parsed, website } });
           if (res.status === "error") {
             setSaveError(
               "વિગતો સાચવી શકાઈ નહીં; પોસ્ટર ડાઉનલોડ થશે. ફરી પ્રયાસ કરો. / Details could not be saved; your poster will download. Please try again.",
@@ -258,11 +254,8 @@ function PosterPage() {
     setTransform(NO_T);
     setSaved(null);
     setSaveError(null);
+    setWebsite("");
   };
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
 
   const preview = (
     <div className="overflow-hidden rounded-xl border-4 border-gold bg-navy shadow-card">
@@ -337,7 +330,7 @@ function PosterPage() {
   );
 
   return (
-    <div className="poster-hub min-h-screen bg-background">
+    <div className="poster-hub min-h-screen bg-background" lang={lang}>
       <header className="bg-hero text-primary-foreground">
         <div className="mx-auto flex max-w-6xl items-start justify-between gap-4 px-4 pb-14 pt-6 sm:px-6">
           <div className="min-w-0">
@@ -371,7 +364,7 @@ function PosterPage() {
 
       <main className="mx-auto -mt-8 max-w-6xl scroll-mt-4 px-4 pb-16 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:items-start">
-          <section className="rounded-xl bg-card p-5 shadow-card sm:p-6">
+          <section className="relative rounded-xl bg-card p-5 shadow-card sm:p-6">
             <form
               noValidate
               onSubmit={(e) => {
@@ -381,6 +374,19 @@ function PosterPage() {
               className="space-y-5"
             >
               <fieldset disabled={busy} className="space-y-5">
+                <div className="poster-spam-trap" aria-hidden="true" inert>
+                  <label htmlFor="poster-website">Website (leave empty)</label>
+                  <input
+                    id="poster-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    maxLength={200}
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {field("full_name", t("fullName"), {
                     autoComplete: "name",

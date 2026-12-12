@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import template from "@/assets/poster_template_1755_final.png.asset.json";
+import template from "@/assets/poster_official_route_1755.png.asset.json";
 import { POSTER_FONT, POSTER_H, POSTER_W } from "@/lib/poster";
 
 type State =
