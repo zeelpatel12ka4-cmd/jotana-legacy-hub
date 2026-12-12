@@ -85,6 +85,13 @@
       "when": 1796724266615,
       "tag": "0011_offline_admin_donations",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797074236377,
+      "tag": "0012_alumni_registrations",
+      "breakpoints": true
     }
   ]
 }

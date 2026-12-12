@@ -326,3 +326,40 @@ button { cursor: pointer; }
   .receipt-print { position: absolute; inset: 0 auto auto 0; width: 297mm; height: 210mm; print-color-adjust: exact; }
   @page { size: A4 landscape; margin: 0; }
 }
+
+/* Poster Maker (/myposter): original theme pinned to this scope only. */
+.poster-hub {
+  --radius: 0.75rem;
+  --background: oklch(0.975 0.008 85);
+  --foreground: oklch(0.22 0.07 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.07 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.07 265);
+  --primary: oklch(0.32 0.13 264);
+  --primary-foreground: oklch(0.98 0.01 85);
+  --secondary: oklch(0.95 0.03 85);
+  --secondary-foreground: oklch(0.28 0.1 265);
+  --muted: oklch(0.95 0.012 85);
+  --muted-foreground: oklch(0.47 0.04 265);
+  --accent: oklch(0.94 0.05 88);
+  --accent-foreground: oklch(0.28 0.1 265);
+  --destructive: oklch(0.55 0.21 27);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.88 0.03 85);
+  --input: oklch(0.86 0.03 85);
+  --ring: oklch(0.72 0.14 80);
+  --gold: oklch(0.8 0.14 82);
+  --gold-foreground: oklch(0.25 0.07 50);
+  --navy: oklch(0.24 0.1 266);
+  --success: oklch(0.55 0.13 150);
+  --gradient-hero: linear-gradient(160deg, oklch(0.24 0.1 266), oklch(0.34 0.15 262));
+  --gradient-gold: linear-gradient(180deg, oklch(0.88 0.12 88), oklch(0.74 0.14 75));
+  --shadow-card: 0 10px 30px -12px oklch(0.24 0.1 266 / 0.35);
+  font-family: "Noto Sans Gujarati", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.poster-hub .font-display { font-family: "Noto Serif Gujarati", "Noto Sans Gujarati", Georgia, serif; }
+.poster-hub .font-sans { font-family: "Noto Sans Gujarati", "Noto Sans", ui-sans-serif, system-ui, sans-serif; }
+@utility bg-hero { background-image: var(--gradient-hero); }
+@utility bg-gold-gradient { background-image: var(--gradient-gold); }
+@utility shadow-card { box-shadow: var(--shadow-card); }

@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      alumni_registrations: {
+        Row: {
+          consent: boolean
+          created_at: string
+          current_address: string | null
+          current_city: string | null
+          email: string | null
+          full_name: string
+          id: string
+          mobile: string
+          poster_category: string
+          study_from: number
+          study_to: number
+          updated_at: string
+          village: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent?: boolean
+          created_at?: string
+          current_address?: string | null
+          current_city?: string | null
+          email?: string | null
+          full_name: string
+          id?: string
+          mobile: string
+          poster_category?: string
+          study_from: number
+          study_to: number
+          updated_at?: string
+          village: string
+        }
+        Update: {
+          consent?: boolean
+          created_at?: string
+          current_address?: string | null
+          current_city?: string | null
+          email?: string | null
+          full_name?: string
+          id?: string
+          mobile?: string
+          poster_category?: string
+          study_from?: number
+          study_to?: number
+          updated_at?: string
+          village?: string
+        }
+        Relationships: []
+      }
       donation_interests: {
         Row: {
           category: string

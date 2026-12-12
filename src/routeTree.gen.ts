@@ -14,6 +14,7 @@ import { Route as R7f3a9c215d844e62A1b78c9d0e6f1234RouteImport } from './routes/
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConnectRouteImport } from './routes/connect'
+import { Route as MyposterRouteImport } from './routes/myposter'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as DonateIndexRouteImport } from './routes/donate.index'
@@ -46,6 +47,11 @@ const AuthRoute = AuthRouteImport.update({
 const ConnectRoute = ConnectRouteImport.update({
   id: '/connect',
   path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyposterRoute = MyposterRouteImport.update({
+  id: '/myposter',
+  path: '/myposter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupportRoute = SupportRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/myposter': typeof MyposterRoute
   '/support': typeof SupportRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/donate/receipt': typeof DonateReceiptRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/myposter': typeof MyposterRoute
   '/support': typeof SupportRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/donate/receipt': typeof DonateReceiptRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/myposter': typeof MyposterRoute
   '/support': typeof SupportRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/donate/receipt': typeof DonateReceiptRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
+    | '/myposter'
     | '/support'
     | '/admin'
     | '/donate/receipt'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
+    | '/myposter'
     | '/support'
     | '/admin'
     | '/donate/receipt'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
+    | '/myposter'
     | '/support'
     | '/_authenticated/admin'
     | '/donate/receipt'
@@ -186,6 +198,7 @@ export interface RootRouteChildren {
   R7f3a9c215d844e62A1b78c9d0e6f1234Route: typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   AuthRoute: typeof AuthRoute
   ConnectRoute: typeof ConnectRoute
+  MyposterRoute: typeof MyposterRoute
   SupportRoute: typeof SupportRoute
   DonateReceiptRoute: typeof DonateReceiptRoute
   DonateResultRoute: typeof DonateResultRoute
@@ -230,6 +243,13 @@ declare module '@tanstack/react-router' {
       path: '/connect'
       fullPath: '/connect'
       preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/myposter': {
+      id: '/myposter'
+      path: '/myposter'
+      fullPath: '/myposter'
+      preLoaderRoute: typeof MyposterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/support': {
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
     R7f3a9c215d844e62A1b78c9d0e6f1234Route,
   AuthRoute: AuthRoute,
   ConnectRoute: ConnectRoute,
+  MyposterRoute: MyposterRoute,
   SupportRoute: SupportRoute,
   DonateReceiptRoute: DonateReceiptRoute,
   DonateResultRoute: DonateResultRoute,

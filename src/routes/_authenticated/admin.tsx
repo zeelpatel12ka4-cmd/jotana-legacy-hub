@@ -10,6 +10,7 @@ import { PayuRecheckButton } from "@/components/payu-recheck";
 import { canRecheckPayu } from "@/lib/payu-verification";
 import { AdminSupportTickets, OfflineDonationForm } from "@/components/admin-support-tickets";
 import { OfflineCollections } from "@/components/offline-collections";
+import { AdminAlumniRegistrations } from "@/components/admin-alumni-registrations";
 import { FOLLOW_UP_STATUSES, isOfflineAdminRecord, summarizeCollections, summarizeInterests, summarizeOnline } from "@/lib/admin-donations";
 import { donationPurposes } from "@/lib/event-content";
 import { claimInitialAdmin, getAdminDashboard, updateInterestStatus } from "@/lib/admin.functions";
@@ -112,7 +113,7 @@ function AdminPage() {
       </select>
     </label>
     <Tabs defaultValue="online" className="mt-6 min-w-0">
-      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-4"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Online records</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger><TabsTrigger value="collections" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Offline collections</TabsTrigger><TabsTrigger value="tickets" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Donation Support Tickets</TabsTrigger></TabsList>
+      <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-5"><TabsTrigger value="online" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Online records</TabsTrigger><TabsTrigger value="offline" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Cash/Cheque interests (not received)</TabsTrigger><TabsTrigger value="collections" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Offline collections</TabsTrigger><TabsTrigger value="tickets" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Donation Support Tickets</TabsTrigger><TabsTrigger value="posters" className="min-h-12 min-w-0 whitespace-normal text-center leading-relaxed">Poster registrations</TabsTrigger></TabsList>
       <TabsContent value="online" className="min-w-0">
         <details className="mt-4 rounded-lg border p-3"><summary className="min-h-11 cursor-pointer py-2 font-bold">Create Offline Donation Receipt – ઓફલાઇન સહયોગ રસીદ બનાવો</summary><div className="mt-3"><OfflineDonationForm /></div></details>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -158,6 +159,7 @@ function AdminPage() {
         {recordList(offlineAdmin)}
         <OfflineCollections interests={d.interests} summary={d.offlineSummary} /></TabsContent>
       <TabsContent value="tickets" className="min-w-0"><AdminSupportTickets /></TabsContent>
+      <TabsContent value="posters" className="min-w-0"><AdminAlumniRegistrations /></TabsContent>
     </Tabs>
   </>);
 }

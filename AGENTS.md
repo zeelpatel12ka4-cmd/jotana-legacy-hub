@@ -38,3 +38,4 @@
 - All PayU webhook URLs share `payuWebhookPost` (`src/lib/payu-webhook-route.ts`) so aliases verify identically.
 - Shared receipt rendering overlays the approved artwork at fixed landscape dimensions for identical donor/admin PDFs; store separate money_donor_name and trusted PayU addedon date, never verification time.
 - Support tickets (`support_tickets`, server-only) never touch donations; manual records use `manual_admin` + audit columns + unique PayU ID, so they stay attested and unduplicated.
+- `/myposter` Poster Maker: renderer copied unchanged, theme scoped to `.poster-hub`, registrations in server-only `alumni_registrations`, so other routes stay untouched.
