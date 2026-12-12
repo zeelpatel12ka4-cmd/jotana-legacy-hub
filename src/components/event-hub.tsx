@@ -108,6 +108,7 @@ function Header() {
         </a>
         <nav className="hidden items-center gap-4 xl:flex" aria-label="મુખ્ય નેવિગેશન">{nav.map(([label, href]) => <a key={href} href={href} className="flex min-h-12 items-center whitespace-nowrap font-gujarati text-xs font-semibold text-navy transition-colors hover:text-gold-dark">{label}</a>)}</nav>
         <div className="flex shrink-0 items-center gap-1">
+          <Button asChild size="lg" className="hidden min-h-13 bg-maroon px-7 text-maroon-foreground hover:bg-maroon/90 xl:inline-flex"><Link to={DONATION_PATH}><HeartHandshake />{homeLegacy.donateCta}</Link></Button>
           <Button asChild className="home-connect min-h-12 bg-navy px-3 text-navy-foreground hover:bg-navy/90"><Link to="/connect" aria-label="Digital Connect" title="Digital Connect"><Grid2X2 className="text-gold" /><span>Digital Connect</span></Link></Button>
           <Button variant="ghost" size="icon" className="h-12 w-12 text-navy xl:hidden" onClick={() => setOpen(!open)} aria-label="મેનૂ ખોલો" aria-expanded={open} aria-controls="home-menu">{open ? <X /> : <Menu />}</Button>
         </div>
