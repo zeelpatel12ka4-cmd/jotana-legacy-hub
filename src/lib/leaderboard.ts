@@ -14,8 +14,9 @@ export function normalizeLeaderboardMobile(value: string) {
 
 const donorName = z.string().trim().min(2, "Donor name is required").max(120, "Donor name is too long");
 const donorAddress = z.string().trim().min(2, "Address is required").max(240, "Address is too long");
-const donorMobile = z.string().trim().refine(value => normalizeLeaderboardMobile(value) !== null, "Enter a valid Indian 10-digit mobile number")
-  .transform(value => normalizeLeaderboardMobile(value)!);
+const donorMobile = z.string().trim().nullish()
+  .refine(value => !value || normalizeLeaderboardMobile(value) !== null, "Enter a valid Indian 10-digit mobile number")
+  .transform(value => value ? normalizeLeaderboardMobile(value)! : null);
 
 export const createLeaderboardDonorInput = z.object({
   donorName,
@@ -33,6 +34,13 @@ export const updateLeaderboardDonorInput = z.object({
 export const addLeaderboardDonationInput = z.object({
   id: z.string().uuid(),
   amount: leaderboardAmount,
+});
+
+export const setLeaderboardAmountInput = z.object({
+  id: z.string().uuid(),
+  amount: leaderboardAmount,
+  currentAmount: leaderboardAmount,
+  confirmed: z.literal(true, { errorMap: () => ({ message: "Confirm that this replaces the current cumulative amount" }) }),
 });
 
 export const deleteLeaderboardDonorInput = z.object({ id: z.string().uuid() });

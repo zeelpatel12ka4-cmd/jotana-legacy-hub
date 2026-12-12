@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, isUniqueViolation, normalizeLeaderboardMobile, rankLeaderboard } from "./leaderboard";
+import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, isUniqueViolation, normalizeLeaderboardMobile, rankLeaderboard, setLeaderboardAmountInput } from "./leaderboard";
 import { requireLeaderboardAdmin } from "./leaderboard.functions";
 
 const validDonor = { donorName: " ધવલ પટેલ ", address: " જોટાણા ", mobile: "+91 98765 43210", amount: "1000.50" };
@@ -12,6 +12,26 @@ describe("leaderboard validation and privacy", () => {
   });
   test("trims donor fields and stores only normalized mobile", () => {
     expect(createLeaderboardDonorInput.parse(validDonor)).toEqual({ donorName: "ધવલ પટેલ", address: "જોટાણા", mobile: "919876543210", amount: "1000.50" });
+  });
+  test("accepts empty, whitespace, null and omitted mobile as missing", () => {
+    for (const mobile of ["", "   ", null, undefined]) {
+      expect(createLeaderboardDonorInput.parse({ ...validDonor, mobile }).mobile).toBeNull();
+    }
+  });
+  test("supplied variants normalize to the same unique mobile", () => {
+    for (const mobile of ["9876543210", "+91 98765 43210", "919876543210"]) {
+      expect(createLeaderboardDonorInput.parse({ ...validDonor, mobile }).mobile).toBe("919876543210");
+    }
+  });
+  test("direct correction requires confirmation and positive INR with at most two decimals", () => {
+    const input = { id: crypto.randomUUID(), amount: "75000", currentAmount: "50000.00", confirmed: true };
+    expect(setLeaderboardAmountInput.parse(input).amount).toBe("75000");
+    expect(setLeaderboardAmountInput.safeParse({ ...input, confirmed: false }).success).toBe(false);
+    expect(setLeaderboardAmountInput.safeParse({ ...input, confirmed: undefined }).success).toBe(false);
+    for (const amount of ["0", "-1", "1.234", "NaN", "1e3", "1000000000000"]) {
+      expect(setLeaderboardAmountInput.safeParse({ ...input, amount }).success).toBe(false);
+    }
+    expect(setLeaderboardAmountInput.parse({ ...input, amount: "0.01" }).amount).toBe("0.01");
   });
   test("rejects zero, negative, NaN, excess precision and overflow", () => {
     for (const amount of ["0", "-1", "NaN", "1.234", "1000000000000", "1e3", "Infinity"]) expect(addLeaderboardDonationInput.safeParse({ id: crypto.randomUUID(), amount }).success).toBe(false);
@@ -41,6 +61,13 @@ describe("leaderboard validation and privacy", () => {
 });
 
 describe("leaderboard ranking", () => {
+  test("replacing 50000 with 75000 changes rank without adding the old amount", () => {
+    const corrected = setLeaderboardAmountInput.parse({ id: crypto.randomUUID(), amount: "75000", currentAmount: "50000", confirmed: true });
+    const rows = [{ donor_name: "First", address: "Jotana", total: 60000 }, { donor_name: "Corrected", address: "Kadi", total: 50000 }];
+    expect(rankLeaderboard(rows)[0].donorName).toBe("First");
+    rows[1].total = Number(corrected.amount);
+    expect(rankLeaderboard(rows)[0]).toEqual({ rank: 1, donorName: "Corrected", address: "Kadi", total: 75000 });
+  });
   test("sorts descending and gives deterministic serial ranks for ties", () => {
     const rows = [
       { donor_name: "Z", address: "Jotana", total: 100 },

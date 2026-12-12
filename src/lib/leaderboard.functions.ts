@@ -9,6 +9,7 @@ import {
   deleteLeaderboardDonorInput,
   isUniqueViolation,
   rankLeaderboard,
+  setLeaderboardAmountInput,
   updateLeaderboardDonorInput,
 } from "./leaderboard";
 
@@ -105,6 +106,21 @@ export const updateLeaderboardDonor = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     }).eq("id", data.id).select(adminFields).maybeSingle();
     if (error || !row) throw new Error("Donor details could not be updated");
+    return { ...row, total: Number(row.total) };
+  });
+
+export const setLeaderboardAmount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => setLeaderboardAmountInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireLeaderboardAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin.from("leaderboard_donors").update({
+      total: Number(data.amount),
+      updated_by: context.userId,
+      updated_at: new Date().toISOString(),
+    }).eq("id", data.id).eq("total", Number(data.currentAmount)).select(adminFields).maybeSingle();
+    if (error || !row) throw new Error("Amount could not be replaced. The donor total may have changed; refresh and try again.");
     return { ...row, total: Number(row.total) };
   });
 

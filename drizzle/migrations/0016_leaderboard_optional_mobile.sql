@@ -1,0 +1,2 @@
+ALTER TABLE public.leaderboard_donors ALTER COLUMN mobile DROP NOT NULL;
+COMMENT ON COLUMN public.leaderboard_donors.mobile IS 'Optional admin-only normalized Indian mobile. NULL means not supplied; unique constraint prevents duplicate supplied numbers. Never expose publicly.';

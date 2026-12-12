@@ -6,17 +6,20 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   addLeaderboardDonation,
   createLeaderboardDonor,
   deleteLeaderboardDonor,
   listLeaderboardDonors,
+  setLeaderboardAmount,
   updateLeaderboardDonor,
 } from "@/lib/leaderboard.functions";
 import {
   addLeaderboardDonationInput,
   createLeaderboardDonorInput,
   formatLeaderboardInr,
+  setLeaderboardAmountInput,
   updateLeaderboardDonorInput,
 } from "@/lib/leaderboard";
 
@@ -24,7 +27,7 @@ type Donor = {
   id: string;
   donor_name: string;
   address: string;
-  mobile: string;
+  mobile: string | null;
   total: number;
   created_at: string;
   updated_at: string;
@@ -37,6 +40,7 @@ export function AdminLeaderboard() {
   const list = useServerFn(listLeaderboardDonors);
   const createFn = useServerFn(createLeaderboardDonor);
   const addFn = useServerFn(addLeaderboardDonation);
+  const setAmountFn = useServerFn(setLeaderboardAmount);
   const updateFn = useServerFn(updateLeaderboardDonor);
   const deleteFn = useServerFn(deleteLeaderboardDonor);
   const query = useQuery({ queryKey: ["admin-leaderboard"], queryFn: () => list() });
@@ -49,13 +53,14 @@ export function AdminLeaderboard() {
   };
   const create = useMutation({ mutationFn: createFn, onSuccess: () => { setCreateForm({ donorName: "", address: "", mobile: "", amount: "" }); refresh(); toast.success("Donor added to the leaderboard"); } });
   const add = useMutation({ mutationFn: addFn, onSuccess: () => { refresh(); toast.success("Cumulative donation total updated"); } });
+  const replace = useMutation({ mutationFn: setAmountFn, onSuccess: () => { refresh(); toast.success("Cumulative amount replaced – કુલ રકમ સુધારવામાં આવી"); } });
   const update = useMutation({ mutationFn: updateFn, onSuccess: () => { refresh(); toast.success("Donor details updated"); } });
   const remove = useMutation({ mutationFn: deleteFn, onSuccess: () => { refresh(); toast.success("Donor removed from the leaderboard"); } });
 
   const rows = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     const all = query.data ?? [];
-    return term ? all.filter(row => [row.donor_name, row.address, row.mobile].some(value => value.toLocaleLowerCase().includes(term))) : all;
+    return term ? all.filter(row => [row.donor_name, row.address, row.mobile ?? ""].some(value => value.toLocaleLowerCase().includes(term))) : all;
   }, [query.data, search]);
 
   function submitCreate(event: FormEvent) {
@@ -80,7 +85,7 @@ export function AdminLeaderboard() {
         <summary className="min-h-11 cursor-pointer py-2 font-bold">Add a donor</summary>
         <form onSubmit={submitCreate} noValidate className="mt-3 grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2"><Label htmlFor="leaderboard-name">Donor name</Label><Input id="leaderboard-name" required maxLength={120} value={createForm.donorName} onChange={e => setCreateForm(form => ({ ...form, donorName: e.target.value }))} className={inputClass} /></div>
-          <div className="grid gap-2"><Label htmlFor="leaderboard-mobile">Mobile (admin only)</Label><Input id="leaderboard-mobile" required inputMode="tel" autoComplete="tel" value={createForm.mobile} onChange={e => setCreateForm(form => ({ ...form, mobile: e.target.value }))} className={inputClass} placeholder="9876543210" /></div>
+          <div className="grid gap-2"><Label htmlFor="leaderboard-mobile">Mobile (optional, admin only)</Label><Input id="leaderboard-mobile" inputMode="tel" autoComplete="tel" value={createForm.mobile} onChange={e => setCreateForm(form => ({ ...form, mobile: e.target.value }))} className={inputClass} placeholder="9876543210" /></div>
           <div className="grid gap-2 sm:col-span-2"><Label htmlFor="leaderboard-address">Public address</Label><Input id="leaderboard-address" required maxLength={240} value={createForm.address} onChange={e => setCreateForm(form => ({ ...form, address: e.target.value }))} className={inputClass} /></div>
           <div className="grid gap-2"><Label htmlFor="leaderboard-amount">Initial cumulative amount (₹)</Label><Input id="leaderboard-amount" required inputMode="decimal" value={createForm.amount} onChange={e => setCreateForm(form => ({ ...form, amount: e.target.value }))} className={inputClass} placeholder="0.00" /></div>
           <div className="flex items-end"><Button type="submit" className="min-h-12 w-full sm:w-auto" disabled={create.isPending}><Plus />{create.isPending ? "Adding…" : "Add donor"}</Button></div>
@@ -100,8 +105,9 @@ export function AdminLeaderboard() {
       {remove.isError ? <p role="alert" className="mt-4 text-sm text-destructive">{remove.error.message}</p> : null}
 
       <ul className="mt-4 grid gap-4">
-        {rows.map(donor => <DonorAdminCard key={donor.id} donor={donor} busy={add.isPending || update.isPending || remove.isPending}
+        {rows.map(donor => <DonorAdminCard key={donor.id} donor={donor} busy={add.isPending || replace.isPending || update.isPending || remove.isPending}
           onAdd={async amount => { await add.mutateAsync({ data: { id: donor.id, amount } }); }}
+          onReplace={async (amount, currentAmount) => { await replace.mutateAsync({ data: { id: donor.id, amount, currentAmount, confirmed: true } }); }}
           onUpdate={async (donorName, address) => { await update.mutateAsync({ data: { id: donor.id, donorName, address } }); }}
           onDelete={() => { if (window.confirm(`Delete ${donor.donor_name} and its cumulative leaderboard total? This cannot be undone.`)) remove.mutate({ data: { id: donor.id } }); }} />)}
       </ul>
@@ -110,16 +116,38 @@ export function AdminLeaderboard() {
   );
 }
 
-function DonorAdminCard({ donor, busy, onAdd, onUpdate, onDelete }: {
+function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
   donor: Donor;
   busy: boolean;
   onAdd: (amount: string) => Promise<void>;
+  onReplace: (amount: string, currentAmount: string) => Promise<void>;
   onUpdate: (name: string, address: string) => Promise<void>;
   onDelete: () => void;
 }) {
   const [amount, setAmount] = useState("");
   const [name, setName] = useState(donor.donor_name);
   const [address, setAddress] = useState(donor.address);
+  const [editingAmount, setEditingAmount] = useState(false);
+  const [replacement, setReplacement] = useState("");
+  const [currentAmount, setCurrentAmount] = useState("");
+  const [replacementError, setReplacementError] = useState("");
+
+  async function submitReplacement(event: FormEvent) {
+    event.preventDefault();
+    const parsed = setLeaderboardAmountInput.safeParse({ id: donor.id, amount: replacement, currentAmount, confirmed: true });
+    if (!parsed.success) {
+      setReplacementError(parsed.error.issues[0]?.message ?? "Enter a valid amount");
+      return;
+    }
+    if (!window.confirm(`Replace ${donor.donor_name}'s current cumulative amount ${formatLeaderboardInr(Number(currentAmount))} with ${formatLeaderboardInr(Number(parsed.data.amount))}? This replaces the total; it does not add a donation. – આ રકમ હાલની કુલ રકમને બદલે છે, નવી સહયોગ રકમ ઉમેરતી નથી.`)) return;
+    setReplacementError("");
+    try {
+      await onReplace(parsed.data.amount, parsed.data.currentAmount);
+      setEditingAmount(false);
+    } catch (error) {
+      setReplacementError(error instanceof Error ? error.message : "Amount could not be replaced");
+    }
+  }
 
   async function submitAmount(event: FormEvent) {
     event.preventDefault();
@@ -156,8 +184,9 @@ function DonorAdminCard({ donor, busy, onAdd, onUpdate, onDelete }: {
         <div className="min-w-0">
           <h3 className="break-words text-lg font-bold text-navy">{donor.donor_name}</h3>
           <p className="mt-1 break-words text-sm text-muted-foreground">{donor.address}</p>
-          <p className="mt-1 text-sm text-muted-foreground">Admin-only mobile: {donor.mobile}</p>
+          <p className="mt-1 text-sm text-muted-foreground">Admin-only mobile: {donor.mobile ?? "Not supplied"}</p>
           <p className="mt-3 text-xl font-extrabold text-maroon">{formatLeaderboardInr(donor.total)}</p>
+          <Button type="button" variant="outline" disabled={busy} className="mt-3 min-h-11" onClick={() => { setReplacement(donor.total.toFixed(2)); setCurrentAmount(donor.total.toFixed(2)); setReplacementError(""); setEditingAmount(true); }}>Edit Amount – રકમ સુધારો</Button>
         </div>
         <Button type="button" variant="destructive" disabled={busy} onClick={onDelete} className="min-h-11"><Trash2 />Delete</Button>
       </div>
@@ -179,6 +208,19 @@ function DonorAdminCard({ donor, busy, onAdd, onUpdate, onDelete }: {
           </form>
         </details>
       </div>
+      <Dialog open={editingAmount} onOpenChange={open => { if (!busy) setEditingAmount(open); }}>
+        <DialogContent>
+          <DialogTitle>Edit Amount – રકમ સુધારો</DialogTitle>
+          <DialogDescription>Replace the current cumulative amount for {donor.donor_name}. This does not add a contribution. – હાલની કુલ રકમ બદલો; નવો સહયોગ ઉમેરાતો નથી.</DialogDescription>
+          <p>Current amount – હાલની રકમ: {formatLeaderboardInr(Number(currentAmount))}</p>
+          <form onSubmit={submitReplacement} noValidate className="grid gap-3">
+            <Label htmlFor={`replace-${donor.id}`}>Corrected cumulative amount (₹) – સુધારેલી કુલ રકમ</Label>
+            <Input id={`replace-${donor.id}`} required inputMode="decimal" value={replacement} onChange={e => setReplacement(e.target.value)} className={inputClass} />
+            {replacementError ? <p role="alert" className="text-sm text-destructive">{replacementError}</p> : null}
+            <Button type="submit" disabled={busy} className="min-h-12"><Save />{busy ? "Saving… – સાચવી રહ્યા છીએ…" : "Replace total – કુલ રકમ બદલો"}</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </li>
   );
 }
