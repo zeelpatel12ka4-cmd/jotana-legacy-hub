@@ -1,0 +1,62 @@
+import { z } from "zod";
+
+export const LEADERBOARD_MAX_AMOUNT = 999_999_999_999.99;
+
+export const leaderboardAmount = z.string().trim()
+  .regex(/^\d{1,12}(?:\.\d{1,2})?$/, "Enter a positive INR amount with at most 2 decimal places")
+  .refine(value => Number(value) > 0 && Number(value) <= LEADERBOARD_MAX_AMOUNT, "Amount is outside the allowed range");
+
+export function normalizeLeaderboardMobile(value: string) {
+  const digits = value.replace(/\D/g, "");
+  const national = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+  return /^[6-9]\d{9}$/.test(national) ? `91${national}` : null;
+}
+
+const donorName = z.string().trim().min(2, "Donor name is required").max(120, "Donor name is too long");
+const donorAddress = z.string().trim().min(2, "Address is required").max(240, "Address is too long");
+const donorMobile = z.string().trim().refine(value => normalizeLeaderboardMobile(value) !== null, "Enter a valid Indian 10-digit mobile number")
+  .transform(value => normalizeLeaderboardMobile(value)!);
+
+export const createLeaderboardDonorInput = z.object({
+  donorName,
+  address: donorAddress,
+  mobile: donorMobile,
+  amount: leaderboardAmount,
+});
+
+export const updateLeaderboardDonorInput = z.object({
+  id: z.string().uuid(),
+  donorName,
+  address: donorAddress,
+});
+
+export const addLeaderboardDonationInput = z.object({
+  id: z.string().uuid(),
+  amount: leaderboardAmount,
+});
+
+export const deleteLeaderboardDonorInput = z.object({ id: z.string().uuid() });
+
+export type PublicLeaderboardDonor = {
+  rank: number;
+  donorName: string;
+  address: string;
+  total: number;
+};
+
+type LeaderboardValues = { donor_name: string; address: string; total: number | string };
+const compareText = (a: string, b: string) => a.normalize("NFC") < b.normalize("NFC") ? -1 : a.normalize("NFC") > b.normalize("NFC") ? 1 : 0;
+
+export function rankLeaderboard(rows: readonly LeaderboardValues[]): PublicLeaderboardDonor[] {
+  return rows.map(row => ({ donorName: row.donor_name, address: row.address, total: Number(row.total) }))
+    .sort((a, b) => b.total - a.total || compareText(a.donorName, b.donorName) || compareText(a.address, b.address))
+    .map((row, index) => ({ ...row, rank: index + 1 }));
+}
+
+export function formatLeaderboardInr(value: number) {
+  return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
+}
+
+export function isUniqueViolation(error: { code?: string } | null) {
+  return error?.code === "23505";
+}

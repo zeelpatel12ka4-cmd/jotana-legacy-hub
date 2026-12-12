@@ -1,0 +1,120 @@
+import { createServerFn } from "@tanstack/react-start";
+import { createClient } from "@supabase/supabase-js";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+import {
+  addLeaderboardDonationInput,
+  createLeaderboardDonorInput,
+  deleteLeaderboardDonorInput,
+  isUniqueViolation,
+  rankLeaderboard,
+  updateLeaderboardDonorInput,
+} from "./leaderboard";
+
+type AdminContext = {
+  userId: string;
+  supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: unknown }> };
+};
+
+export async function requireLeaderboardAdmin(context: AdminContext) {
+  const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (data !== true) throw new Error("Forbidden");
+}
+
+const adminFields = "id, donor_name, address, mobile, total, created_at, updated_at";
+
+export const getPublicLeaderboard = createServerFn({ method: "GET" }).handler(async () => {
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+  const supabase = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: { fetch: (input, init) => {
+      const headers = new Headers(init?.headers);
+      if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+      headers.set("apikey", key);
+      return fetch(input, { ...init, headers });
+    } },
+  });
+  const { data, error } = await supabase.from("donation_leaderboard_public")
+    .select("donor_name, address, total")
+    .order("total", { ascending: false })
+    .order("donor_name", { ascending: true })
+    .order("address", { ascending: true })
+    .limit(500);
+  if (error) throw new Error("Leaderboard unavailable");
+  const rows = (data ?? []).flatMap(row => row.donor_name && row.address && row.total !== null
+    ? [{ donor_name: row.donor_name, address: row.address, total: row.total }]
+    : []);
+  return rankLeaderboard(rows);
+});
+
+export const listLeaderboardDonors = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireLeaderboardAdmin(context);
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.from("leaderboard_donors").select(adminFields)
+      .order("total", { ascending: false }).order("donor_name", { ascending: true }).order("address", { ascending: true }).limit(1000);
+    if (error) throw new Error("Leaderboard records could not be loaded");
+    return (data ?? []).map(row => ({ ...row, total: Number(row.total) }));
+  });
+
+export const createLeaderboardDonor = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => createLeaderboardDonorInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireLeaderboardAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin.from("leaderboard_donors").insert({
+      donor_name: data.donorName,
+      address: data.address,
+      mobile: data.mobile,
+      total: Number(data.amount),
+      created_by: context.userId,
+      updated_by: context.userId,
+    }).select(adminFields).single();
+    if (isUniqueViolation(error)) throw new Error("A donor with this mobile number already exists. Add the new amount to that donor instead.");
+    if (error || !row) throw new Error("Donor could not be created");
+    return { ...row, total: Number(row.total) };
+  });
+
+export const addLeaderboardDonation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => addLeaderboardDonationInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireLeaderboardAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.rpc("add_leaderboard_donation", { _donor_id: data.id, _amount: Number(data.amount) });
+    if (error || !rows?.[0]) throw new Error("Donation could not be added. Check the donor and cumulative total.");
+    const row = rows[0];
+    await supabaseAdmin.from("leaderboard_donors").update({ updated_by: context.userId }).eq("id", data.id);
+    return { ...row, total: Number(row.total) };
+  });
+
+export const updateLeaderboardDonor = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => updateLeaderboardDonorInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireLeaderboardAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin.from("leaderboard_donors").update({
+      donor_name: data.donorName,
+      address: data.address,
+      updated_by: context.userId,
+      updated_at: new Date().toISOString(),
+    }).eq("id", data.id).select(adminFields).maybeSingle();
+    if (error || !row) throw new Error("Donor details could not be updated");
+    return { ...row, total: Number(row.total) };
+  });
+
+export const deleteLeaderboardDonor = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => deleteLeaderboardDonorInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireLeaderboardAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin.from("leaderboard_donors").delete().eq("id", data.id).select("id").maybeSingle();
+    if (error || !row) throw new Error("Donor could not be deleted");
+    return { ok: true };
+  });

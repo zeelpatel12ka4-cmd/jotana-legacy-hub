@@ -38,6 +38,7 @@ import {
   connectCard,
   connectYoutube,
   homeContent,
+  leaderboardContent,
   programmeDownload,
   generalInquiryMessage,
   institutionalPhotos,
@@ -182,7 +183,7 @@ function HomeDonation() {
       <Reveal className="mt-10"><h3 className="text-lg font-bold text-navy">{homeDonation.purposesHeading}</h3><ul className="mt-4 flex flex-wrap gap-2">{donationPurposes.map(p => <li key={p} className="rounded-full border border-gold/50 bg-card px-3 py-1.5 font-sans text-xs font-semibold text-navy">{p}</li>)}</ul></Reveal>
       <Reveal className="mt-10"><h3 className="text-lg font-bold text-navy">{homeDonation.projectsHeading}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{homeDonation.proposedNotice}</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{featured.map(project => <article key={project.title} className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-card shadow-soft">{project.image ? <div className="aspect-[4/3] bg-muted p-2"><img src={project.image} loading="lazy" width={800} height={600} alt={`${project.institution} — ${supportContent.photoNotice}`} className="h-full w-full object-contain" /></div> : null}<div className="flex flex-1 flex-col p-4"><span className="self-start rounded-sm bg-gold/15 px-2 py-0.5 text-[11px] font-bold text-gold-dark">{supportContent.pendingLabel}</span><h4 className="mt-3 text-base font-bold leading-7">{project.title}</h4><p className="mt-1 text-sm font-bold text-maroon">{project.amountLabel}</p><Button asChild size="sm" variant="outline" className="mt-auto min-h-12 w-full"><Link to={DONATION_PATH} aria-label={`${supportContent.projectCta} — ${project.title}`}>{supportContent.projectCta}<ArrowRight /></Link></Button></div></article>)}</div>
-        <Button asChild variant="link" className="mt-5 min-h-12 px-0 text-navy"><Link to="/support">{homeDonation.allProjectsCta}<ArrowRight /></Link></Button></Reveal>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6"><Button asChild variant="link" className="min-h-12 px-0 text-navy"><Link to="/support">{homeDonation.allProjectsCta}<ArrowRight /></Link></Button><Button asChild variant="link" className="min-h-12 px-0 text-maroon"><Link to="/donation-leaderboard">{leaderboardContent.homeCta}<ArrowRight /></Link></Button></div></Reveal>
     </div></section>
   );
 }

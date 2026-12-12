@@ -14,6 +14,7 @@ import { Route as R7f3a9c215d844e62A1b78c9d0e6f1234RouteImport } from './routes/
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConnectRouteImport } from './routes/connect'
+import { Route as DonationLeaderboardRouteImport } from './routes/donation-leaderboard'
 import { Route as MyposterRouteImport } from './routes/myposter'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -47,6 +48,11 @@ const AuthRoute = AuthRouteImport.update({
 const ConnectRoute = ConnectRouteImport.update({
   id: '/connect',
   path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonationLeaderboardRoute = DonationLeaderboardRouteImport.update({
+  id: '/donation-leaderboard',
+  path: '/donation-leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyposterRoute = MyposterRouteImport.update({
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/donation-leaderboard': typeof DonationLeaderboardRoute
   '/myposter': typeof MyposterRoute
   '/support': typeof SupportRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/donation-leaderboard': typeof DonationLeaderboardRoute
   '/myposter': typeof MyposterRoute
   '/support': typeof SupportRoute
   '/admin': typeof AuthenticatedAdminRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234': typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/donation-leaderboard': typeof DonationLeaderboardRoute
   '/myposter': typeof MyposterRoute
   '/support': typeof SupportRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
+    | '/donation-leaderboard'
     | '/myposter'
     | '/support'
     | '/admin'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
+    | '/donation-leaderboard'
     | '/myposter'
     | '/support'
     | '/admin'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/7f3a9c21-5d84-4e62-a1b7-8c9d0e6f1234'
     | '/auth'
     | '/connect'
+    | '/donation-leaderboard'
     | '/myposter'
     | '/support'
     | '/_authenticated/admin'
@@ -198,6 +210,7 @@ export interface RootRouteChildren {
   R7f3a9c215d844e62A1b78c9d0e6f1234Route: typeof R7f3a9c215d844e62A1b78c9d0e6f1234Route
   AuthRoute: typeof AuthRoute
   ConnectRoute: typeof ConnectRoute
+  DonationLeaderboardRoute: typeof DonationLeaderboardRoute
   MyposterRoute: typeof MyposterRoute
   SupportRoute: typeof SupportRoute
   DonateReceiptRoute: typeof DonateReceiptRoute
@@ -243,6 +256,13 @@ declare module '@tanstack/react-router' {
       path: '/connect'
       fullPath: '/connect'
       preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donation-leaderboard': {
+      id: '/donation-leaderboard'
+      path: '/donation-leaderboard'
+      fullPath: '/donation-leaderboard'
+      preLoaderRoute: typeof DonationLeaderboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/myposter': {
@@ -329,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
     R7f3a9c215d844e62A1b78c9d0e6f1234Route,
   AuthRoute: AuthRoute,
   ConnectRoute: ConnectRoute,
+  DonationLeaderboardRoute: DonationLeaderboardRoute,
   MyposterRoute: MyposterRoute,
   SupportRoute: SupportRoute,
   DonateReceiptRoute: DonateReceiptRoute,

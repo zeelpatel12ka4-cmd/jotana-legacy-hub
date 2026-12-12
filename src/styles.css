@@ -363,3 +363,14 @@ button { cursor: pointer; }
 @utility bg-hero { background-image: var(--gradient-hero); }
 @utility bg-gold-gradient { background-image: var(--gradient-gold); }
 @utility shadow-card { box-shadow: var(--shadow-card); }
+
+/* Donor recognition: scoped motion and podium treatments. */
+.leaderboard-hub .leaderboard-podium-card { animation: leaderboard-enter .65s cubic-bezier(.2,.75,.25,1) both; }
+.leaderboard-hub .leaderboard-rank-1 { border-top: 4px solid var(--gold); background: linear-gradient(160deg, color-mix(in oklab, var(--gold) 12%, var(--card)), var(--card)); }
+.leaderboard-hub .leaderboard-rank-2 { animation-delay: .08s; border-top: 3px solid var(--navy-muted); }
+.leaderboard-hub .leaderboard-rank-3 { animation-delay: .16s; border-top: 3px solid var(--maroon-muted); }
+.leaderboard-hub .leaderboard-hero { background-image: radial-gradient(circle at 50% 20%, color-mix(in oklab, var(--gold) 10%, transparent), transparent 45%); }
+@keyframes leaderboard-enter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard-hub .leaderboard-podium-card { animation: none; }
+}
