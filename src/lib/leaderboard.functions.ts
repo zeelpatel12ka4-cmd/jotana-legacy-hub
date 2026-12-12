@@ -12,6 +12,7 @@ import {
   setLeaderboardAmountInput,
   updateLeaderboardDonorInput,
 } from "./leaderboard";
+import { analyzeImportRows, importLeaderboardInput } from "./leaderboard-csv";
 
 type AdminContext = {
   userId: string;
@@ -133,4 +134,38 @@ export const deleteLeaderboardDonor = createServerFn({ method: "POST" })
     const { data: row, error } = await supabaseAdmin.from("leaderboard_donors").delete().eq("id", data.id).select("id").maybeSingle();
     if (error || !row) throw new Error("Donor could not be deleted");
     return { ok: true };
+  });
+
+export const importLeaderboardDonors = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => importLeaderboardInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireLeaderboardAdmin(context);
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing, error: readError } = await supabaseAdmin.from("leaderboard_donors").select("donor_name, mobile").limit(100000);
+    if (readError) throw new Error("Existing donors could not be checked; nothing was imported – કંઈ આયાત થયું નથી");
+    const analyzed = analyzeImportRows(data.rows, existing ?? []);
+    const confirmed = new Set(data.confirmedNewRows);
+    const toInsert = analyzed.filter(r => r.normalized && (r.status === "ready" || (r.status === "review" && confirmed.has(r.rowNumber))));
+    if (toInsert.length !== data.expectedNewCount) {
+      throw new Error("Leaderboard changed since the preview; nothing was imported. Upload the file again to re-check – ફરી અપલોડ કરો");
+    }
+    if (toInsert.length > 0) {
+      const { error } = await supabaseAdmin.from("leaderboard_donors").insert(toInsert.map(r => ({
+        donor_name: r.normalized!.donorName,
+        address: r.normalized!.address,
+        mobile: r.normalized!.mobile,
+        total: Number(r.normalized!.amount),
+        created_by: context.userId,
+        updated_by: context.userId,
+      })));
+      if (isUniqueViolation(error)) throw new Error("A mobile number was added by someone else meanwhile; nothing was imported. Upload again – કંઈ આયાત થયું નથી");
+      if (error) throw new Error("Import failed; nothing was imported – આયાત નિષ્ફળ, કંઈ ઉમેરાયું નથી");
+    }
+    const skipped = analyzed.filter(r => !toInsert.includes(r)).map(r => ({
+      rowNumber: r.rowNumber, donorName: r.donorName, address: r.address, mobile: r.mobile, amount: r.amount,
+      reason: r.status === "review" ? `${r.reason} (excluded by admin)` : r.reason,
+    }));
+    return { inserted: toInsert.length, skipped };
   });

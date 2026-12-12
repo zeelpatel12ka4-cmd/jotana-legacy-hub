@@ -22,6 +22,7 @@ import {
   setLeaderboardAmountInput,
   updateLeaderboardDonorInput,
 } from "@/lib/leaderboard";
+import { AdminLeaderboardCsv } from "./admin-leaderboard-csv";
 
 type Donor = {
   id: string;
@@ -80,6 +81,8 @@ export function AdminLeaderboard() {
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Separate donor-recognition entries only. Nothing here reads from or changes online donations, PayU, receipts or offline collections. Mobile numbers stay private.</p>
         <Button asChild variant="link" className="mt-1 min-h-11 px-0"><a href="/donation-leaderboard" target="_blank" rel="noreferrer">Open public leaderboard</a></Button>
       </div>
+
+      <AdminLeaderboardCsv />
 
       <details className="mt-4 rounded-lg border bg-card p-4">
         <summary className="min-h-11 cursor-pointer py-2 font-bold">Add a donor</summary>
