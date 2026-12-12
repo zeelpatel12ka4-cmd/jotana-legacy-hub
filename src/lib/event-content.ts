@@ -348,6 +348,7 @@ export const homeLegacy = {
   range: "1952 — 2026",
   eyebrow: "75th YEAR • AMRUT MAHOTSAV",
   donateCta: "સહયોગ આપો / Donate Now",
+  donorListCta: "દાતાશ્રીઓની યાદી / Donor List",
   alumniCta: "Alumni નોંધણી",
   facts: [
     { value: "1952–2026", label: "શૈક્ષણિક સેવાની સફર" },

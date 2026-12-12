@@ -166,6 +166,7 @@ function Hero() {
           <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
             <Button asChild size="lg" className="home-about min-h-13 bg-gold px-7 text-gold-foreground hover:bg-gold-light"><a href="#programme">{homeContent.heroCta}<ArrowRight /></a></Button>
             <Button asChild size="lg" className="min-h-13 bg-maroon px-7 text-maroon-foreground hover:bg-maroon/90"><Link to={DONATION_PATH}><HeartHandshake />{homeLegacy.donateCta}</Link></Button>
+            <Button asChild size="lg" variant="outline" className="min-h-13 border-gold/60 bg-transparent px-6 text-gold hover:bg-gold/10 hover:text-gold"><Link to="/donation-leaderboard"><UsersRound />{homeLegacy.donorListCta}</Link></Button>
             <Button asChild size="lg" variant="outline" className="min-h-13 border-navy-foreground/40 bg-transparent px-6 text-navy-foreground hover:bg-navy-foreground/10 hover:text-navy-foreground"><a href={event.alumniForm} target="_blank" rel="noreferrer"><UserRoundCheck />{homeLegacy.alumniCta}</a></Button>
           </div>
           <dl className="mt-9 grid grid-cols-3 border-t border-gold/40 pt-5">{homeLegacy.facts.map(f => <div key={f.label} className="min-w-0 border-r border-navy-foreground/15 pr-2 last:border-0 [&:not(:first-child)]:pl-3"><dt className="sr-only">{f.label}</dt><dd className="font-display text-2xl font-semibold text-gold md:text-4xl">{f.value}</dd><dd className="mt-1 font-gujarati text-[11px] leading-5 text-navy-muted md:text-sm">{f.label}</dd></div>)}</dl>
