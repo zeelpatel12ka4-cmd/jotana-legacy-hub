@@ -69,7 +69,7 @@ describe("leaderboard CSV security", () => {
   test("public leaderboard never selects mobile", () => {
     const src = readFileSync(new URL("./leaderboard.functions.ts", import.meta.url), "utf8");
     const pub = src.slice(src.indexOf("getPublicLeaderboard"), src.indexOf("listLeaderboardDonors"));
-    expect(pub).toContain('.select("donor_name, address, total")');
+    expect(pub).toContain('.select("donor_name, address, total, updated_at")');
     expect(pub).not.toContain("mobile");
     expect(typeof getPublicLeaderboard).toBe("function");
   });

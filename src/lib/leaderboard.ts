@@ -66,6 +66,31 @@ export function formatLeaderboardInr(value: number) {
   return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
+export type LeaderboardSummary = {
+  donorCount: number;
+  totalAmount: number;
+  lastUpdated: string | null;
+};
+
+type LeaderboardSummaryValues = { total: number | string; updated_at: string };
+
+export function summarizeLeaderboard(rows: readonly LeaderboardSummaryValues[]): LeaderboardSummary {
+  let totalAmount = 0;
+  let lastUpdated: string | null = null;
+  for (const row of rows) {
+    totalAmount += Number(row.total);
+    if (!lastUpdated || Date.parse(row.updated_at) > Date.parse(lastUpdated)) lastUpdated = row.updated_at;
+  }
+  return { donorCount: rows.length, totalAmount: Number(totalAmount.toFixed(2)), lastUpdated };
+}
+
+export function formatLeaderboardUpdatedAt(value: string | null) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(date);
+}
+
 export function isUniqueViolation(error: { code?: string } | null) {
   return error?.code === "23505";
 }

@@ -10,6 +10,7 @@ import {
   isUniqueViolation,
   rankLeaderboard,
   setLeaderboardAmountInput,
+  summarizeLeaderboard,
   updateLeaderboardDonorInput,
 } from "./leaderboard";
 import { analyzeImportRows, importLeaderboardInput } from "./leaderboard-csv";
@@ -38,16 +39,16 @@ export const getPublicLeaderboard = createServerFn({ method: "GET" }).handler(as
     } },
   });
   const { data, error } = await supabase.from("donation_leaderboard_public")
-    .select("donor_name, address, total")
+    .select("donor_name, address, total, updated_at")
     .order("total", { ascending: false })
     .order("donor_name", { ascending: true })
     .order("address", { ascending: true })
-    .limit(500);
+    .limit(100000);
   if (error) throw new Error("Leaderboard unavailable");
-  const rows = (data ?? []).flatMap(row => row.donor_name && row.address && row.total !== null
-    ? [{ donor_name: row.donor_name, address: row.address, total: row.total }]
+  const rows = (data ?? []).flatMap(row => row.donor_name && row.address && row.total !== null && row.updated_at
+    ? [{ donor_name: row.donor_name, address: row.address, total: row.total, updated_at: row.updated_at }]
     : []);
-  return rankLeaderboard(rows);
+  return { donors: rankLeaderboard(rows.slice(0, 500)), summary: summarizeLeaderboard(rows) };
 });
 
 export const listLeaderboardDonors = createServerFn({ method: "GET" })

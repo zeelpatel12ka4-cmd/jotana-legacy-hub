@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, isUniqueViolation, normalizeLeaderboardMobile, rankLeaderboard, setLeaderboardAmountInput } from "./leaderboard";
+import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, formatLeaderboardUpdatedAt, isUniqueViolation, normalizeLeaderboardMobile, rankLeaderboard, setLeaderboardAmountInput, summarizeLeaderboard } from "./leaderboard";
 import { requireLeaderboardAdmin } from "./leaderboard.functions";
 
 const validDonor = { donorName: " ધવલ પટેલ ", address: " જોટાણા ", mobile: "+91 98765 43210", amount: "1000.50" };
@@ -91,5 +91,44 @@ describe("leaderboard ranking", () => {
   test("formats INR with Indian grouping and at most two decimals", () => {
     expect(formatLeaderboardInr(1234567.5)).toBe("₹12,34,567.50");
     expect(formatLeaderboardInr(1000)).toBe("₹1,000");
+  });
+});
+
+describe("leaderboard summary", () => {
+  const rows = [
+    { donor_name: "A", address: "Jotana", total: "1000.50", updated_at: "2026-12-10T08:00:00.000Z", mobile: "919876543210" },
+    { donor_name: "B", address: "Kadi", total: 250.25, updated_at: "2026-12-12T18:30:00.000Z", mobile: "919123456780" },
+    { donor_name: "C", address: "Jotana", total: 100, updated_at: "2026-12-11T12:00:00.000Z", mobile: null },
+  ];
+
+  test("counts every current manually maintained donor record", () => {
+    expect(summarizeLeaderboard(rows).donorCount).toBe(3);
+  });
+
+  test("sums cumulative donor totals with Indian currency formatting", () => {
+    const summary = summarizeLeaderboard(rows);
+    expect(summary.totalAmount).toBe(1350.75);
+    expect(formatLeaderboardInr(summary.totalAmount)).toBe("₹1,350.75");
+  });
+
+  test("uses the latest record update and formats it in Asia/Kolkata", () => {
+    const summary = summarizeLeaderboard(rows);
+    expect(summary.lastUpdated).toBe("2026-12-12T18:30:00.000Z");
+    expect(formatLeaderboardUpdatedAt(summary.lastUpdated)).toBe("13 Dec 2026");
+  });
+
+  test("shows zero donors, zero INR and an em dash for an empty leaderboard", () => {
+    const summary = summarizeLeaderboard([]);
+    expect(summary).toEqual({ donorCount: 0, totalAmount: 0, lastUpdated: null });
+    expect(formatLeaderboardInr(summary.totalAmount)).toBe("₹0");
+    expect(formatLeaderboardUpdatedAt(summary.lastUpdated)).toBe("—");
+  });
+
+  test("summary output never leaks mobile numbers or private record fields", () => {
+    const summary = summarizeLeaderboard(rows);
+    expect(Object.keys(summary)).toEqual(["donorCount", "totalAmount", "lastUpdated"]);
+    expect(JSON.stringify(summary)).not.toContain("mobile");
+    expect(JSON.stringify(summary)).not.toContain("919876543210");
+    expect(JSON.stringify(summary)).not.toContain("donor_name");
   });
 });

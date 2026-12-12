@@ -4,7 +4,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Award, HeartHandshake, MapPin, ShieldCheck, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPublicLeaderboard } from "@/lib/leaderboard.functions";
-import { formatLeaderboardInr } from "@/lib/leaderboard";
+import { formatLeaderboardInr, formatLeaderboardUpdatedAt } from "@/lib/leaderboard";
 import { event, homeContent, leaderboardContent } from "@/lib/event-content";
 
 const leaderboardQuery = queryOptions({ queryKey: ["public-leaderboard"], queryFn: () => getPublicLeaderboard(), staleTime: 30_000 });
@@ -55,7 +55,7 @@ function AnimatedInr({ value }: { value: number }) {
 }
 
 function LeaderboardPage() {
-  const { data: donors } = useSuspenseQuery(leaderboardQuery);
+  const { data: { donors, summary } } = useSuspenseQuery(leaderboardQuery);
   const top = donors.slice(0, 3);
   const remaining = donors.slice(3);
 
@@ -83,6 +83,21 @@ function LeaderboardPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16" aria-label={leaderboardContent.title}>
+        <dl className="mb-8 grid overflow-hidden rounded-xl border border-gold/40 bg-card shadow-soft sm:grid-cols-3" aria-label={leaderboardContent.totalDonationAmountLabel}>
+          <div className="border-b border-border px-5 py-4 text-center sm:border-b-0 sm:border-r sm:text-left">
+            <dt className="text-sm font-bold text-muted-foreground">{leaderboardContent.totalDonorsLabel}</dt>
+            <dd className="mt-1 font-sans text-2xl font-extrabold text-navy">{summary.donorCount.toLocaleString("en-IN")}</dd>
+          </div>
+          <div className="border-b border-border bg-surface-warm px-5 py-5 text-center sm:border-b-0 sm:border-r">
+            <dt className="text-sm font-bold text-muted-foreground">{leaderboardContent.totalDonationAmountLabel}</dt>
+            <dd className="mt-1 break-words font-sans text-3xl font-extrabold text-maroon">{formatLeaderboardInr(summary.totalAmount)}</dd>
+          </div>
+          <div className="px-5 py-4 text-center sm:text-right">
+            <dt className="text-sm font-bold text-muted-foreground">{leaderboardContent.lastUpdatedLabel}</dt>
+            <dd className="mt-1 font-sans text-lg font-extrabold text-navy">{formatLeaderboardUpdatedAt(summary.lastUpdated)}</dd>
+          </div>
+        </dl>
+
         {donors.length === 0 ? (
           <div className="rounded-xl border border-dashed border-gold bg-card px-6 py-16 text-center shadow-soft">
             <HeartHandshake aria-hidden className="mx-auto h-10 w-10 text-gold-dark" />
