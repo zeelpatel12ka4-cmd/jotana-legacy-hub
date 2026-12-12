@@ -8,23 +8,14 @@
 ## Is a native /myposter route supported?
 Yes. Adding `src/routes/myposter.tsx` creates the route at `https://sjkmjotana.org/myposter`, served by this app with no redirect and no Lovable subdomain in the address bar.
 
-## The one decision that matters: where do registrations go?
-A Lovable project can talk to only one Cloud backend in its server code. Using the poster project's database from here would mean putting its service-role key into this project as a secret. That key is not available on Lovable Cloud, so that option is not possible. These are the realistic options:
+## Chosen approach: move registrations into this site
+- Create `alumni_registrations` here with the same columns and the same unique mobile constraint as the poster project. RLS is on with no public policies; only the server inserts rows (same pattern as `donation_interests`).
+- Port `registerAlumni` to this project's server admin client. A duplicate mobile number still returns "duplicate".
+- Data move: someone exports all rows as a CSV from the poster project's chat and uploads it here. I import it once, keeping the original ids and created_at, and check the row counts. At cutover, a final re-export picks up any late rows (duplicates are skipped by id or mobile).
+- After cutover the old poster site's form is turned off or points to /myposter, so the two never diverge. That change is made in the poster project's own chat.
+- No service-role key is shared or exposed. This site's existing sign-in and admin roles are reused; the poster project's `/auth` and admin are not copied.
 
-**Option A (recommended): move the data here, then retire the old form**
-1. Create `alumni_registrations` here with the same columns and unique mobile constraint. RLS on, with no public policies, and inserts only from the server (same pattern as `donation_interests`).
-2. Port `registerAlumni` to this project's server client.
-3. Export the existing rows as CSV from the poster project's chat, upload them here, and import them once. Do a final re-export at cutover so nothing is lost.
-4. Then point the old poster site at /myposter, or turn off its form so the two copies never split.
-- Trade-off: one data move and a short cutover window. Admins see registrations here, so they need a new "Registrations" tab in the existing `/admin` (reusing `has_role`). No second `/auth` or admin route.
-
-**Option B: poster only at /myposter, no saving**
-Bring over the canvas, photo editing and JPEG download, but no registration form. No data implications. Trade-off: registrations stop being collected unless people use the old site.
-
-**Option C: keep the poster project's database by having the old app accept form posts**
-The poster project would add a public API endpoint, and /myposter would post to it. Trade-off: it needs changes in the other project, plus abuse protection and cross-project coordination, and two backends to run. Not low-risk.
-
-## Files (for Option A; B skips the DB/server/admin items)
+## Files
 New:
 - `src/routes/myposter.tsx` — copy of the poster `index.tsx`, with `createFileRoute("/myposter")`, its own head/meta and canonical URL `https://sjkmjotana.org/myposter`.
 - `src/components/poster/PosterCanvas.tsx`, `src/components/poster/usePosterTemplate.ts` — unchanged.
@@ -32,7 +23,7 @@ New:
 - `src/lib/alumni.functions.ts` — only `registerAlumni` (public insert).
 - `src/assets/portrait-opening.json`, plus `poster_template_1755_final.png` re-uploaded here as a new Lovable asset (downloaded from the poster project's preview URL), giving a new pointer file.
 - Migration: `alumni_registrations` table + unique index on mobile + RLS with no policies.
-- Optional: an admin Registrations tab (`src/lib/admin.functions.ts` + the admin route), re-checking `has_role` on the server.
+- An admin Registrations tab (list, search, edit, delete, CSV export, ported from the poster admin) (`src/lib/admin.functions.ts` + the admin route), re-checking `has_role` on the server.
 
 Not touched: Home, Connect, Support, Donate, PayU, receipts, tickets, the auth route, the existing admin sections, global styles. Poster styles stay inside the route via a scoped `.poster-hub` wrapper, so they don't leak into the shared stylesheet.
 
@@ -46,6 +37,5 @@ The renderer, opening geometry, fonts, clamp/zoom/drag logic and JPEG export are
 - Nothing is published until you approve.
 
 ## Needed from you
-- Pick Option A, B or C.
-- For A: confirm the admin Registrations tab, and who exports the CSV from the poster project.
-- What should happen to the old poster site after cutover.
+- The CSV export of `alumni_registrations` from the poster project's chat, uploaded here.
+- When to cut over the old poster site.
