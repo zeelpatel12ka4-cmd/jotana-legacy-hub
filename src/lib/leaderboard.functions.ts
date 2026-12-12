@@ -25,7 +25,7 @@ export async function requireLeaderboardAdmin(context: AdminContext) {
   if (data !== true) throw new Error("Forbidden");
 }
 
-const adminFields = "id, donor_name, address, mobile, total, created_at, updated_at";
+const adminFields = "id, donor_name, address, mobile, reference, total, created_at, updated_at";
 
 export const getPublicLeaderboard = createServerFn({ method: "GET" }).handler(async () => {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -73,6 +73,7 @@ export const createLeaderboardDonor = createServerFn({ method: "POST" })
       donor_name: data.donorName,
       address: data.address,
       mobile: data.mobile,
+      reference: data.reference,
       total: Number(data.amount),
       created_by: context.userId,
       updated_by: context.userId,
@@ -104,6 +105,7 @@ export const updateLeaderboardDonor = createServerFn({ method: "POST" })
     const { data: row, error } = await supabaseAdmin.from("leaderboard_donors").update({
       donor_name: data.donorName,
       address: data.address,
+      reference: data.reference,
       updated_by: context.userId,
       updated_at: new Date().toISOString(),
     }).eq("id", data.id).select(adminFields).maybeSingle();

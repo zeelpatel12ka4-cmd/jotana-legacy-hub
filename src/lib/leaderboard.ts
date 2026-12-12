@@ -18,11 +18,14 @@ const donorAddress = z.string().trim().min(2, "Address is required").max(240, "A
 const donorMobile = z.string().trim().nullish()
   .refine(value => !value || normalizeLeaderboardMobile(value) !== null, "Enter a valid Indian 10-digit mobile number")
   .transform(value => value ? normalizeLeaderboardMobile(value)! : null);
+const donorReference = z.string().trim().max(500, "Reference is too long").nullish()
+  .transform(value => value || null);
 
 export const createLeaderboardDonorInput = z.object({
   donorName,
   address: donorAddress,
   mobile: donorMobile,
+  reference: donorReference,
   amount: leaderboardAmount,
 });
 
@@ -30,6 +33,7 @@ export const updateLeaderboardDonorInput = z.object({
   id: z.string().uuid(),
   donorName,
   address: donorAddress,
+  reference: donorReference,
 });
 
 export const addLeaderboardDonationInput = z.object({

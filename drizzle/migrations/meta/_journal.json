@@ -134,6 +134,13 @@
       "when": 1797079630689,
       "tag": "0018_leaderboard_public_updated_at",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797081589213,
+      "tag": "0019_leaderboard_donor_reference",
+      "breakpoints": true
     }
   ]
 }

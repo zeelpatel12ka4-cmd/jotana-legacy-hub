@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, formatLeaderboardUpdatedAt, isUniqueViolation, normalizeLeaderboardMobile, rankLeaderboard, setLeaderboardAmountInput, summarizeLeaderboard } from "./leaderboard";
+import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, formatLeaderboardUpdatedAt, isUniqueViolation, normalizeLeaderboardMobile, rankLeaderboard, setLeaderboardAmountInput, summarizeLeaderboard, updateLeaderboardDonorInput } from "./leaderboard";
 import { requireLeaderboardAdmin } from "./leaderboard.functions";
 
 const validDonor = { donorName: " ધવલ પટેલ ", address: " જોટાણા ", mobile: "+91 98765 43210", amount: "1000.50" };
@@ -11,7 +11,7 @@ describe("leaderboard validation and privacy", () => {
     for (const mobile of ["1234567890", "987654321", "+1 9876543210", "98abc43210"]) expect(normalizeLeaderboardMobile(mobile)).toBeNull();
   });
   test("trims donor fields and stores only normalized mobile", () => {
-    expect(createLeaderboardDonorInput.parse(validDonor)).toEqual({ donorName: "ધવલ પટેલ", address: "જોટાણા", mobile: "919876543210", amount: "1000.50" });
+    expect(createLeaderboardDonorInput.parse(validDonor)).toEqual({ donorName: "ધવલ પટેલ", address: "જોટાણા", mobile: "919876543210", reference: null, amount: "1000.50" });
   });
   test("accepts empty, whitespace, null and omitted mobile as missing", () => {
     for (const mobile of ["", "   ", null, undefined]) {
@@ -22,6 +22,17 @@ describe("leaderboard validation and privacy", () => {
     for (const mobile of ["9876543210", "+91 98765 43210", "919876543210"]) {
       expect(createLeaderboardDonorInput.parse({ ...validDonor, mobile }).mobile).toBe("919876543210");
     }
+  });
+  test("saves and edits a trimmed optional reference", () => {
+    expect(createLeaderboardDonorInput.parse({ ...validDonor, reference: "  શ્રી રમેશભાઈ  " }).reference).toBe("શ્રી રમેશભાઈ");
+    expect(updateLeaderboardDonorInput.parse({ id: crypto.randomUUID(), donorName: "ધવલ પટેલ", address: "જોટાણા", reference: "  Village committee  " }).reference).toBe("Village committee");
+  });
+  test("blank, null and omitted references remain valid for new and existing records", () => {
+    for (const reference of ["", "   ", null, undefined]) {
+      expect(createLeaderboardDonorInput.parse({ ...validDonor, reference }).reference).toBeNull();
+      expect(updateLeaderboardDonorInput.parse({ id: crypto.randomUUID(), donorName: "ધવલ પટેલ", address: "જોટાણા", reference }).reference).toBeNull();
+    }
+    expect(createLeaderboardDonorInput.parse(validDonor).reference).toBeNull();
   });
   test("direct correction requires confirmation and positive INR with at most two decimals", () => {
     const input = { id: crypto.randomUUID(), amount: "75000", currentAmount: "50000.00", confirmed: true };
@@ -82,10 +93,16 @@ describe("leaderboard ranking", () => {
       { rank: 4, donorName: "Z", address: "Jotana", total: 100 },
     ]);
   });
-  test("public DTO excludes mobile, internal IDs and admin metadata", () => {
-    const ranked = rankLeaderboard([{ donor_name: "Donor", address: "Jotana", total: 10 }]);
+  test("public DTO and query exclude reference, mobile, internal IDs and admin metadata", async () => {
+    const ranked = rankLeaderboard([{ donor_name: "Donor", address: "Jotana", total: 10, reference: "Private referrer" }]);
     expect(Object.keys(ranked[0])).toEqual(["donorName", "address", "total", "rank"]);
     expect(JSON.stringify(ranked)).not.toContain("mobile");
+    expect(JSON.stringify(ranked)).not.toContain("Private referrer");
+    expect(JSON.stringify(ranked)).not.toContain("reference");
+    const source = await Bun.file(new URL("./leaderboard.functions.ts", import.meta.url)).text();
+    expect(source).toContain('.from("donation_leaderboard_public")\n    .select("donor_name, address, total, updated_at")');
+    expect(source).toContain('const adminFields = "id, donor_name, address, mobile, reference, total, created_at, updated_at"');
+    expect(source.match(/reference: data\.reference/g)).toHaveLength(2);
   });
   test("returns an empty list without inventing donors", () => expect(rankLeaderboard([])).toEqual([]));
   test("formats INR with Indian grouping and at most two decimals", () => {

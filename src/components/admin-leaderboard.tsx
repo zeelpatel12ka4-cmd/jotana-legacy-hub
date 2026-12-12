@@ -29,6 +29,7 @@ type Donor = {
   donor_name: string;
   address: string;
   mobile: string | null;
+  reference: string | null;
   total: number;
   created_at: string;
   updated_at: string;
@@ -46,13 +47,13 @@ export function AdminLeaderboard() {
   const deleteFn = useServerFn(deleteLeaderboardDonor);
   const query = useQuery({ queryKey: ["admin-leaderboard"], queryFn: () => list() });
   const [search, setSearch] = useState("");
-  const [createForm, setCreateForm] = useState({ donorName: "", address: "", mobile: "", amount: "" });
+  const [createForm, setCreateForm] = useState({ donorName: "", address: "", mobile: "", reference: "", amount: "" });
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["admin-leaderboard"] });
     void qc.invalidateQueries({ queryKey: ["public-leaderboard"] });
   };
-  const create = useMutation({ mutationFn: createFn, onSuccess: () => { setCreateForm({ donorName: "", address: "", mobile: "", amount: "" }); refresh(); toast.success("Donor added to the leaderboard"); } });
+  const create = useMutation({ mutationFn: createFn, onSuccess: () => { setCreateForm({ donorName: "", address: "", mobile: "", reference: "", amount: "" }); refresh(); toast.success("Donor added to the leaderboard"); } });
   const add = useMutation({ mutationFn: addFn, onSuccess: () => { refresh(); toast.success("Cumulative donation total updated"); } });
   const replace = useMutation({ mutationFn: setAmountFn, onSuccess: () => { refresh(); toast.success("Cumulative amount replaced – કુલ રકમ સુધારવામાં આવી"); } });
   const update = useMutation({ mutationFn: updateFn, onSuccess: () => { refresh(); toast.success("Donor details updated"); } });
@@ -78,7 +79,7 @@ export function AdminLeaderboard() {
     <section className="mt-4 min-w-0" aria-labelledby="leaderboard-admin-title">
       <div className="rounded-lg border bg-surface-warm p-4">
         <h2 id="leaderboard-admin-title" className="text-lg font-bold text-navy">Donation Leaderboard</h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">Separate donor-recognition entries only. Nothing here reads from or changes online donations, PayU, receipts or offline collections. Mobile numbers stay private.</p>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">Separate donor-recognition entries only. Nothing here reads from or changes online donations, PayU, receipts or offline collections. Mobile numbers and references stay private.</p>
         <Button asChild variant="link" className="mt-1 min-h-11 px-0"><a href="/donation-leaderboard" target="_blank" rel="noreferrer">Open public leaderboard</a></Button>
       </div>
 
@@ -90,6 +91,7 @@ export function AdminLeaderboard() {
           <div className="grid gap-2"><Label htmlFor="leaderboard-name">Donor name</Label><Input id="leaderboard-name" required maxLength={120} value={createForm.donorName} onChange={e => setCreateForm(form => ({ ...form, donorName: e.target.value }))} className={inputClass} /></div>
           <div className="grid gap-2"><Label htmlFor="leaderboard-mobile">Mobile (optional, admin only)</Label><Input id="leaderboard-mobile" inputMode="tel" autoComplete="tel" value={createForm.mobile} onChange={e => setCreateForm(form => ({ ...form, mobile: e.target.value }))} className={inputClass} placeholder="9876543210" /></div>
           <div className="grid gap-2 sm:col-span-2"><Label htmlFor="leaderboard-address">Public address</Label><Input id="leaderboard-address" required maxLength={240} value={createForm.address} onChange={e => setCreateForm(form => ({ ...form, address: e.target.value }))} className={inputClass} /></div>
+          <div className="grid gap-2 sm:col-span-2"><Label htmlFor="leaderboard-reference">Reference</Label><Input id="leaderboard-reference" maxLength={500} value={createForm.reference} onChange={e => setCreateForm(form => ({ ...form, reference: e.target.value }))} className={inputClass} placeholder="Enter reference person or details (optional)" /></div>
           <div className="grid gap-2"><Label htmlFor="leaderboard-amount">Initial cumulative amount (₹)</Label><Input id="leaderboard-amount" required inputMode="decimal" value={createForm.amount} onChange={e => setCreateForm(form => ({ ...form, amount: e.target.value }))} className={inputClass} placeholder="0.00" /></div>
           <div className="flex items-end"><Button type="submit" className="min-h-12 w-full sm:w-auto" disabled={create.isPending}><Plus />{create.isPending ? "Adding…" : "Add donor"}</Button></div>
         </form>
@@ -111,7 +113,7 @@ export function AdminLeaderboard() {
         {rows.map(donor => <DonorAdminCard key={donor.id} donor={donor} busy={add.isPending || replace.isPending || update.isPending || remove.isPending}
           onAdd={async amount => { await add.mutateAsync({ data: { id: donor.id, amount } }); }}
           onReplace={async (amount, currentAmount) => { await replace.mutateAsync({ data: { id: donor.id, amount, currentAmount, confirmed: true } }); }}
-          onUpdate={async (donorName, address) => { await update.mutateAsync({ data: { id: donor.id, donorName, address } }); }}
+          onUpdate={async (donorName, address, reference) => { await update.mutateAsync({ data: { id: donor.id, donorName, address, reference } }); }}
           onDelete={() => { if (window.confirm(`Delete ${donor.donor_name} and its cumulative leaderboard total? This cannot be undone.`)) remove.mutate({ data: { id: donor.id } }); }} />)}
       </ul>
       {!query.isPending && rows.length === 0 ? <p className="mt-4 rounded-lg border border-dashed p-6 text-center text-muted-foreground">{search ? "No donors match this search." : "No leaderboard donors yet. Add the first manually verified donor above."}</p> : null}
@@ -124,12 +126,13 @@ function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
   busy: boolean;
   onAdd: (amount: string) => Promise<void>;
   onReplace: (amount: string, currentAmount: string) => Promise<void>;
-  onUpdate: (name: string, address: string) => Promise<void>;
+  onUpdate: (name: string, address: string, reference: string | null) => Promise<void>;
   onDelete: () => void;
 }) {
   const [amount, setAmount] = useState("");
   const [name, setName] = useState(donor.donor_name);
   const [address, setAddress] = useState(donor.address);
+  const [reference, setReference] = useState(donor.reference ?? "");
   const [editingAmount, setEditingAmount] = useState(false);
   const [replacement, setReplacement] = useState("");
   const [currentAmount, setCurrentAmount] = useState("");
@@ -169,13 +172,13 @@ function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
 
   async function submitDetails(event: FormEvent) {
     event.preventDefault();
-    const parsed = updateLeaderboardDonorInput.safeParse({ id: donor.id, donorName: name, address });
+    const parsed = updateLeaderboardDonorInput.safeParse({ id: donor.id, donorName: name, address, reference });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Check donor details");
       return;
     }
     try {
-      await onUpdate(parsed.data.donorName, parsed.data.address);
+      await onUpdate(parsed.data.donorName, parsed.data.address, parsed.data.reference);
     } catch {
       // The parent mutation displays the error and preserves edits for retry.
     }
@@ -188,6 +191,7 @@ function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
           <h3 className="break-words text-lg font-bold text-navy">{donor.donor_name}</h3>
           <p className="mt-1 break-words text-sm text-muted-foreground">{donor.address}</p>
           <p className="mt-1 text-sm text-muted-foreground">Admin-only mobile: {donor.mobile ?? "Not supplied"}</p>
+          <p className="mt-1 break-words text-sm text-muted-foreground">Admin-only reference: {donor.reference ?? "Not supplied"}</p>
           <p className="mt-3 text-xl font-extrabold text-maroon">{formatLeaderboardInr(donor.total)}</p>
           <Button type="button" variant="outline" disabled={busy} className="mt-3 min-h-11" onClick={() => { setReplacement(donor.total.toFixed(2)); setCurrentAmount(donor.total.toFixed(2)); setReplacementError(""); setEditingAmount(true); }}>Edit Amount – રકમ સુધારો</Button>
         </div>
@@ -203,10 +207,11 @@ function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
           </form>
         </details>
         <details className="rounded-md border p-3">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Edit name or address</summary>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Edit name, address or reference</summary>
           <form onSubmit={submitDetails} noValidate className="mt-2 grid gap-2">
             <Label htmlFor={`name-${donor.id}`} className="sr-only">Donor name</Label><Input id={`name-${donor.id}`} required maxLength={120} value={name} onChange={e => setName(e.target.value)} className={inputClass} />
             <Label htmlFor={`address-${donor.id}`} className="sr-only">Public address</Label><Input id={`address-${donor.id}`} required maxLength={240} value={address} onChange={e => setAddress(e.target.value)} className={inputClass} />
+            <Label htmlFor={`reference-${donor.id}`}>Reference</Label><Input id={`reference-${donor.id}`} maxLength={500} value={reference} onChange={e => setReference(e.target.value)} className={inputClass} placeholder="Enter reference person or details (optional)" />
             <Button type="submit" variant="outline" disabled={busy} className="min-h-12"><Save />Save details</Button>
           </form>
         </details>
