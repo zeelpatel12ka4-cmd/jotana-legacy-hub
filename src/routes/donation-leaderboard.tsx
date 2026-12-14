@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, Award, HeartHandshake, MapPin, ShieldCheck, Trophy } from "lucide-react";
+import { ArrowLeft, Award, ChevronDown, HandHeart, HeartHandshake, MapPin, Search, ShieldCheck, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPublicLeaderboard } from "@/lib/leaderboard.functions";
-import { formatLeaderboardInr, formatLeaderboardUpdatedAt } from "@/lib/leaderboard";
-import { event, homeContent, leaderboardContent } from "@/lib/event-content";
+import { formatLeaderboardInr, formatLeaderboardUpdatedAt, matchesLeaderboardSearch, sliceLeaderboard, type PublicLeaderboardDonor } from "@/lib/leaderboard";
+import { DonorPledgeForm } from "@/components/donor-pledge-form";
+import { donorPledgeContent, event, homeContent, leaderboardContent } from "@/lib/event-content";
 
 const leaderboardQuery = queryOptions({ queryKey: ["public-leaderboard"], queryFn: () => getPublicLeaderboard(), staleTime: 30_000 });
 
@@ -56,8 +57,11 @@ function AnimatedInr({ value }: { value: number }) {
 
 function LeaderboardPage() {
   const { data: { donors, summary } } = useSuspenseQuery(leaderboardQuery);
-  const top = donors.slice(0, 3);
-  const remaining = donors.slice(3);
+  const { top, next, rest } = sliceLeaderboard(donors);
+  const [query, setQuery] = useState("");
+  const [pledgeOpen, setPledgeOpen] = useState(false);
+  const searching = query.trim().length > 0;
+  const matches = searching ? donors.filter(d => matchesLeaderboardSearch(d, query)) : rest;
 
   return (
     <main className="leaderboard-hub min-h-screen bg-background font-gujarati">
@@ -78,7 +82,7 @@ function LeaderboardPage() {
           <Trophy aria-hidden className="mx-auto mt-6 h-10 w-10 text-gold" />
           <h1 className="mt-5 text-4xl font-bold leading-[1.3] text-navy-foreground sm:text-6xl">{leaderboardContent.title}</h1>
           <p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-navy-muted sm:text-lg">{leaderboardContent.intro}</p>
-          <div className="mt-7 flex justify-center"><Button asChild className="min-h-12 bg-gold px-7 text-base font-bold text-navy hover:bg-gold/90"><Link to="/donate"><HeartHandshake aria-hidden />હમણાં જ દાન આપો</Link></Button></div>
+          <div className="mt-7 flex flex-wrap justify-center gap-3"><Button asChild className="min-h-12 bg-gold px-7 text-base font-bold text-navy hover:bg-gold/90"><Link to="/donate"><HeartHandshake aria-hidden />{leaderboardContent.donateCta}</Link></Button><Button asChild variant="outline" className="min-h-12 border-gold bg-transparent px-6 text-base font-bold text-gold hover:bg-gold/10 hover:text-gold"><a href="#pledge" onClick={() => setPledgeOpen(true)}><HandHeart aria-hidden />{leaderboardContent.pledgeCta}</a></Button></div>
           <div className="mx-auto mt-7 flex max-w-2xl items-start justify-center gap-3 border-t border-gold/35 pt-6 text-left text-sm leading-7 text-navy-muted"><ShieldCheck aria-hidden className="mt-1 h-5 w-5 shrink-0 text-gold" /><p>{leaderboardContent.scopeNote}</p></div>
         </div>
       </section>
@@ -119,26 +123,74 @@ function LeaderboardPage() {
               ))}
             </div>
 
-            {remaining.length > 0 ? (
-              <div className="mt-10 overflow-hidden rounded-xl border bg-card shadow-soft">
-                <div className="hidden grid-cols-[5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(10rem,auto)] gap-4 border-b bg-surface-warm px-6 py-4 text-sm font-bold text-navy md:grid"><span>{leaderboardContent.rankLabel}</span><span>{leaderboardContent.donorLabel}</span><span>{leaderboardContent.addressLabel}</span><span className="text-right">{leaderboardContent.totalLabel}</span></div>
-                <ol className="divide-y divide-border">
-                  {remaining.map(donor => (
-                    <li key={donor.rank} className="grid gap-3 px-5 py-5 sm:grid-cols-[3rem_minmax(0,1fr)] md:grid-cols-[5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(10rem,auto)] md:items-center md:gap-4 md:px-6">
-                      <span className="font-display text-2xl font-bold text-gold-dark"><span className="sr-only">{leaderboardContent.rankLabel} </span>{donor.rank}</span>
-                      <strong className="break-words text-lg text-navy">{donor.donorName}</strong>
-                      <span className="col-start-2 break-words text-sm leading-6 text-muted-foreground md:col-start-auto">{donor.address}</span>
-                      <span className="col-start-2 font-sans text-lg font-extrabold text-maroon md:col-start-auto md:text-right"><AnimatedInr value={donor.total} /></span>
+            {next.length > 0 ? (
+              <section className="mt-10" aria-labelledby="next-donors">
+                <h2 id="next-donors" className="mb-4 text-center text-xl font-bold text-navy sm:text-2xl">{leaderboardContent.nextTitle}</h2>
+                <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {next.map(donor => (
+                    <li key={donor.rank} className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-3 rounded-xl border border-gold/40 bg-card px-4 py-4 shadow-soft">
+                      <span className="grid h-11 w-11 place-items-center rounded-full bg-gold/15 font-display text-lg font-bold text-gold-dark"><span className="sr-only">{leaderboardContent.rankLabel} </span>{donor.rank}</span>
+                      <span className="min-w-0">
+                        <strong className="block break-words text-base text-navy">{donor.donorName}</strong>
+                        <span className="block break-words text-sm text-muted-foreground">{donor.address}</span>
+                        <span className="block font-sans text-lg font-extrabold text-maroon"><AnimatedInr value={donor.total} /></span>
+                      </span>
                     </li>
                   ))}
                 </ol>
-              </div>
+              </section>
+            ) : null}
+
+            {rest.length > 0 ? (
+              <details className="group mt-10 overflow-hidden rounded-xl border bg-card shadow-soft" open={searching || undefined}>
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 bg-surface-warm px-5 py-4 text-lg font-bold text-navy sm:px-6">
+                  <span>{leaderboardContent.fullListTitle} <span className="font-sans text-sm text-muted-foreground">({rest.length.toLocaleString("en-IN")})</span></span>
+                  <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="border-t px-5 py-4 sm:px-6">
+                  <label htmlFor="donor-search" className="mb-2 block text-sm font-bold text-navy">{leaderboardContent.searchLabel}</label>
+                  <div className="relative">
+                    <Search aria-hidden className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                    <input id="donor-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={leaderboardContent.searchPlaceholder} className="min-h-12 w-full rounded-md border border-input bg-background pl-10 pr-3 text-base" />
+                  </div>
+                  {searching ? <p className="mt-2 text-sm text-muted-foreground" aria-live="polite">{leaderboardContent.searchCount}: {matches.length.toLocaleString("en-IN")}</p> : null}
+                </div>
+                {matches.length === 0 ? (
+                  <p className="px-6 py-8 text-center text-muted-foreground">{searching ? leaderboardContent.searchEmpty : null}</p>
+                ) : (
+                  <>
+                    <div className="hidden grid-cols-[5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(10rem,auto)] gap-4 border-y bg-surface-warm px-6 py-4 text-sm font-bold text-navy md:grid"><span>{leaderboardContent.rankLabel}</span><span>{leaderboardContent.donorLabel}</span><span>{leaderboardContent.addressLabel}</span><span className="text-right">{leaderboardContent.totalLabel}</span></div>
+                    <ol className="divide-y divide-border">
+                      {matches.map(donor => <DonorRow key={donor.rank} donor={donor} />)}
+                    </ol>
+                  </>
+                )}
+              </details>
             ) : null}
           </>
         )}
         <p className="mt-8 text-center text-sm leading-7 text-muted-foreground">{leaderboardContent.footerNote}</p>
+
+        <section id="pledge" className="mx-auto mt-12 max-w-2xl scroll-mt-6 rounded-xl border border-gold/40 bg-card p-5 shadow-soft sm:p-8" aria-labelledby="pledge-title">
+          <h2 id="pledge-title" className="text-center text-2xl font-bold text-navy">{leaderboardContent.pledgeCta}</h2>
+          <p className="mt-3 text-center leading-7 text-muted-foreground">{donorPledgeContent.intro}</p>
+          <div className="mt-5">
+            {pledgeOpen ? <DonorPledgeForm /> : <div className="flex justify-center"><Button onClick={() => setPledgeOpen(true)} className="min-h-12 bg-maroon px-6 text-base font-bold text-white hover:bg-maroon/90"><HandHeart aria-hidden />{donorPledgeContent.title}</Button></div>}
+          </div>
+        </section>
       </section>
       <footer className="border-t-2 border-gold bg-footer px-5 py-8 text-center text-sm text-footer-muted"><p>{event.organiserGujarati} • {event.anniversaryEnglish}</p></footer>
     </main>
+  );
+}
+
+function DonorRow({ donor }: { donor: PublicLeaderboardDonor }) {
+  return (
+    <li className="grid gap-3 px-5 py-5 sm:grid-cols-[3rem_minmax(0,1fr)] md:grid-cols-[5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(10rem,auto)] md:items-center md:gap-4 md:px-6">
+      <span className="font-display text-2xl font-bold text-gold-dark"><span className="sr-only">{leaderboardContent.rankLabel} </span>{donor.rank}</span>
+      <strong className="break-words text-lg text-navy">{donor.donorName}</strong>
+      <span className="col-start-2 break-words text-sm leading-6 text-muted-foreground md:col-start-auto">{donor.address}</span>
+      <span className="col-start-2 font-sans text-lg font-extrabold text-maroon md:col-start-auto md:text-right">{formatLeaderboardInr(donor.total)}</span>
+    </li>
   );
 }

@@ -40,3 +40,4 @@
 - Support tickets (`support_tickets`, server-only) never touch donations; manual records use `manual_admin` + audit columns + unique PayU ID, so they stay attested and unduplicated.
 - `/myposter` Poster Maker: renderer copied unchanged, theme scoped to `.poster-hub`, registrations in server-only `alumni_registrations`, so other routes stay untouched.
 - Leaderboard CSV import only inserts new donors (server re-checks; name matches need admin confirmation), never updating totals.
+- Pledges (`donor_pledges`, server-only) are never payments/totals/leaderboard rows; publishing needs consent + admin approval, then admin "add donor" after funds. Leaderboard ties keep entry order; slices are disjoint.

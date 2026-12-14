@@ -23,6 +23,7 @@ import {
   updateLeaderboardDonorInput,
 } from "@/lib/leaderboard";
 import { AdminLeaderboardCsv } from "./admin-leaderboard-csv";
+import { AdminDonorPledges } from "./admin-donor-pledges";
 
 type Donor = {
   id: string;
@@ -84,6 +85,7 @@ export function AdminLeaderboard() {
       </div>
 
       <AdminLeaderboardCsv />
+      <AdminDonorPledges />
 
       <details className="mt-4 rounded-lg border bg-card p-4">
         <summary className="min-h-11 cursor-pointer py-2 font-bold">Add a donor</summary>
