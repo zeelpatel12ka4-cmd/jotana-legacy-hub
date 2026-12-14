@@ -39,16 +39,15 @@ export const getPublicLeaderboard = createServerFn({ method: "GET" }).handler(as
     } },
   });
   const { data, error } = await supabase.from("donation_leaderboard_public")
-    .select("donor_name, address, total, updated_at")
+    .select("donor_name, address, total, updated_at, created_at")
     .order("total", { ascending: false })
-    .order("donor_name", { ascending: true })
-    .order("address", { ascending: true })
+    .order("created_at", { ascending: true })
     .limit(100000);
   if (error) throw new Error("Leaderboard unavailable");
   const rows = (data ?? []).flatMap(row => row.donor_name && row.address && row.total !== null && row.updated_at
-    ? [{ donor_name: row.donor_name, address: row.address, total: row.total, updated_at: row.updated_at }]
+    ? [{ donor_name: row.donor_name, address: row.address, total: row.total, updated_at: row.updated_at, created_at: row.created_at }]
     : []);
-  return { donors: rankLeaderboard(rows.slice(0, 500)), summary: summarizeLeaderboard(rows) };
+  return { donors: rankLeaderboard(rows).slice(0, 500), summary: summarizeLeaderboard(rows) };
 });
 
 export const listLeaderboardDonors = createServerFn({ method: "GET" })

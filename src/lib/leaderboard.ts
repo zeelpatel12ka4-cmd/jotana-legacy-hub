@@ -57,13 +57,25 @@ export type PublicLeaderboardDonor = {
   total: number;
 };
 
-type LeaderboardValues = { donor_name: string; address: string; total: number | string };
-const compareText = (a: string, b: string) => a.normalize("NFC") < b.normalize("NFC") ? -1 : a.normalize("NFC") > b.normalize("NFC") ? 1 : 0;
+type LeaderboardValues = { donor_name: string; address: string; total: number | string; created_at?: string | null };
 
+/** Amount descending; equal amounts keep original entry sequence (created_at, then input order). Never alphabetic. */
 export function rankLeaderboard(rows: readonly LeaderboardValues[]): PublicLeaderboardDonor[] {
-  return rows.map(row => ({ donorName: row.donor_name, address: row.address, total: Number(row.total) }))
-    .sort((a, b) => b.total - a.total || compareText(a.donorName, b.donorName) || compareText(a.address, b.address))
-    .map((row, index) => ({ ...row, rank: index + 1 }));
+  const entry = (v?: string | null) => { const t = v ? Date.parse(v) : NaN; return Number.isNaN(t) ? Infinity : t; };
+  return rows.map((row, index) => ({ donorName: row.donor_name, address: row.address, total: Number(row.total), at: entry(row.created_at), index }))
+    .sort((a, b) => b.total - a.total || (a.at === b.at ? 0 : a.at < b.at ? -1 : 1) || a.index - b.index)
+    .map(({ donorName, address, total }, index) => ({ donorName, address, total, rank: index + 1 }));
+}
+
+/** Disjoint slices from one ordered array: top 3, next 12 (ranks 4–15), rest. */
+export function sliceLeaderboard<T>(donors: readonly T[]) {
+  return { top: donors.slice(0, 3), next: donors.slice(3, 15), rest: donors.slice(15) };
+}
+
+export function matchesLeaderboardSearch(donor: { donorName: string; address: string }, query: string) {
+  const q = query.trim().normalize("NFC").toLocaleLowerCase();
+  if (!q) return true;
+  return donor.donorName.normalize("NFC").toLocaleLowerCase().includes(q) || donor.address.normalize("NFC").toLocaleLowerCase().includes(q);
 }
 
 export function formatLeaderboardInr(value: number) {

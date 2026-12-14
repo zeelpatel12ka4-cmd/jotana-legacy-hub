@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, formatLeaderboardUpdatedAt, isUniqueViolation, normalizeLeaderboardMobile, rankLeaderboard, setLeaderboardAmountInput, summarizeLeaderboard, updateLeaderboardDonorInput } from "./leaderboard";
+import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, formatLeaderboardUpdatedAt, isUniqueViolation, normalizeLeaderboardMobile, matchesLeaderboardSearch, rankLeaderboard, setLeaderboardAmountInput, sliceLeaderboard, summarizeLeaderboard, updateLeaderboardDonorInput } from "./leaderboard";
 import { requireLeaderboardAdmin } from "./leaderboard.functions";
 
 const validDonor = { donorName: " ધવલ પટેલ ", address: " જોટાણા ", mobile: "+91 98765 43210", amount: "1000.50" };
@@ -79,19 +79,32 @@ describe("leaderboard ranking", () => {
     rows[1].total = Number(corrected.amount);
     expect(rankLeaderboard(rows)[0]).toEqual({ rank: 1, donorName: "Corrected", address: "Kadi", total: 75000 });
   });
-  test("sorts descending and gives deterministic serial ranks for ties", () => {
+  test("equal amounts keep original entry order, never alphabetical", () => {
     const rows = [
-      { donor_name: "Z", address: "Jotana", total: 100 },
-      { donor_name: "A", address: "Jotana", total: "500" },
-      { donor_name: "A", address: "Kadi", total: "500" },
-      { donor_name: "B", address: "Jotana", total: 500 },
+      { donor_name: "Z", address: "Jotana", total: 100, created_at: "2026-01-01T00:00:00Z" },
+      { donor_name: "B", address: "Jotana", total: 500, created_at: "2026-01-02T00:00:00Z" },
+      { donor_name: "A", address: "Kadi", total: "500", created_at: "2026-01-03T00:00:00Z" },
+      { donor_name: "C", address: "Jotana", total: 500, created_at: "2026-01-01T00:00:00Z" },
     ];
-    expect(rankLeaderboard(rows)).toEqual([
-      { rank: 1, donorName: "A", address: "Jotana", total: 500 },
-      { rank: 2, donorName: "A", address: "Kadi", total: 500 },
-      { rank: 3, donorName: "B", address: "Jotana", total: 500 },
-      { rank: 4, donorName: "Z", address: "Jotana", total: 100 },
-    ]);
+    expect(rankLeaderboard(rows).map(r => r.donorName)).toEqual(["C", "B", "A", "Z"]);
+    expect(rankLeaderboard(rows).map(r => r.rank)).toEqual([1, 2, 3, 4]);
+  });
+  test("equal amounts and timestamps keep input order", () => {
+    const rows = [{ donor_name: "Y", address: "a", total: 5 }, { donor_name: "X", address: "a", total: 5 }];
+    expect(rankLeaderboard(rows).map(r => r.donorName)).toEqual(["Y", "X"]);
+  });
+  test("top 3, next 12 and rest are disjoint and cover every donor once", () => {
+    const donors = Array.from({ length: 41 }, (_, i) => ({ rank: i + 1 }));
+    const { top, next, rest } = sliceLeaderboard(donors);
+    expect([top.length, next.length, rest.length]).toEqual([3, 12, 26]);
+    expect(next[0].rank).toBe(4); expect(next[11].rank).toBe(15); expect(rest[0].rank).toBe(16);
+    expect(new Set([...top, ...next, ...rest].map(d => d.rank)).size).toBe(41);
+  });
+  test("search matches Gujarati name or address", () => {
+    const d = { donorName: "રમેશ પટેલ", address: "જોટાણા" };
+    expect(matchesLeaderboardSearch(d, "રમેશ")).toBe(true);
+    expect(matchesLeaderboardSearch(d, "જોટા")).toBe(true);
+    expect(matchesLeaderboardSearch(d, "કડી")).toBe(false);
   });
   test("public DTO and query exclude reference, mobile, internal IDs and admin metadata", async () => {
     const ranked = rankLeaderboard([{ donor_name: "Donor", address: "Jotana", total: 10, reference: "Private referrer" }]);
@@ -100,7 +113,7 @@ describe("leaderboard ranking", () => {
     expect(JSON.stringify(ranked)).not.toContain("Private referrer");
     expect(JSON.stringify(ranked)).not.toContain("reference");
     const source = await Bun.file(new URL("./leaderboard.functions.ts", import.meta.url)).text();
-    expect(source).toContain('.from("donation_leaderboard_public")\n    .select("donor_name, address, total, updated_at")');
+    expect(source).toContain('.from("donation_leaderboard_public")\n    .select("donor_name, address, total, updated_at, created_at")');
     expect(source).toContain('const adminFields = "id, donor_name, address, mobile, reference, total, created_at, updated_at"');
     expect(source.match(/reference: data\.reference/g)).toHaveLength(2);
   });
