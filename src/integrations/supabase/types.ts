@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
   public: {
     Tables: {
       alumni_registrations: {
@@ -25,6 +30,7 @@ export type Database = {
           updated_at: string
           village: string
         }
+        ComputedFields: never
         Insert: {
           consent?: boolean
           created_at?: string
@@ -72,6 +78,7 @@ export type Database = {
           preferred_method: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           city?: string | null
@@ -133,6 +140,7 @@ export type Database = {
           verification_source: string | null
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -212,6 +220,7 @@ export type Database = {
           reviewed_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           admin_note?: string | null
@@ -259,6 +268,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           address: string
           created_at?: string
@@ -305,6 +315,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           collected_on: string
@@ -373,6 +384,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           created_at?: string
@@ -420,6 +432,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -444,6 +457,7 @@ export type Database = {
           total: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string | null
@@ -474,7 +488,10 @@ export type Database = {
           updated_at: string
         }[]
       }
-      claim_initial_admin: { Args: never; Returns: boolean }
+      claim_initial_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -617,4 +634,3 @@ export const Constants = {
     },
   },
 } as const
-
