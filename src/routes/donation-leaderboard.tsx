@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated, useRouter } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -69,6 +69,15 @@ function LeaderboardError() {
 }
 
 function LeaderboardPage() {
+  const hydrated = useHydrated();
+  // Only this confirmed isolated draft (and its sandbox), not the live site.
+  const isIsolatedDraft =
+    hydrated &&
+    [
+      "id-preview-10--7abd330d-2593-4dd0-a607-ac5386eb430d.lovable.app",
+      "localhost",
+      "127.0.0.1",
+    ].includes(window.location.hostname);
   const {
     data: { donors, summary },
   } = useSuspenseQuery(leaderboardQuery);
@@ -133,6 +142,28 @@ function LeaderboardPage() {
           </Link>
         </div>
       </header>
+
+      {isIsolatedDraft ? (
+        <aside
+          aria-label="ડ્રાફ્ટના ઉદાહરણ ડેટા વિશે"
+          className="border-b border-gold/40 bg-surface-warm px-5 py-4 text-sm leading-7 text-navy"
+        >
+          <div className="mx-auto max-w-6xl">
+            <p className="font-bold">આ ડ્રાફ્ટમાં ઉદાહરણ ડેટા દેખાય છે — લાઇવ દાતા યાદી નહીં.</p>
+            <p>
+              આ ડ્રાફ્ટનું ડેટા અલગ છે. નીચેના દાતાઓ, રકમ અને અપડેટની તારીખ માત્ર આ ડ્રાફ્ટના ઉદાહરણ
+              ડેટાના છે; તમારી સાઇટની દાતા યાદી બદલાઈ નથી.
+            </p>
+            <a
+              href="https://sjkmjotana.org/donation-leaderboard"
+              className="inline-flex min-h-11 items-center font-bold text-maroon underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-dark"
+            >
+              લાઇવ દાતા સન્માન યાદી જુઓ
+              <ArrowRight aria-hidden className="ml-2 h-4 w-4" />
+            </a>
+          </div>
+        </aside>
+      ) : null}
 
       <section className="leaderboard-hero relative isolate overflow-hidden border-b-4 border-gold bg-navy px-5 pb-16 pt-10 text-navy-foreground sm:px-6 sm:pb-20 sm:pt-14">
         <div
