@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { importLeaderboardDonors, listLeaderboardDonors } from "@/lib/leaderboard.functions";
 import {
   analyzeImportRows, csvToImportRows, leaderboardExportCsv, leaderboardTemplateCsv, skippedRowsCsv, summarizeImport,
-  type AnalyzedRow, type ImportRow,
+  type AnalyzedRow, type ImportRow, type LeaderboardExportStatus,
 } from "@/lib/leaderboard-csv";
 
 function downloadCsv(name: string, content: string) {
@@ -30,6 +30,7 @@ export function AdminLeaderboardCsv() {
   const [confirmed, setConfirmed] = useState<Set<number>>(new Set());
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [exportStatus, setExportStatus] = useState<LeaderboardExportStatus>("all");
   const [result, setResult] = useState<{ inserted: number; skipped: Parameters<typeof skippedRowsCsv>[0] } | null>(null);
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {
@@ -50,7 +51,7 @@ export function AdminLeaderboardCsv() {
   async function onExport() {
     setBusy(true); setError("");
     try {
-      downloadCsv(`leaderboard-${new Date().toISOString().slice(0, 10)}.csv`, leaderboardExportCsv(await list()));
+      downloadCsv(`leaderboard-${new Date().toISOString().slice(0, 10)}.csv`, leaderboardExportCsv(await list(), exportStatus));
     } catch { setError("Export failed – નિકાસ નિષ્ફળ"); } finally { setBusy(false); }
   }
 
@@ -81,7 +82,18 @@ export function AdminLeaderboardCsv() {
       <div className="mt-3 flex flex-wrap gap-2">
         <Button type="button" variant="outline" className="min-h-11" onClick={() => downloadCsv("leaderboard-template.csv", leaderboardTemplateCsv())}><Download />Download CSV Template – ટેમ્પલેટ</Button>
         <Button type="button" variant="outline" className="min-h-11" asChild><label className="cursor-pointer"><FileUp />Import CSV – CSV આયાત<input type="file" accept=".csv,text/csv" className="sr-only" onChange={onFile} disabled={busy} /></label></Button>
-        <Button type="button" variant="outline" className="min-h-11" onClick={onExport} disabled={busy}><Upload />Export CSV – CSV નિકાસ</Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-sm font-medium" htmlFor="leaderboard-export-status">Export status</label>
+          <select id="leaderboard-export-status" className="min-h-11 rounded-md border bg-background px-3 text-sm" value={exportStatus} disabled={busy} onChange={e => {
+            const value = e.target.value;
+            if (value === "all" || value === "pending" || value === "received") setExportStatus(value);
+          }}>
+            <option value="all">All Donors</option>
+            <option value="pending">Pending Donations</option>
+            <option value="received">Received Donations</option>
+          </select>
+          <Button type="button" variant="outline" className="min-h-11" onClick={onExport} disabled={busy}><Upload />Export CSV – CSV નિકાસ</Button>
+        </div>
       </div>
       {error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
       {result ? (

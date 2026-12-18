@@ -6,6 +6,7 @@ export const LEADERBOARD_RECEIPT_CSV_HEADERS = ["Donation Received Status", "Rec
 export const LEADERBOARD_IMPORT_HEADERS = [...LEADERBOARD_CSV_HEADERS, ...LEADERBOARD_RECEIPT_CSV_HEADERS] as const;
 export const LEADERBOARD_EXPORT_HEADERS = ["Rank", "Donor Name", "Address", "Mobile Number", "Current Total Amount", ...LEADERBOARD_RECEIPT_CSV_HEADERS] as const;
 export const LEADERBOARD_IMPORT_MAX_ROWS = 1000;
+export type LeaderboardExportStatus = "all" | "pending" | "received";
 
 /** RFC 4180 parser: quoted fields, escaped quotes, commas/newlines inside quotes, CRLF, BOM. */
 export function parseCsv(text: string): string[][] {
@@ -184,8 +185,9 @@ export function leaderboardExportCsv(donors: readonly {
   donation_received_status?: "pending" | "received";
   received_through?: "online" | "offline" | "cheque" | null;
   received_on?: string | null;
-}[]) {
-  const sorted = [...donors].sort((a, b) => b.total - a.total || (a.donor_name < b.donor_name ? -1 : a.donor_name > b.donor_name ? 1 : 0));
+}[], statusFilter: LeaderboardExportStatus = "all") {
+  const matching = statusFilter === "all" ? [...donors] : donors.filter(d => d.donation_received_status === statusFilter);
+  const sorted = matching.sort((a, b) => b.total - a.total || (a.donor_name < b.donor_name ? -1 : a.donor_name > b.donor_name ? 1 : 0));
   const body = sorted.map((d, i) => {
     const status = d.donation_received_status ?? "pending";
     const received = status === "received";

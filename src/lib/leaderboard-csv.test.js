@@ -67,6 +67,44 @@ describe("leaderboard CSV import", () => {
 });
 
 describe("leaderboard CSV export", () => {
+  const donors = [
+    { donor_name: "Z Pending", address: "A", mobile: null, total: 100, donation_received_status: "pending", received_through: null, received_on: null },
+    { donor_name: "Received High", address: "B", mobile: null, total: 200, donation_received_status: "received", received_through: "online", received_on: "2026-12-18" },
+    { donor_name: "A Pending", address: "C", mobile: null, total: 100, donation_received_status: "pending", received_through: null, received_on: null },
+    { donor_name: "Received Low", address: "D", mobile: null, total: 50, donation_received_status: "received", received_through: "cheque", received_on: "2026-12-17" },
+  ];
+  test("All Donors is the default and exports every donor with existing ordering and ranks", () => {
+    expect(leaderboardExportCsv(donors, "all")).toBe(leaderboardExportCsv(donors));
+    const rows = parseCsv(leaderboardExportCsv(donors));
+    expect(rows.slice(1).map(r => [r[0], r[1]])).toEqual([["1", "Received High"], ["2", "A Pending"], ["3", "Z Pending"], ["4", "Received Low"]]);
+  });
+  test("Pending Donations exports only stored pending donors with blank tracking details", () => {
+    const rows = parseCsv(leaderboardExportCsv(donors, "pending"));
+    expect(rows.slice(1)).toEqual([
+      ["1", "A Pending", "C", "", "100.00", "pending", "", ""],
+      ["2", "Z Pending", "A", "", "100.00", "pending", "", ""],
+    ]);
+    // A missing status must not be inferred from presence on the leaderboard.
+    expect(parseCsv(leaderboardExportCsv([{ donor_name: "Legacy", address: "A", mobile: null, total: 10 }], "pending"))).toHaveLength(1);
+  });
+  test("Received Donations exports only stored received donors and retains method/date", () => {
+    const rows = parseCsv(leaderboardExportCsv(donors, "received"));
+    expect(rows.slice(1)).toEqual([
+      ["1", "Received High", "B", "", "200.00", "received", "online", "2026-12-18"],
+      ["2", "Received Low", "D", "", "50.00", "received", "cheque", "2026-12-17"],
+    ]);
+    expect(donors.map(d => d.donor_name)).toEqual(["Z Pending", "Received High", "A Pending", "Received Low"]);
+  });
+  test("filtered exports preserve all columns, quoting and formula protection; no matches keeps headers", () => {
+    const donor = { donor_name: '=HYPERLINK("x")', address: '+unsafe, "Road"\nJotana', mobile: "@unsafe", total: 10, donation_received_status: "received", received_through: "offline", received_on: "2026-12-18" };
+    const csv = leaderboardExportCsv([donor], "received");
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(parseCsv(csv)).toEqual([
+      ["Rank", "Donor Name", "Address", "Mobile Number", "Current Total Amount", "Donation Received Status", "Received Through", "Date Received"],
+      ["1", '\'=HYPERLINK("x")', '\'+unsafe, "Road"\nJotana', "'@unsafe", "10.00", "received", "offline", "2026-12-18"],
+    ]);
+    expect(parseCsv(leaderboardExportCsv([donor], "pending"))).toEqual([parseCsv(csv)[0]]);
+  });
   test("exact columns, sorted by total desc, plain amounts, BOM", () => {
     const csv = leaderboardExportCsv([
       { donor_name: "Low", address: "A", mobile: null, total: 10, donation_received_status: "pending", received_through: null, received_on: null },
