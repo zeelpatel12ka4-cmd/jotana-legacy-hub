@@ -148,6 +148,13 @@
       "when": 1797234341649,
       "tag": "0020_leaderboard_entry_order_and_donor_pledges",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797589529859,
+      "tag": "0021_leaderboard_receipt_tracking",
+      "breakpoints": true
     }
   ]
 }

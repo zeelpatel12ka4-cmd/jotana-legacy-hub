@@ -8,10 +8,12 @@ import {
   createLeaderboardDonorInput,
   deleteLeaderboardDonorInput,
   isUniqueViolation,
+  parseAdminLeaderboardReceiptTracking,
   rankLeaderboard,
   setLeaderboardAmountInput,
   summarizeLeaderboard,
   updateLeaderboardDonorInput,
+  updateLeaderboardReceiptStatusInput,
 } from "./leaderboard";
 import { analyzeImportRows, importLeaderboardInput } from "./leaderboard-csv";
 
@@ -25,7 +27,16 @@ export async function requireLeaderboardAdmin(context: AdminContext) {
   if (data !== true) throw new Error("Forbidden");
 }
 
-const adminFields = "id, donor_name, address, mobile, reference, total, created_at, updated_at";
+const adminFields = "id, donor_name, address, mobile, reference, total, donation_received_status, received_through, received_on, created_at, updated_at";
+
+function adminDonorDto<T extends {
+  total: number | string;
+  donation_received_status: string;
+  received_through: string | null;
+  received_on: string | null;
+}>(row: T) {
+  return { ...row, ...parseAdminLeaderboardReceiptTracking(row), total: Number(row.total) };
+}
 
 export const getPublicLeaderboard = createServerFn({ method: "GET" }).handler(async () => {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -59,7 +70,7 @@ export const listLeaderboardDonors = createServerFn({ method: "GET" })
     const { data, error } = await supabaseAdmin.from("leaderboard_donors").select(adminFields)
       .order("total", { ascending: false }).order("donor_name", { ascending: true }).order("address", { ascending: true }).limit(1000);
     if (error) throw new Error("Leaderboard records could not be loaded");
-    return (data ?? []).map(row => ({ ...row, total: Number(row.total) }));
+    return (data ?? []).map(adminDonorDto);
   });
 
 export const createLeaderboardDonor = createServerFn({ method: "POST" })
@@ -74,12 +85,15 @@ export const createLeaderboardDonor = createServerFn({ method: "POST" })
       mobile: data.mobile,
       reference: data.reference,
       total: Number(data.amount),
+      donation_received_status: data.donationReceivedStatus,
+      received_through: data.receivedThrough,
+      received_on: data.receivedOn,
       created_by: context.userId,
       updated_by: context.userId,
     }).select(adminFields).single();
     if (isUniqueViolation(error)) throw new Error("A donor with this mobile number already exists. Add the new amount to that donor instead.");
     if (error || !row) throw new Error("Donor could not be created");
-    return { ...row, total: Number(row.total) };
+    return adminDonorDto(row);
   });
 
 export const addLeaderboardDonation = createServerFn({ method: "POST" })
@@ -109,7 +123,25 @@ export const updateLeaderboardDonor = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     }).eq("id", data.id).select(adminFields).maybeSingle();
     if (error || !row) throw new Error("Donor details could not be updated");
-    return { ...row, total: Number(row.total) };
+    return adminDonorDto(row);
+  });
+
+export const updateLeaderboardReceiptStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => updateLeaderboardReceiptStatusInput.parse(input))
+  .handler(async ({ data, context }) => {
+    await requireLeaderboardAdmin(context);
+    setResponseHeader("Cache-Control", "no-store");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin.from("leaderboard_donors").update({
+      donation_received_status: data.donationReceivedStatus,
+      received_through: data.receivedThrough,
+      received_on: data.receivedOn,
+      updated_by: context.userId,
+      updated_at: new Date().toISOString(),
+    }).eq("id", data.id).select(adminFields).maybeSingle();
+    if (error || !row) throw new Error("Receipt status could not be updated");
+    return adminDonorDto(row);
   });
 
 export const setLeaderboardAmount = createServerFn({ method: "POST" })
@@ -124,7 +156,7 @@ export const setLeaderboardAmount = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     }).eq("id", data.id).eq("total", Number(data.currentAmount)).select(adminFields).maybeSingle();
     if (error || !row) throw new Error("Amount could not be replaced. The donor total may have changed; refresh and try again.");
-    return { ...row, total: Number(row.total) };
+    return adminDonorDto(row);
   });
 
 export const deleteLeaderboardDonor = createServerFn({ method: "POST" })
@@ -159,6 +191,9 @@ export const importLeaderboardDonors = createServerFn({ method: "POST" })
         address: r.normalized!.address,
         mobile: r.normalized!.mobile,
         total: Number(r.normalized!.amount),
+        donation_received_status: r.normalized!.donationReceivedStatus,
+        received_through: r.normalized!.receivedThrough,
+        received_on: r.normalized!.receivedOn,
         created_by: context.userId,
         updated_by: context.userId,
       })));
@@ -168,6 +203,9 @@ export const importLeaderboardDonors = createServerFn({ method: "POST" })
     const skipped = analyzed.filter(r => !toInsert.includes(r)).map(r => ({
       rowNumber: r.rowNumber, donorName: r.donorName, address: r.address, mobile: r.mobile, amount: r.amount,
       reason: r.status === "review" ? `${r.reason} (excluded by admin)` : r.reason,
+      donationReceivedStatus: r.donationReceivedStatus,
+      receivedThrough: r.receivedThrough,
+      receivedOn: r.receivedOn,
     }));
     return { inserted: toInsert.length, skipped };
   });

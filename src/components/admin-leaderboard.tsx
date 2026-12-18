@@ -14,6 +14,7 @@ import {
   listLeaderboardDonors,
   setLeaderboardAmount,
   updateLeaderboardDonor,
+  updateLeaderboardReceiptStatus,
 } from "@/lib/leaderboard.functions";
 import {
   addLeaderboardDonationInput,
@@ -21,6 +22,8 @@ import {
   formatLeaderboardInr,
   setLeaderboardAmountInput,
   updateLeaderboardDonorInput,
+  updateLeaderboardReceiptStatusInput,
+  type UpdateLeaderboardReceiptStatusInput,
 } from "@/lib/leaderboard";
 import { AdminLeaderboardCsv } from "./admin-leaderboard-csv";
 import { AdminDonorPledges } from "./admin-donor-pledges";
@@ -32,10 +35,20 @@ type Donor = {
   mobile: string | null;
   reference: string | null;
   total: number;
+  donation_received_status: "pending" | "received";
+  received_through: "online" | "offline" | "cheque" | null;
+  received_on: string | null;
   created_at: string;
   updated_at: string;
 };
 
+type ReceiptTrackingForm = {
+  donationReceivedStatus: "pending" | "received";
+  receivedThrough: "" | "online" | "offline" | "cheque";
+  receivedOn: string;
+};
+
+const emptyReceiptTracking: ReceiptTrackingForm = { donationReceivedStatus: "pending", receivedThrough: "", receivedOn: "" };
 const inputClass = "min-h-12 bg-card text-base";
 
 export function AdminLeaderboard() {
@@ -45,19 +58,21 @@ export function AdminLeaderboard() {
   const addFn = useServerFn(addLeaderboardDonation);
   const setAmountFn = useServerFn(setLeaderboardAmount);
   const updateFn = useServerFn(updateLeaderboardDonor);
+  const updateReceiptFn = useServerFn(updateLeaderboardReceiptStatus);
   const deleteFn = useServerFn(deleteLeaderboardDonor);
   const query = useQuery({ queryKey: ["admin-leaderboard"], queryFn: () => list() });
   const [search, setSearch] = useState("");
-  const [createForm, setCreateForm] = useState({ donorName: "", address: "", mobile: "", reference: "", amount: "" });
+  const [createForm, setCreateForm] = useState({ donorName: "", address: "", mobile: "", reference: "", amount: "", ...emptyReceiptTracking });
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["admin-leaderboard"] });
     void qc.invalidateQueries({ queryKey: ["public-leaderboard"] });
   };
-  const create = useMutation({ mutationFn: createFn, onSuccess: () => { setCreateForm({ donorName: "", address: "", mobile: "", reference: "", amount: "" }); refresh(); toast.success("Donor added to the leaderboard"); } });
+  const create = useMutation({ mutationFn: createFn, onSuccess: () => { setCreateForm({ donorName: "", address: "", mobile: "", reference: "", amount: "", ...emptyReceiptTracking }); refresh(); toast.success("Donor added to the leaderboard"); } });
   const add = useMutation({ mutationFn: addFn, onSuccess: () => { refresh(); toast.success("Cumulative donation total updated"); } });
   const replace = useMutation({ mutationFn: setAmountFn, onSuccess: () => { refresh(); toast.success("Cumulative amount replaced – કુલ રકમ સુધારવામાં આવી"); } });
   const update = useMutation({ mutationFn: updateFn, onSuccess: () => { refresh(); toast.success("Donor details updated"); } });
+  const updateReceipt = useMutation({ mutationFn: updateReceiptFn, onSuccess: () => { refresh(); toast.success("Receipt status updated"); } });
   const remove = useMutation({ mutationFn: deleteFn, onSuccess: () => { refresh(); toast.success("Donor removed from the leaderboard"); } });
 
   const rows = useMemo(() => {
@@ -95,7 +110,8 @@ export function AdminLeaderboard() {
           <div className="grid gap-2 sm:col-span-2"><Label htmlFor="leaderboard-address">Public address</Label><Input id="leaderboard-address" required maxLength={240} value={createForm.address} onChange={e => setCreateForm(form => ({ ...form, address: e.target.value }))} className={inputClass} /></div>
           <div className="grid gap-2 sm:col-span-2"><Label htmlFor="leaderboard-reference">Reference</Label><Input id="leaderboard-reference" maxLength={500} value={createForm.reference} onChange={e => setCreateForm(form => ({ ...form, reference: e.target.value }))} className={inputClass} placeholder="Enter reference person or details (optional)" /></div>
           <div className="grid gap-2"><Label htmlFor="leaderboard-amount">Initial cumulative amount (₹)</Label><Input id="leaderboard-amount" required inputMode="decimal" value={createForm.amount} onChange={e => setCreateForm(form => ({ ...form, amount: e.target.value }))} className={inputClass} placeholder="0.00" /></div>
-          <div className="flex items-end"><Button type="submit" className="min-h-12 w-full sm:w-auto" disabled={create.isPending}><Plus />{create.isPending ? "Adding…" : "Add donor"}</Button></div>
+          <div className="sm:col-span-2"><ReceiptTrackingFields idPrefix="create-receipt" value={createForm} onChange={receipt => setCreateForm(form => ({ ...form, ...receipt }))} /></div>
+          <div className="flex items-end sm:col-span-2"><Button type="submit" className="min-h-12 w-full sm:w-auto" disabled={create.isPending}><Plus />{create.isPending ? "Adding…" : "Add donor"}</Button></div>
         </form>
         {create.isError ? <p role="alert" className="mt-3 text-sm text-destructive">{create.error.message}</p> : null}
       </details>
@@ -109,13 +125,15 @@ export function AdminLeaderboard() {
       {query.isError ? <p role="alert" className="mt-4 text-destructive">Leaderboard records could not be loaded.</p> : null}
       {add.isError ? <p role="alert" className="mt-4 text-sm text-destructive">{add.error.message}</p> : null}
       {update.isError ? <p role="alert" className="mt-4 text-sm text-destructive">{update.error.message}</p> : null}
+      {updateReceipt.isError ? <p role="alert" className="mt-4 text-sm text-destructive">{updateReceipt.error.message}</p> : null}
       {remove.isError ? <p role="alert" className="mt-4 text-sm text-destructive">{remove.error.message}</p> : null}
 
       <ul className="mt-4 grid gap-4">
-        {rows.map(donor => <DonorAdminCard key={donor.id} donor={donor} busy={add.isPending || replace.isPending || update.isPending || remove.isPending}
+        {rows.map(donor => <DonorAdminCard key={donor.id} donor={donor} busy={add.isPending || replace.isPending || update.isPending || updateReceipt.isPending || remove.isPending}
           onAdd={async amount => { await add.mutateAsync({ data: { id: donor.id, amount } }); }}
           onReplace={async (amount, currentAmount) => { await replace.mutateAsync({ data: { id: donor.id, amount, currentAmount, confirmed: true } }); }}
           onUpdate={async (donorName, address, reference) => { await update.mutateAsync({ data: { id: donor.id, donorName, address, reference } }); }}
+          onReceipt={async receipt => { await updateReceipt.mutateAsync({ data: receipt }); }}
           onDelete={() => { if (window.confirm(`Delete ${donor.donor_name} and its cumulative leaderboard total? This cannot be undone.`)) remove.mutate({ data: { id: donor.id } }); }} />)}
       </ul>
       {!query.isPending && rows.length === 0 ? <p className="mt-4 rounded-lg border border-dashed p-6 text-center text-muted-foreground">{search ? "No donors match this search." : "No leaderboard donors yet. Add the first manually verified donor above."}</p> : null}
@@ -123,18 +141,24 @@ export function AdminLeaderboard() {
   );
 }
 
-function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
+function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onReceipt, onDelete }: {
   donor: Donor;
   busy: boolean;
   onAdd: (amount: string) => Promise<void>;
   onReplace: (amount: string, currentAmount: string) => Promise<void>;
   onUpdate: (name: string, address: string, reference: string | null) => Promise<void>;
+  onReceipt: (receipt: UpdateLeaderboardReceiptStatusInput) => Promise<void>;
   onDelete: () => void;
 }) {
   const [amount, setAmount] = useState("");
   const [name, setName] = useState(donor.donor_name);
   const [address, setAddress] = useState(donor.address);
   const [reference, setReference] = useState(donor.reference ?? "");
+  const [receipt, setReceipt] = useState<ReceiptTrackingForm>({
+    donationReceivedStatus: donor.donation_received_status,
+    receivedThrough: donor.received_through ?? "",
+    receivedOn: donor.received_on ?? "",
+  });
   const [editingAmount, setEditingAmount] = useState(false);
   const [replacement, setReplacement] = useState("");
   const [currentAmount, setCurrentAmount] = useState("");
@@ -186,6 +210,20 @@ function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
     }
   }
 
+  async function submitReceipt(event: FormEvent) {
+    event.preventDefault();
+    const parsed = updateLeaderboardReceiptStatusInput.safeParse({ id: donor.id, ...receipt });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Check the receipt status details");
+      return;
+    }
+    try {
+      await onReceipt(parsed.data);
+    } catch {
+      // The parent mutation displays the error and preserves edits for retry.
+    }
+  }
+
   return (
     <li className="min-w-0 rounded-lg border bg-card p-4">
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
@@ -217,6 +255,14 @@ function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
             <Button type="submit" variant="outline" disabled={busy} className="min-h-12"><Save />Save details</Button>
           </form>
         </details>
+        <details className="rounded-md border p-3">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Edit receipt status</summary>
+          <p className="mt-2 text-sm text-muted-foreground">Internal admin information only; never shown publicly.</p>
+          <form onSubmit={submitReceipt} noValidate className="mt-2 grid gap-3">
+            <ReceiptTrackingFields idPrefix={`receipt-${donor.id}`} value={receipt} onChange={setReceipt} />
+            <Button type="submit" variant="outline" disabled={busy} className="min-h-12"><Save />Save receipt status</Button>
+          </form>
+        </details>
       </div>
       <Dialog open={editingAmount} onOpenChange={open => { if (!busy) setEditingAmount(open); }}>
         <DialogContent>
@@ -232,5 +278,75 @@ function DonorAdminCard({ donor, busy, onAdd, onReplace, onUpdate, onDelete }: {
         </DialogContent>
       </Dialog>
     </li>
+  );
+}
+
+function ReceiptTrackingFields({ idPrefix, value, onChange }: {
+  idPrefix: string;
+  value: ReceiptTrackingForm;
+  onChange: (value: ReceiptTrackingForm) => void;
+}) {
+  const received = value.donationReceivedStatus === "received";
+  return (
+    <div className="grid gap-4 rounded-md border bg-surface-warm p-3">
+      <fieldset>
+        <legend className="text-sm font-medium">Donation received?</legend>
+        <div className="mt-1 flex flex-wrap gap-x-6">
+          {(["pending", "received"] as const).map(status => (
+            <label key={status} className="flex min-h-11 items-center gap-2 text-sm capitalize">
+              <input
+                type="radio"
+                name={`${idPrefix}-status`}
+                value={status}
+                checked={value.donationReceivedStatus === status}
+                onChange={() => onChange(status === "pending"
+                  ? { donationReceivedStatus: "pending", receivedThrough: "", receivedOn: "" }
+                  : { ...value, donationReceivedStatus: "received" })}
+                className="h-4 w-4"
+              />
+              {status}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {received ? (
+        <>
+          <fieldset>
+            <legend className="text-sm font-medium">Received through</legend>
+            <div className="mt-1 flex flex-wrap gap-x-6">
+              {([
+                ["online", "Online"],
+                ["offline", "Offline (Cash)"],
+                ["cheque", "Cheque"],
+              ] as const).map(([method, label]) => (
+                <label key={method} className="flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name={`${idPrefix}-through`}
+                    value={method}
+                    required
+                    checked={value.receivedThrough === method}
+                    onChange={() => onChange({ ...value, receivedThrough: method })}
+                    className="h-4 w-4"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid gap-2">
+            <Label htmlFor={`${idPrefix}-date`}>Date received</Label>
+            <Input
+              id={`${idPrefix}-date`}
+              type="date"
+              required
+              value={value.receivedOn}
+              onChange={event => onChange({ ...value, receivedOn: event.target.value })}
+              className={inputClass}
+            />
+          </div>
+        </>
+      ) : null}
+    </div>
   );
 }

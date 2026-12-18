@@ -21,13 +21,80 @@ const donorMobile = z.string().trim().nullish()
 const donorReference = z.string().trim().max(500, "Reference is too long").nullish()
   .transform(value => value || null);
 
+const receivedDate = z.string().trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date received must use YYYY-MM-DD")
+  .refine(value => {
+    const [year, month, day] = value.split("-").map(Number);
+    if (!year || !month || !day || month > 12) return false;
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return day <= days[month - 1]!;
+  }, "Enter a valid date received");
+
+const leaderboardReceiptStatus = z.enum(["pending", "received"]);
+const leaderboardReceivedThrough = z.enum(["online", "offline", "cheque"]);
+
+const receiptTrackingShape = {
+  donationReceivedStatus: leaderboardReceiptStatus.default("pending"),
+  receivedThrough: z.union([leaderboardReceivedThrough, z.literal(""), z.null(), z.undefined()])
+    .transform(value => value || null),
+  receivedOn: z.union([receivedDate, z.literal(""), z.null(), z.undefined()])
+    .transform(value => value || null),
+};
+
+type ReceiptTrackingValues = {
+  donationReceivedStatus: "pending" | "received";
+  receivedThrough: "online" | "offline" | "cheque" | null;
+  receivedOn: string | null;
+};
+
+function validateReceiptTracking(values: ReceiptTrackingValues, context: z.RefinementCtx) {
+  if (values.donationReceivedStatus === "pending") {
+    if (values.receivedThrough !== null) context.addIssue({ code: z.ZodIssueCode.custom, path: ["receivedThrough"], message: "Received through must be empty when donation is pending" });
+    if (values.receivedOn !== null) context.addIssue({ code: z.ZodIssueCode.custom, path: ["receivedOn"], message: "Date received must be empty when donation is pending" });
+    return;
+  }
+  if (values.receivedThrough === null) context.addIssue({ code: z.ZodIssueCode.custom, path: ["receivedThrough"], message: "Select how the donation was received" });
+  if (values.receivedOn === null) context.addIssue({ code: z.ZodIssueCode.custom, path: ["receivedOn"], message: "Enter the date the donation was received" });
+}
+
 export const createLeaderboardDonorInput = z.object({
   donorName,
   address: donorAddress,
   mobile: donorMobile,
   reference: donorReference,
   amount: leaderboardAmount,
-});
+  ...receiptTrackingShape,
+}).superRefine(validateReceiptTracking);
+
+export const updateLeaderboardReceiptStatusInput = z.object({
+  id: z.string().uuid(),
+  ...receiptTrackingShape,
+}).superRefine(validateReceiptTracking);
+
+export type UpdateLeaderboardReceiptStatusInput = z.infer<typeof updateLeaderboardReceiptStatusInput>;
+
+/** Validates private database values before narrowing them for admin-only DTOs. */
+export function parseAdminLeaderboardReceiptTracking(row: {
+  donation_received_status: string;
+  received_through: string | null;
+  received_on: string | null;
+}) {
+  const parsed = z.object({
+    donationReceivedStatus: leaderboardReceiptStatus,
+    receivedThrough: leaderboardReceivedThrough.nullable(),
+    receivedOn: receivedDate.nullable(),
+  }).superRefine(validateReceiptTracking).parse({
+    donationReceivedStatus: row.donation_received_status,
+    receivedThrough: row.received_through,
+    receivedOn: row.received_on,
+  });
+  return {
+    donation_received_status: parsed.donationReceivedStatus,
+    received_through: parsed.receivedThrough,
+    received_on: parsed.receivedOn,
+  };
+}
 
 export const updateLeaderboardDonorInput = z.object({
   id: z.string().uuid(),

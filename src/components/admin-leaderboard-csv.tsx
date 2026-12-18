@@ -77,6 +77,7 @@ export function AdminLeaderboardCsv() {
     <details className="mt-4 rounded-lg border bg-card p-4">
       <summary className="min-h-11 cursor-pointer py-2 font-bold">CSV import / export – CSV આયાત / નિકાસ</summary>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">Import adds NEW donors only. Existing donors (same mobile) are skipped and never updated; use Edit Amount for corrections. Same-name rows need your review. – આયાત ફક્ત નવા દાતા ઉમેરે છે; હાલના દાતા ક્યારેય બદલાતા નથી.</p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">The original 4-column CSV remains valid and defaults to Pending. Extended values: Donation Received Status = pending or received; Received Through = online, offline or cheque; Date Received = YYYY-MM-DD. Pending rows must leave method/date blank. These tracking columns are admin-only.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button type="button" variant="outline" className="min-h-11" onClick={() => downloadCsv("leaderboard-template.csv", leaderboardTemplateCsv())}><Download />Download CSV Template – ટેમ્પલેટ</Button>
         <Button type="button" variant="outline" className="min-h-11" asChild><label className="cursor-pointer"><FileUp />Import CSV – CSV આયાત<input type="file" accept=".csv,text/csv" className="sr-only" onChange={onFile} disabled={busy} /></label></Button>
@@ -93,12 +94,13 @@ export function AdminLeaderboardCsv() {
         <div className="mt-4 min-w-0">
           <p className="text-sm">Total {summary.total} · Ready {summary.ready} · Duplicate/skipped {summary.duplicate} · Possible duplicate/review {summary.review} · Invalid {summary.invalid}</p>
           <div className="mt-2 max-h-96 overflow-auto rounded-md border">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="sticky top-0 bg-surface-warm"><tr><th className="p-2">Row</th><th className="p-2">Name</th><th className="p-2">Address</th><th className="p-2">Mobile</th><th className="p-2">Amount</th><th className="p-2">Status</th></tr></thead>
+            <table className="w-full min-w-[960px] text-left text-sm">
+              <thead className="sticky top-0 bg-surface-warm"><tr><th className="p-2">Row</th><th className="p-2">Name</th><th className="p-2">Address</th><th className="p-2">Mobile</th><th className="p-2">Amount</th><th className="p-2">Received?</th><th className="p-2">Through</th><th className="p-2">Date received</th><th className="p-2">Status</th></tr></thead>
               <tbody>
                 {analyzed.map(r => (
                   <tr key={r.rowNumber} className="border-t align-top">
                     <td className="p-2">{r.rowNumber}</td><td className="p-2 break-words">{r.donorName}</td><td className="p-2 break-words">{r.address}</td><td className="p-2">{r.mobile}</td><td className="p-2">{r.amount}</td>
+                    <td className="p-2">{r.donationReceivedStatus}</td><td className="p-2">{r.receivedThrough || "—"}</td><td className="p-2">{r.receivedOn || "—"}</td>
                     <td className="p-2"><span className="font-semibold">{statusLabel[r.status]}</span><br /><span className="text-muted-foreground">{r.reason}</span>
                       {r.status === "review" ? <label className="mt-1 flex min-h-11 items-center gap-2"><input type="checkbox" checked={confirmed.has(r.rowNumber)} onChange={e => setConfirmed(prev => { const next = new Set(prev); if (e.target.checked) next.add(r.rowNumber); else next.delete(r.rowNumber); return next; })} />Import as new donor – નવા દાતા તરીકે ઉમેરો</label> : null}
                     </td>

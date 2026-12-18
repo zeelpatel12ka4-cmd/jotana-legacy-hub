@@ -4,18 +4,43 @@ import { importLeaderboardDonors, getPublicLeaderboard } from "./leaderboard.fun
 import { readFileSync } from "node:fs";
 
 const H = "Donor Name,Address,Mobile Number,Total Amount\n";
+const XH = "Donor Name,Address,Mobile Number,Total Amount,Donation Received Status,Received Through,Date Received\n";
 const analyze = (body, existing = []) => analyzeImportRows(csvToImportRows(H + body), existing);
 
 describe("leaderboard CSV import", () => {
-  test("template has exact four columns with BOM", () => {
-    expect(leaderboardTemplateCsv()).toBe("\uFEFFDonor Name,Address,Mobile Number,Total Amount\r\n");
+  test("template has the original four columns plus three internal tracking columns with BOM", () => {
+    expect(leaderboardTemplateCsv()).toBe("\uFEFFDonor Name,Address,Mobile Number,Total Amount,Donation Received Status,Received Through,Date Received\r\n");
   });
   test("Gujarati, quoted commas, blank mobile, leading-zero mobile and decimals", () => {
     const rows = analyze('ધવલ પટેલ,"જોટાણા, મહેસાણા",,1000.50\nરમેશ પટેલ,"Main ""Road"", Jotana",09876543210,250\n');
     expect(rows.map(r => r.status)).toEqual(["ready", "ready"]);
-    expect(rows[0].normalized).toEqual({ donorName: "ધવલ પટેલ", address: "જોટાણા, મહેસાણા", mobile: null, amount: "1000.50" });
+    expect(rows[0].normalized).toEqual({ donorName: "ધવલ પટેલ", address: "જોટાણા, મહેસાણા", mobile: null, amount: "1000.50", donationReceivedStatus: "pending", receivedThrough: null, receivedOn: null });
     expect(rows[1].address).toBe('Main "Road", Jotana');
     expect(rows[1].normalized.mobile).toBe("919876543210");
+  });
+  test("original four-column imports remain compatible and conservatively default to pending", () => {
+    const rows = analyze("Legacy Donor,Jotana,,100\n");
+    expect(rows[0].status).toBe("ready");
+    expect(rows[0].normalized).toMatchObject({ donationReceivedStatus: "pending", receivedThrough: null, receivedOn: null });
+  });
+  test("extended CSV parses received and pending rows without changing insert-only semantics", () => {
+    const rows = analyzeImportRows(csvToImportRows(XH + "Received Donor,Jotana,,100,received,cheque,2026-12-18\nPending Donor,Kadi,,200,pending,,\n"), []);
+    expect(rows.map(r => r.status)).toEqual(["ready", "ready"]);
+    expect(rows[0].normalized).toMatchObject({ donationReceivedStatus: "received", receivedThrough: "cheque", receivedOn: "2026-12-18" });
+    expect(rows[1].normalized).toMatchObject({ donationReceivedStatus: "pending", receivedThrough: null, receivedOn: null });
+  });
+  test("extended CSV rejects invalid tracking combinations and dates", () => {
+    const rows = analyzeImportRows(csvToImportRows(XH + [
+      "A Donor,A,,10,received,,2026-12-18",
+      "B Donor,B,,10,received,online,",
+      "C Donor,C,,10,pending,offline,",
+      "D Donor,D,,10,pending,,2026-12-18",
+      "E Donor,E,,10,yes,online,2026-12-18",
+      "F Donor,F,,10,received,cash,2026-12-18",
+      "G Donor,G,,10,received,online,2026-02-29",
+      "H Donor,H,,10,received,online,2026-12-18T00:00:00Z",
+    ].join("\n") + "\n"), []);
+    expect(rows.every(r => r.status === "invalid")).toBe(true);
   });
   test("invalid amounts, missing fields and malformed rows are invalid", () => {
     const rows = analyze("A Donor,Addr,,0\nB Donor,Addr,,1.234\nC Donor,Addr,,abc\n,Addr,,10\nD Donor,,,10\nE Donor,Addr,,\nF,G\n");
@@ -44,16 +69,19 @@ describe("leaderboard CSV import", () => {
 describe("leaderboard CSV export", () => {
   test("exact columns, sorted by total desc, plain amounts, BOM", () => {
     const csv = leaderboardExportCsv([
-      { donor_name: "Low", address: "A", mobile: null, total: 10 },
-      { donor_name: "ઊંચા", address: "B, C", mobile: "919876543210", total: 5000.5 },
+      { donor_name: "Low", address: "A", mobile: null, total: 10, donation_received_status: "pending", received_through: null, received_on: null },
+      { donor_name: "ઊંચા", address: "B, C", mobile: "919876543210", total: 5000.5, donation_received_status: "received", received_through: "online", received_on: "2026-12-18" },
     ]);
-    expect(csv.startsWith("\uFEFFRank,Donor Name,Address,Mobile Number,Current Total Amount\r\n")).toBe(true);
-    expect(csv).toContain('1,ઊંચા,"B, C",919876543210,5000.50\r\n2,Low,A,,10.00');
+    expect(csv.startsWith("\uFEFFRank,Donor Name,Address,Mobile Number,Current Total Amount,Donation Received Status,Received Through,Date Received\r\n")).toBe(true);
+    expect(csv).toContain('1,ઊંચા,"B, C",919876543210,5000.50,received,online,2026-12-18\r\n2,Low,A,,10.00,pending,,');
     expect(csv).not.toContain("₹");
   });
   test("formula injection is neutralized without altering ordinary text", () => {
     for (const v of ["=HYPERLINK(1)", "+1", "-1", "@SUM(A1)"]) expect(csvCell(v).startsWith("'")).toBe(true);
     expect(csvCell("Jotana")).toBe("Jotana");
+    const csv = leaderboardExportCsv([{ donor_name: "=HYPERLINK(1)", address: "+unsafe", mobile: null, total: 10 }]);
+    expect(csv).toContain("'=HYPERLINK(1),'+unsafe");
+    expect(csv).toContain(",pending,,\r\n");
   });
 });
 
@@ -71,6 +99,7 @@ describe("leaderboard CSV security", () => {
     const pub = src.slice(src.indexOf("getPublicLeaderboard"), src.indexOf("listLeaderboardDonors"));
     expect(pub).toContain('.select("donor_name, address, total, updated_at, created_at")');
     expect(pub).not.toContain("mobile");
+    for (const field of ["donation_received_status", "received_through", "received_on", "donationReceivedStatus", "receivedThrough", "receivedOn"]) expect(pub).not.toContain(field);
     expect(typeof getPublicLeaderboard).toBe("function");
   });
 });

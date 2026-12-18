@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, formatLeaderboardUpdatedAt, isUniqueViolation, normalizeLeaderboardMobile, matchesLeaderboardSearch, rankLeaderboard, setLeaderboardAmountInput, sliceLeaderboard, summarizeLeaderboard, updateLeaderboardDonorInput } from "./leaderboard";
+import { addLeaderboardDonationInput, createLeaderboardDonorInput, formatLeaderboardInr, formatLeaderboardUpdatedAt, isUniqueViolation, normalizeLeaderboardMobile, matchesLeaderboardSearch, rankLeaderboard, setLeaderboardAmountInput, sliceLeaderboard, summarizeLeaderboard, updateLeaderboardDonorInput, updateLeaderboardReceiptStatusInput } from "./leaderboard";
 import { requireLeaderboardAdmin } from "./leaderboard.functions";
 
 const validDonor = { donorName: " ધવલ પટેલ ", address: " જોટાણા ", mobile: "+91 98765 43210", amount: "1000.50" };
@@ -11,7 +11,7 @@ describe("leaderboard validation and privacy", () => {
     for (const mobile of ["1234567890", "987654321", "+1 9876543210", "98abc43210"]) expect(normalizeLeaderboardMobile(mobile)).toBeNull();
   });
   test("trims donor fields and stores only normalized mobile", () => {
-    expect(createLeaderboardDonorInput.parse(validDonor)).toEqual({ donorName: "ધવલ પટેલ", address: "જોટાણા", mobile: "919876543210", reference: null, amount: "1000.50" });
+    expect(createLeaderboardDonorInput.parse(validDonor)).toEqual({ donorName: "ધવલ પટેલ", address: "જોટાણા", mobile: "919876543210", reference: null, amount: "1000.50", donationReceivedStatus: "pending", receivedThrough: null, receivedOn: null });
   });
   test("accepts empty, whitespace, null and omitted mobile as missing", () => {
     for (const mobile of ["", "   ", null, undefined]) {
@@ -33,6 +33,28 @@ describe("leaderboard validation and privacy", () => {
       expect(updateLeaderboardDonorInput.parse({ id: crypto.randomUUID(), donorName: "ધવલ પટેલ", address: "જોટાણા", reference }).reference).toBeNull();
     }
     expect(createLeaderboardDonorInput.parse(validDonor).reference).toBeNull();
+  });
+  test("new and existing donors default to pending with null method and date", () => {
+    expect(createLeaderboardDonorInput.parse(validDonor)).toMatchObject({ donationReceivedStatus: "pending", receivedThrough: null, receivedOn: null });
+    expect(updateLeaderboardReceiptStatusInput.parse({ id: crypto.randomUUID() })).toMatchObject({ donationReceivedStatus: "pending", receivedThrough: null, receivedOn: null });
+  });
+  test("received donations require a supported method and a valid date-only value", () => {
+    const received = { ...validDonor, donationReceivedStatus: "received", receivedThrough: "offline", receivedOn: "2028-02-29" };
+    expect(createLeaderboardDonorInput.parse(received)).toMatchObject({ donationReceivedStatus: "received", receivedThrough: "offline", receivedOn: "2028-02-29" });
+    for (const update of [
+      { receivedThrough: null },
+      { receivedOn: null },
+      { receivedThrough: "cash" },
+      { receivedOn: "2026-02-29" },
+      { receivedOn: "2026-12-18T10:00:00Z" },
+      { receivedOn: "18-12-2026" },
+    ]) expect(createLeaderboardDonorInput.safeParse({ ...received, ...update }).success).toBe(false);
+  });
+  test("pending donations reject rather than retain a method or date", () => {
+    for (const update of [{ receivedThrough: "online" }, { receivedOn: "2026-12-18" }]) {
+      expect(createLeaderboardDonorInput.safeParse({ ...validDonor, ...update }).success).toBe(false);
+      expect(updateLeaderboardReceiptStatusInput.safeParse({ id: crypto.randomUUID(), ...update }).success).toBe(false);
+    }
   });
   test("direct correction requires confirmation and positive INR with at most two decimals", () => {
     const input = { id: crypto.randomUUID(), amount: "75000", currentAmount: "50000.00", confirmed: true };
@@ -114,7 +136,7 @@ describe("leaderboard ranking", () => {
     expect(JSON.stringify(ranked)).not.toContain("reference");
     const source = await Bun.file(new URL("./leaderboard.functions.ts", import.meta.url)).text();
     expect(source).toContain('.from("donation_leaderboard_public")\n    .select("donor_name, address, total, updated_at, created_at")');
-    expect(source).toContain('const adminFields = "id, donor_name, address, mobile, reference, total, created_at, updated_at"');
+    expect(source).toContain('const adminFields = "id, donor_name, address, mobile, reference, total, donation_received_status, received_through, received_on, created_at, updated_at"');
     expect(source.match(/reference: data\.reference/g)).toHaveLength(2);
   });
   test("returns an empty list without inventing donors", () => expect(rankLeaderboard([])).toEqual([]));

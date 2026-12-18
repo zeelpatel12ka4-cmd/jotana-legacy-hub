@@ -260,9 +260,12 @@ export type Database = {
           address: string
           created_at: string
           created_by: string | null
+          donation_received_status: string
           donor_name: string
           id: string
           mobile: string | null
+          received_on: string | null
+          received_through: string | null
           reference: string | null
           total: number
           updated_at: string
@@ -273,9 +276,12 @@ export type Database = {
           address: string
           created_at?: string
           created_by?: string | null
+          donation_received_status?: string
           donor_name: string
           id?: string
           mobile?: string | null
+          received_on?: string | null
+          received_through?: string | null
           reference?: string | null
           total: number
           updated_at?: string
@@ -285,9 +291,12 @@ export type Database = {
           address?: string
           created_at?: string
           created_by?: string | null
+          donation_received_status?: string
           donor_name?: string
           id?: string
           mobile?: string | null
+          received_on?: string | null
+          received_through?: string | null
           reference?: string | null
           total?: number
           updated_at?: string
