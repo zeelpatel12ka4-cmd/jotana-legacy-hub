@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import template from "@/assets/poster_official_route_1755.png.asset.json";
+import template from "@/assets/amrut-approved-dynamic.png.asset.json";
 import { POSTER_FONT, POSTER_H, POSTER_W } from "@/lib/poster";
 
 type State =
@@ -15,7 +15,9 @@ export function usePosterTemplate(): State {
     const img = new Image();
     img.decoding = "async";
     img.onload = async () => {
-      if (img.naturalWidth !== POSTER_W || img.naturalHeight !== POSTER_H) {
+      // Approved masters may have a different resolution; keep the existing
+      // canvas geometry and accept only the same aspect ratio (within rounding).
+      if (Math.abs(img.naturalWidth / img.naturalHeight - POSTER_W / POSTER_H) > 0.001) {
         if (alive)
           setState({
             status: "error",
